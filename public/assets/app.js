@@ -525,17 +525,17 @@
         ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighter';
         var cx = W / 2, cy = H / 2, rx = W * .5, ry = H * .5;
         [{ rot: -.55, col: estilo.cintas[0], fase: 0 }, { rot: .55, col: estilo.cintas[1], fase: Math.PI }].forEach(function (r) {
-          var cabeza = r.fase + suave(t) * Math.PI * 2.9, N = 34, pts = [];
-          for (var i = 0; i <= N; i++) { var an = cabeza - (i / N) * 2.3, x = Math.cos(an) * rx, y = Math.sin(an) * ry; pts.push([cx + x * Math.cos(r.rot) - y * Math.sin(r.rot), cy + x * Math.sin(r.rot) + y * Math.cos(r.rot)]); }
-          ctx.shadowBlur = 11; ctx.shadowColor = 'rgba(' + r.col + ',.9)';
-          for (i = 0; i < N; i++) { var k = 1 - i / N; ctx.strokeStyle = 'rgba(' + r.col + ',' + (.95 * k * env).toFixed(3) + ')'; ctx.lineWidth = .6 + 4.4 * k * env; ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[i + 1][0], pts[i + 1][1]); ctx.stroke(); }
+          var cabeza = r.fase + suave(t) * Math.PI * 2.9, N = 30, pts = [];
+          for (var i = 0; i <= N; i++) { var an = cabeza - (i / N) * 1.9, x = Math.cos(an) * rx, y = Math.sin(an) * ry; pts.push([cx + x * Math.cos(r.rot) - y * Math.sin(r.rot), cy + x * Math.sin(r.rot) + y * Math.cos(r.rot)]); }
+          ctx.shadowBlur = 7; ctx.shadowColor = 'rgba(' + r.col + ',.9)';
+          for (i = 0; i < N; i++) { var k = 1 - i / N; ctx.strokeStyle = 'rgba(' + r.col + ',' + (.8 * k * env).toFixed(3) + ')'; ctx.lineWidth = .5 + 3.1 * k * env; ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[i + 1][0], pts[i + 1][1]); ctx.stroke(); }
           ctx.shadowBlur = 0;
-          if (env > .05) for (var q = 0; q < 4 && chispas.length < 190; q++) chispas.push({ x: pts[0][0], y: pts[0][1], vx: (Math.random() - .5) * 1.3, vy: (Math.random() - .5) * 1.3, vida: 1, r: .8 + Math.random() * 1.5, col: estilo.chispas[Math.random() < .5 ? 0 : 1] });
+          if (env > .05) for (var q = 0; q < 2 && chispas.length < 80; q++) chispas.push({ x: pts[0][0], y: pts[0][1], vx: (Math.random() - .5) * 1.3, vy: (Math.random() - .5) * 1.3, vida: 1, r: .7 + Math.random() * 1.1, col: estilo.chispas[Math.random() < .5 ? 0 : 1] });
         });
         chispas = chispas.filter(function (p) { return p.vida > 0; });
         chispas.forEach(function (p) {
-          p.x += p.vx; p.y += p.vy + (estilo.forma === 'copo' ? .35 : 0); p.vida -= .03;
-          ctx.fillStyle = ctx.strokeStyle = 'rgba(' + p.col + ',' + Math.max(0, p.vida * .95).toFixed(3) + ')'; dibujarChispa(ctx, estilo.forma, p.x, p.y, p.r);
+          p.x += p.vx; p.y += p.vy + (estilo.forma === 'copo' ? .35 : 0); p.vida -= .04;
+          ctx.fillStyle = ctx.strokeStyle = 'rgba(' + p.col + ',' + Math.max(0, p.vida * .75).toFixed(3) + ')'; dibujarChispa(ctx, estilo.forma, p.x, p.y, p.r);
         });
         ctx.globalCompositeOperation = 'source-over';
         if ((t < 1 || chispas.length) && cuadros < 400) requestAnimationFrame(cuadro); else { ctx.clearRect(0, 0, W, H); if (fin) fin(); }

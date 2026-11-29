@@ -789,7 +789,7 @@ body[data-tema]:not([data-tema="normal"]) .hero-desde b{color:var(--camp-acento)
    de la campaña vigente y vuelve. Colores y chispas cambian con la temporada (portada.js › estiloLogo; fondo = --camp-fondo).
    Sin JavaScript o con «reducir movimiento» se ve el logo quieto sobre el escenario. */
 .cabecera .marca{border-radius:14px}
-.cabecera .marca .logo-anim{position:relative;display:block;width:224px;height:68px;border-radius:14px;overflow:hidden;background:radial-gradient(120% 140% at 50% 40%,var(--camp-fondo,#2E3095),#0B0C2B);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 4px 14px -6px rgba(14,16,50,.55);transition:transform .25s var(--ease-out)}
+.cabecera .marca .logo-anim{position:relative;display:block;width:224px;height:68px;border-radius:14px;overflow:hidden;background:radial-gradient(60% 85% at 50% 50%,rgba(255,255,255,.10),transparent 70%),radial-gradient(120% 140% at 50% 40%,color-mix(in srgb,var(--camp-fondo,#2E3095) 34%,#070820),#070820);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 4px 14px -6px rgba(14,16,50,.55);transition:transform .25s var(--ease-out)}
 .cabecera .marca .logo-lienzo{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
 .logo-anim .cara{position:absolute;left:50%;top:50%;translate:-50% -50%;display:block}
 .logo-anim .logo-base{height:68%;width:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
