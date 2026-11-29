@@ -13,6 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { huellaAssets, versionarAssets } = require('./scripts/versionar-assets.js');
 
 const RAIZ = __dirname;
 const PUB = path.join(RAIZ, 'public');
@@ -174,7 +175,7 @@ function normalizar(docs) {
 /* ---------- Fragmentos ---------- */
 function marcaHTML() {
   // Escenario del logo animado: lienzo (cintas de luz y chispas), el logo y la etiqueta de la campaña vigente (la llena app.js › iniciarLogo)
-  if (T.logo) return `<span class="logo-anim" data-logo-anim><canvas class="logo-lienzo" aria-hidden="true"></canvas><img class="logo-base cara" src="${esc(T.logo)}" alt="${esc(T.nombre)}" width="142" height="46"><span class="logo-camp cara" aria-hidden="true"><b data-camp-a></b><i data-camp-b></i></span></span>`;
+  if (T.logo) return `<span class="logo-anim" data-logo-anim><canvas class="logo-lienzo" aria-hidden="true" hidden></canvas><img class="logo-base cara" src="${esc(T.logo)}" alt="${esc(T.nombre)}" width="142" height="46"><span class="logo-camp cara" aria-hidden="true"><b data-camp-a></b><i data-camp-b></i></span></span>`;
   return `<span class="marca-txt"><strong>${esc(T.nombreCorto)}</strong><span>${esc(T.lema)}</span></span>`;
 }
 function redesHTML() {
@@ -631,9 +632,20 @@ ${conFoto.map(gItem).join('\n')}
   /* --- Caché --- */
   escribir('_headers', `/assets/*\n  Cache-Control: public, max-age=3600\n/img/*\n  Cache-Control: public, max-age=604800\n/catalogo.json\n  Cache-Control: public, max-age=300\n/feeds/*\n  Cache-Control: public, max-age=3600\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n`);
 
+  // Versión de los archivos propios: cada página pide /assets/app.js?v=<huella>, así nunca se mezcla página nueva con estilos o funciones viejos guardados en el navegador
+  const VER_ASSETS = huellaAssets(path.join(DIST, 'assets'));
+  let htmlVersionados = 0;
+  (function recorrer(dir) {
+    for (const f of fs.readdirSync(dir)) {
+      const ruta = path.join(dir, f);
+      if (fs.statSync(ruta).isDirectory()) recorrer(ruta);
+      else if (/\.html$/i.test(f)) { const t = fs.readFileSync(ruta, 'utf8'), n = versionarAssets(t, VER_ASSETS); if (n !== t) { fs.writeFileSync(ruta, n); htmlVersionados++; } }
+    }
+  })(DIST);
   console.log(`✔ ${arbol.length} departamentos · ${arbol.reduce((t, d) => t + d.subs.length, 0)} categorías · ${urlsListado.length} páginas de listado`);
   console.log(`✔ ${conFoto.length}/${productos.length} productos con foto en los feeds`);
   if (conFoto.length < productos.length) console.log(`  ⚠️  ${productos.length - conFoto.length} productos sin foto: no aparecerán en Google Shopping ni en Instagram hasta que les subas una.`);
   if (redir.size) console.log(`✔ ${redir.size} redirecciones desde direcciones anteriores`);
+  console.log(`✔ archivos de /assets versionados (v=${VER_ASSETS}) en ${htmlVersionados} páginas`);
   console.log('✔ dist/ listo para publicar');
 })().catch(e => { console.error(e); process.exit(1); });
