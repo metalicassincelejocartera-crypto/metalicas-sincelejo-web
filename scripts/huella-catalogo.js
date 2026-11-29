@@ -19,7 +19,8 @@ const ARCHIVO = path.join(RAIZ, '.catalogo-version');
 // La campaña vigente también entra en la huella: al cambiar de campaña (p. ej. a medianoche de Bogotá) se republica la web,
 // porque build.js pinta la campaña en el HTML (lo que ven Google y quien no tiene JavaScript).
 vm.runInContext(fs.readFileSync(path.join(RAIZ, 'public/assets/portada.js'), 'utf8'), ctx);
-const campanaDe = ahora => ctx.window.PORTADA.campanaVigente(ahora).id;
+// Campaña vigente contando las del panel (colección campanas_web): una apagada o personalizada en el panel cambia lo que se pinta en el HTML
+const campanaDe = (ahora, docs) => { const P = ctx.window.PORTADA; return P.campanaVigente(ahora, P.desdeFirestore(docs || [], new Date(ahora.getTime() - 5 * 3600000).getUTCFullYear())).id; };
 const huellaDe = (items, campanaId) => crypto.createHash('sha256').update(items.slice().sort().join('\n') + '\ncampana:' + campanaId).digest('hex');
 
 async function principal() {
@@ -43,7 +44,16 @@ async function principal() {
     for (const x of await r.json()) if (x.document) { n++; items.push('entrega:' + x.document.name.split('/').pop() + '@' + x.document.updateTime); }
     console.log(`${n} entregas marcadas para publicar`);
   } catch (e) { console.error('Aviso: no se pudieron revisar las entregas:', e.message); }
-  const campana = campanaDe(new Date());
+  // Campañas del panel: si se crean, editan o borran, se republica la web (la copia que ven Google y quien no tiene JavaScript)
+  let docsCampanas = [];
+  try {
+    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/campanas_web?pageSize=100&key=${apiKey}`);
+    if (!r.ok) throw new Error(`Firestore respondió ${r.status}`);
+    docsCampanas = ctx.window.PORTADA.docsDeFirestore(await r.json());
+    for (const d of docsCampanas) items.push('campana:' + d.id + '@' + d._actualizado);
+    console.log(`${docsCampanas.length} campañas del panel`);
+  } catch (e) { console.error('Aviso: no se pudieron revisar las campañas del panel (¿ya se publicaron las reglas de campanas_web?):', e.message); }
+  const campana = campanaDe(new Date(), docsCampanas);
   const huella = huellaDe(items, campana);
   const anterior = fs.existsSync(ARCHIVO) ? fs.readFileSync(ARCHIVO, 'utf8').split('\n')[0].trim() : '';
   const cambio = huella !== anterior;
