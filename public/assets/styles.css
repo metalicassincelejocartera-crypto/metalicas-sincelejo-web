@@ -800,3 +800,6 @@ body[data-tema]:not([data-tema="normal"]) .hero-desde b{color:var(--camp-acento)
 .logo-anim.anima .cara.on{opacity:1;transform:none;filter:none}
 @media (max-width:760px){.cabecera .marca .logo-anim{width:172px;height:54px}.logo-anim .logo-camp{font-size:16px}}
 @media (hover:hover) and (pointer:fine){.cabecera .marca:hover .logo-anim{transform:scale(1.05)}}
+
+/* «Hasta -X %» de la cinta de campaña: solo sale si Julio lo escribe en el panel (Campañas de la web) */
+.camp-pct{font-style:normal;font-weight:800;font-size:13px;color:#fff;background:rgba(255,255,255,.14);border:1px solid var(--camp-acento,#fff);border-radius:6px;padding:2px 9px}

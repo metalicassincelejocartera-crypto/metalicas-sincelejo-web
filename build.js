@@ -87,6 +87,12 @@ async function leerEntregas() {
     return { id: x.document.name.split('/').pop(), ...f };
   });
 }
+// Campañas de la web (panel → colección 'campanas_web', lectura pública). Si no se pueden leer (p. ej. aún sin las reglas), manda el calendario por defecto.
+async function leerCampanasWeb() {
+  const r = await fetch(`https://firestore.googleapis.com/v1/projects/${T.firebase.projectId}/databases/(default)/documents/campanas_web?pageSize=100&key=${T.firebase.apiKey}`);
+  if (!r.ok) throw new Error(`Firestore respondió ${r.status}`);
+  return PORTADA.docsDeFirestore(await r.json());
+}
 function linkInstagram(u) {
   try { const x = new URL(String(u || '').trim()); return /^https:$/.test(x.protocol) && /(^|\.)instagram\.com$/i.test(x.hostname) ? x.origin + x.pathname : ''; } catch (e) { return ''; }
 }
@@ -167,7 +173,8 @@ function normalizar(docs) {
       categoriaOriginal: d.categoria || '', dept: c.d.nombre, deptSlug: c.d.slug, icono: c.d.icono, sub: c.sub, subSlug: c.subSlug,
       marca: marca ? marca.charAt(0).toUpperCase() + marca.slice(1) : '', color: d.color || '',
       contado: num(d.contado) || 0, credito: num(d.credito), meses: num(d.mesesCredito),
-      estimado: !!d.creditoEstimado, promo: num(d.promoHoy), desc: d.desc || '', imgs, url: `/producto/${s}/`
+      estimado: !!d.creditoEstimado, promo: num(d.promoHoy), desc: d.desc || '', imgs, url: `/producto/${s}/`,
+      destacado: d.destacado === true   // «Destacado en la portada» del panel (Catálogo): la portada rotativa lo usa cuando no hay ofertas del 10 % o más
     };
   }).filter(p => p.contado > 0);
 }
@@ -388,6 +395,12 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
     catch (e) { console.error('⚠️  No se pudieron leer las entregas (revisa firestore.rules):', e.message); }
   }
 
+  let docsCampanas = [];
+  if (i === -1) {
+    try { docsCampanas = await leerCampanasWeb(); console.log(`✔ ${docsCampanas.length} campañas del panel`); }
+    catch (e) { console.error('⚠️  No se pudieron leer las campañas del panel; se usa el calendario por defecto:', e.message); }
+  }
+
   fs.rmSync(DIST, { recursive: true, force: true });
   copiar(PUB, DIST);
   const productos = normalizar(docs).sort(ORDENES.relevancia);
@@ -428,8 +441,8 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
       <span class="hero-info">${descuento(destacado) >= 10 ? `<span class="dto-tag">-${descuento(destacado)}% hoy</span>` : ''}<span class="hero-nombre">${esc(destacado.nombre)}</span>${etiqueta(destacado, 'grande')}<span class="hero-ver">Ver producto <svg class="ico"><use href="#i-flecha"/></svg></span></span></a>`
     : `<div class="hero-prod hero-tienda" data-entrar="2"><img src="/img/fachada-recorte.jpg" alt="Fachada de {{NOMBRE}} en Sincelejo, Sucre" width="592" height="360" fetchpriority="high"></div>`;
   // Campaña vigente al compilar (lo que ve Google y quien no tiene JavaScript); el navegador la recalcula al cargar (app.js › iniciarCampana)
-  const CAMP = PORTADA.campanaVigente(new Date());
-  const CINTA_CAMPANA = `<div class="camp-cinta" data-camp-cinta><b class="camp-tag">${esc(CAMP.nombre)}</b><span data-camp-texto>${esc(CAMP.textoCinta)}</span><span class="camp-reloj" data-camp-reloj hidden></span></div>`;
+  const CAMP = PORTADA.campanaVigente(new Date(), PORTADA.desdeFirestore(docsCampanas, new Date(Date.now() - 5 * 3600000).getUTCFullYear()));
+  const CINTA_CAMPANA = `<div class="camp-cinta" data-camp-cinta>${PORTADA.cintaHtml(CAMP)}</div>`;
   const SLIDER = `<div class="hero envoltura">
     <div class="hero-txt"><h1 data-entrar="0">${PORTADA.titularHtml(CAMP)}</h1>
     <p data-entrar="1">${esc(CAMP.subtitulo)}</p>

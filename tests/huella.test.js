@@ -17,3 +17,14 @@ test('campanaDe: usa la hora de Bogotá (30 nov 22:00 Bogotá = 1 dic 03:00 UTC 
   assert.equal(campanaDe(new Date('2026-12-01T03:00:00Z')), 'black');
   assert.equal(campanaDe(new Date('2026-12-01T05:00:00Z')), 'navidad');
 });
+
+test('campanaDe con campañas del panel: apagar «black» quita Black Days; personalizar no cambia cuál campaña es', () => {
+  const ahora = new Date('2026-11-28T17:00:00Z');
+  assert.equal(campanaDe(ahora, []), 'black');
+  assert.equal(campanaDe(ahora, [{ id: 'black', modo: 'apagar' }]), 'normal');
+  assert.equal(campanaDe(ahora, [{ id: 'oferta-relampago', nombre: 'Relámpago', tema: 'black', inicio: '2026-11-25' }]), 'oferta-relampago');
+});
+
+test('huellaDe cambia si una campaña del panel se edita (cambia su fecha de actualización) aunque la campaña vigente sea la misma', () => {
+  assert.notEqual(huellaDe(['campana:black@2026-11-29T10:00:00Z'], 'black'), huellaDe(['campana:black@2026-11-29T11:00:00Z'], 'black'));
+});

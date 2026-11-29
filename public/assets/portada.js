@@ -64,7 +64,9 @@ window.PORTADA = (function () {
     if (forzadas.length) return mejor(forzadas);
     var panel = lista.filter(function (c) { return c.modo !== 'apagar' && enRango(c); });
     if (panel.length) return mejor(panel);
-    var porDefecto = campanasPorDefecto(anio).filter(enRango);
+    // Una del panel con el mismo id que una por defecto la reemplaza (personalizada) o la quita (apagada): esa por defecto ya no cuenta
+    var enPanel = {}; lista.forEach(function (c) { enPanel[c.id] = true; });
+    var porDefecto = campanasPorDefecto(anio).filter(function (c) { return !enPanel[c.id] && enRango(c); });
     if (porDefecto.length) return mejor(porDefecto);
     return normal(anio);
   }
@@ -82,8 +84,10 @@ window.PORTADA = (function () {
 
   function sacar(lista, azar) { return lista[Math.min(lista.length - 1, Math.floor(azar() * lista.length))]; }
 
-  function elegirProducto(productos, ultimo, azar) {
-    var cand = candidatosPortada(productos);
+  // departamento (opcional): protagonista de la campaña; si tiene productos con foto, salen de ahí (con los mismos niveles); si no, rota como siempre
+  function elegirProducto(productos, ultimo, azar, departamento) {
+    var cand = departamento ? candidatosPortada((productos || []).filter(function (p) { return p.dept === departamento; })) : [];
+    if (!cand.length) cand = candidatosPortada(productos);
     if (!cand.length) return null;
     var ud = ultimo && ultimo.dept, ui = ultimo && ultimo.id;
     var otros = cand.filter(function (p) { return p.dept !== ud; });
@@ -104,6 +108,57 @@ window.PORTADA = (function () {
     return { dias: Math.floor(s / 86400), horas: Math.floor(s % 86400 / 3600), min: Math.floor(s % 3600 / 60), seg: s % 60 };
   }
 
-  return { UMBRAL_OFERTA: UMBRAL_OFERTA, TEMAS: TEMAS, campanasPorDefecto: campanasPorDefecto, campanaVigente: campanaVigente,
+  /* ── Campañas del panel (colección campanas_web de Firestore) ── */
+  function fsValor(v) {
+    if (!v) return null;
+    if ('stringValue' in v) return v.stringValue; if ('integerValue' in v) return Number(v.integerValue); if ('doubleValue' in v) return v.doubleValue;
+    if ('booleanValue' in v) return v.booleanValue; return null;
+  }
+  // Respuesta REST de Firestore (lista de documentos) → [{ id, ...campos, _actualizado }]
+  function docsDeFirestore(json) {
+    return ((json && json.documents) || []).map(function (d) {
+      var o = { id: String(d.name || '').split('/').pop() };
+      Object.keys(d.fields || {}).forEach(function (k) { o[k] = fsValor(d.fields[k]); });
+      o._actualizado = d.updateTime || '';
+      return o;
+    });
+  }
+  function txt(s, max) { return String(s == null ? '' : s).trim().slice(0, max); }
+  function entero(n, min, max) { return typeof n === 'number' && n % 1 === 0 && n >= min && n <= max; }
+  function dia(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '')); if (!m) return null;
+    var y = +m[1], mes = +m[2] - 1, d = +m[3], c = new Date(Date.UTC(y, mes, d));
+    return c.getUTCFullYear() === y && c.getUTCMonth() === mes && c.getUTCDate() === d ? { y: y, m: mes, d: d } : null;
+  }
+  // Documentos del panel → campañas listas para campanaVigente(ahora, lista).
+  // Con el id de una por defecto: personaliza (lo vacío, incluidas las fechas, queda como el calendario) o la apaga. Con otro id: campaña propia (necesita inicio).
+  function desdeFirestore(docs, anio) {
+    var defs = {}; campanasPorDefecto(anio).forEach(function (c) { defs[c.id] = c; });
+    var out = [];
+    (docs || []).forEach(function (d) {
+      if (!d || !d.id) return;
+      var base = defs[d.id] || null, i = dia(d.inicio), f = dia(d.fin);
+      if (!base && !i) return;
+      var modo = d.modo === 'forzar' || d.modo === 'apagar' ? d.modo : 'auto';
+      var nombre = txt(d.nombre, 40) || (base ? base.nombre : d.id);
+      out.push({
+        id: d.id, nombre: nombre, tema: TEMAS.indexOf(d.tema) >= 0 ? d.tema : (base ? base.tema : 'normal'),
+        inicio: i ? ini(i.y, i.m, i.d) : base.inicio, fin: f ? fin(f.y, f.m, f.d) : (base ? base.fin : null),
+        titular: txt(d.titular, 60) || (base ? base.titular : nombre), subtitulo: txt(d.subtitulo, 140) || (base ? base.subtitulo : SUB),
+        textoCinta: txt(d.textoCinta, 90) || (base ? base.textoCinta : 'Llévalo hoy y págalo en cuotas'),
+        hastaPct: entero(d.hastaPct, 1, 90) ? d.hastaPct : null, contador: d.contador === true, departamento: txt(d.departamento, 40) || null,
+        modo: modo, prioridad: entero(d.prioridad, 1, 9) ? d.prioridad : (base ? base.prioridad : 3)
+      });
+    });
+    return out;
+  }
+
+  // Contenido de la cinta de campaña (lo usan build.js y app.js): etiqueta, texto, «Hasta -X %» solo si se escribió, y el reloj (oculto)
+  function cintaHtml(c) {
+    return '<b class="camp-tag">' + escHtml(c.nombre) + '</b><span data-camp-texto>' + escHtml(c.textoCinta) + '</span>' +
+      (c.hastaPct ? '<em class="camp-pct">Hasta -' + Number(c.hastaPct) + ' %</em>' : '') + '<span class="camp-reloj" data-camp-reloj hidden></span>';
+  }
+
+  return { UMBRAL_OFERTA: UMBRAL_OFERTA, docsDeFirestore: docsDeFirestore, desdeFirestore: desdeFirestore, cintaHtml: cintaHtml, TEMAS: TEMAS, campanasPorDefecto: campanasPorDefecto, campanaVigente: campanaVigente,
     candidatosPortada: candidatosPortada, elegirProducto: elegirProducto, cuentaRegresiva: cuentaRegresiva, titularHtml: titularHtml, estiloLogo: estiloLogo, FORMAS: FORMAS };
 })();

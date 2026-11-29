@@ -154,3 +154,62 @@ test('estiloLogo: cada temporada tiene su propio estilo de luz y chispas (el log
   assert.equal(P.estiloLogo('navidad').forma, 'copo');
   assert.equal(P.estiloLogo('madre').forma, 'corazon');
 });
+
+// ── Campañas que llegan del panel (colección campanas_web de Firestore) ──
+const fsDoc = (id, campos, upd) => ({ name: 'projects/p/databases/(default)/documents/campanas_web/' + id, updateTime: upd || '2026-11-29T10:00:00Z', fields: campos });
+
+test('docsDeFirestore decodifica la respuesta REST de Firestore a objetos simples con su id', () => {
+  const json = { documents: [fsDoc('black', { nombre: { stringValue: 'Black Days' }, modo: { stringValue: 'apagar' }, hastaPct: { integerValue: '30' }, contador: { booleanValue: true }, fin: { nullValue: null }, prioridad: { doubleValue: 4 } })] };
+  assert.deepEqual(plano(P.docsDeFirestore(json)), [{ id: 'black', nombre: 'Black Days', modo: 'apagar', hastaPct: 30, contador: true, fin: null, prioridad: 4, _actualizado: '2026-11-29T10:00:00Z' }]);
+  assert.deepEqual(plano(P.docsDeFirestore({})), []); assert.deepEqual(plano(P.docsDeFirestore(null)), []);
+});
+
+test('desdeFirestore: personaliza las por defecto (heredan fechas), crea las propias y descarta lo inválido', () => {
+  const l = P.desdeFirestore([
+    { id: 'black', modo: 'apagar' },
+    { id: 'navidad', textoCinta: 'Navidad con crédito', hastaPct: 20, contador: true },
+    { id: 'fin-de-ano', nombre: 'Fin de año', tema: 'navidad', inicio: '2026-12-26', fin: '2026-12-31', titular: 'Fin de año a cuotas', departamento: 'Neveras y congeladores' },
+    { id: 'sin-fecha', nombre: 'X' },
+    { id: 'raro', nombre: 'Raro', tema: 'verde', inicio: '2026-01-05', hastaPct: 150, prioridad: 99, modo: 'xyz', titular: 'x'.repeat(100) }
+  ], 2026);
+  const m = Object.fromEntries(l.map(c => [c.id, c]));
+  assert.deepEqual(plano(l.map(c => c.id)), ['black', 'navidad', 'fin-de-ano', 'raro'], 'la propia sin fecha de inicio se descarta');
+  assert.equal(m.black.modo, 'apagar');
+  assert.equal(m.navidad.inicio.toISOString(), f('2026-12-01T00:00:00-05:00').toISOString(), 'hereda el inicio del calendario');
+  assert.equal(m.navidad.fin.toISOString(), f('2026-12-24T23:59:59-05:00').toISOString(), 'hereda el fin del calendario');
+  assert.equal(m.navidad.titular, 'Estrena en Navidad, paga en cuotas', 'lo vacío queda como el calendario');
+  assert.equal(m.navidad.textoCinta, 'Navidad con crédito'); assert.equal(m.navidad.hastaPct, 20); assert.equal(m.navidad.contador, true);
+  assert.equal(m['fin-de-ano'].inicio.toISOString(), f('2026-12-26T00:00:00-05:00').toISOString());
+  assert.equal(m['fin-de-ano'].fin.toISOString(), f('2026-12-31T23:59:59-05:00').toISOString());
+  assert.equal(m['fin-de-ano'].departamento, 'Neveras y congeladores'); assert.equal(m['fin-de-ano'].hastaPct, null); assert.equal(m['fin-de-ano'].contador, false);
+  assert.equal(m.raro.tema, 'normal'); assert.equal(m.raro.hastaPct, null); assert.equal(m.raro.prioridad, 3); assert.equal(m.raro.modo, 'auto'); assert.equal(m.raro.fin, null); assert.equal(m.raro.titular.length, 60);
+});
+
+test('campanaVigente con campañas del panel: apagar una por defecto la quita; personalizarla la reemplaza; la propia manda en sus fechas', () => {
+  const idDe = (ahora, docs) => P.campanaVigente(f(ahora), P.desdeFirestore(docs, 2026)).id;
+  assert.equal(idDe('2026-11-28T12:00:00-05:00', [{ id: 'black', modo: 'apagar' }]), 'normal', 'Black apagada: no se ve');
+  assert.equal(idDe('2026-12-18T10:00:00-05:00', [{ id: 'prima-diciembre', modo: 'apagar' }]), 'navidad', 'apagada la prima, sigue Navidad');
+  const nav = P.campanaVigente(f('2026-12-05T12:00:00-05:00'), P.desdeFirestore([{ id: 'navidad', hastaPct: 20, contador: true }], 2026));
+  assert.equal(nav.id, 'navidad'); assert.equal(nav.hastaPct, 20); assert.equal(nav.contador, true);
+  assert.equal(idDe('2026-08-10T12:00:00-05:00', [{ id: 'navidad', hastaPct: 20 }]), 'normal', 'personalizada pero fuera de fechas: no se ve');
+  assert.equal(idDe('2026-12-28T12:00:00-05:00', [{ id: 'fin-de-ano', nombre: 'Fin de año', tema: 'navidad', inicio: '2026-12-26', fin: '2026-12-31' }]), 'fin-de-ano');
+  assert.equal(idDe('2027-01-02T12:00:00-05:00', [{ id: 'fin-de-ano', nombre: 'Fin de año', tema: 'navidad', inicio: '2026-12-26', fin: '2026-12-31' }]), 'normal', 'terminó');
+  assert.equal(idDe('2026-08-10T12:00:00-05:00', [{ id: 'urgente', nombre: 'Urgente', tema: 'black', inicio: '2020-01-01', modo: 'forzar' }]), 'urgente', 'forzar se ve ya');
+});
+
+test('elegirProducto con departamento protagonista: sale de ese departamento si tiene productos con foto', () => {
+  const N1 = prod('n1', 'Neveras y congeladores', 1000, null), N2 = prod('n2', 'Neveras y congeladores', 1000, null), L1 = prod('l1', 'Lavadoras', 1000, 800), L2 = prod('l2', 'Lavadoras', 1000, 800);
+  for (const azar of [() => 0, () => 0.5, () => 0.99]) {
+    assert.equal(P.elegirProducto([N1, N2, L1, L2], { dept: 'Neveras y congeladores', id: 'n1' }, azar, 'Neveras y congeladores').dept, 'Neveras y congeladores');
+    assert.notEqual(P.elegirProducto([N1, N2, L1, L2], { dept: 'Neveras y congeladores', id: 'n1' }, azar, 'Neveras y congeladores').id, 'n1', 'no repite el de la visita anterior');
+  }
+  assert.equal(P.elegirProducto([L1, L2], null, () => 0, 'Neveras y congeladores').dept, 'Lavadoras', 'sin productos en ese departamento: rota como siempre');
+});
+
+test('cintaHtml: nombre, texto, «Hasta -X %» solo si se escribió, reloj oculto y todo escapado', () => {
+  const c = P.campanaVigente(f('2026-11-28T12:00:00-05:00'));
+  const h = P.cintaHtml(c);
+  assert.match(h, /<b class="camp-tag">Black Days<\/b>/); assert.match(h, /data-camp-texto>Llévalo hoy y págalo en cuotas</); assert.match(h, /data-camp-reloj hidden/); assert.doesNotMatch(h, /camp-pct/);
+  const h2 = P.cintaHtml({ nombre: '<b>x</b>', textoCinta: 'a & b', hastaPct: 30 });
+  assert.match(h2, /&lt;b&gt;x&lt;\/b&gt;/); assert.match(h2, /a &amp; b/); assert.match(h2, /<em class="camp-pct">Hasta -30 %<\/em>/);
+});

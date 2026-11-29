@@ -1,6 +1,6 @@
 # Web dinámica orientada a venta — diseño
 
-Fecha: 29/11/2026 · Estado: **aprobado por Julio**. Etapa 1 (web) construida en la rama `claude/gracious-ramanujan-pdcfbl`, pendiente de su opinión. Etapas 2 a 4 sin empezar.
+Fecha: 29/11/2026 · Estado: **aprobado por Julio**. Etapa 1 publicada (PR 1 y 2). Etapas 2 y 3 (pantalla de campañas en el panel y la web que las lee) hechas en ramas `claude/campanas-web` (panel) y `claude/campanas-desde-panel` (web), pendientes de que Julio las pruebe y diga «publícalo». Etapa 4: publicar, con las reglas primero.
 
 ## 1. Intención y por qué
 
