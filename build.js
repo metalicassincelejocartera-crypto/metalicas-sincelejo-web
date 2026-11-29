@@ -173,8 +173,8 @@ function normalizar(docs) {
 
 /* ---------- Fragmentos ---------- */
 function marcaHTML() {
-  // Dos capas del mismo logo: la base y una copia recortada sobre la etiqueta roja «SINCELEJO» que rebota (ver «Logo animado» en styles.css)
-  if (T.logo) return `<span class="logo-anim"><img class="logo-base" src="${esc(T.logo)}" alt="${esc(T.nombre)}" width="142" height="46"><img class="logo-tag" src="${esc(T.logo)}" alt="" aria-hidden="true" width="142" height="46"></span>`;
+  // Escenario del logo animado: lienzo (cintas de luz y chispas), el logo y la etiqueta de la campaña vigente (la llena app.js › iniciarLogo)
+  if (T.logo) return `<span class="logo-anim" data-logo-anim><canvas class="logo-lienzo" aria-hidden="true"></canvas><img class="logo-base cara" src="${esc(T.logo)}" alt="${esc(T.nombre)}" width="142" height="46"><span class="logo-camp cara" aria-hidden="true"><b data-camp-a></b><i data-camp-b></i></span></span>`;
   return `<span class="marca-txt"><strong>${esc(T.nombreCorto)}</strong><span>${esc(T.lema)}</span></span>`;
 }
 function redesHTML() {
@@ -299,6 +299,7 @@ ${cuerpo}
 ${PIE}
 <script src="/assets/config.js"></script>
 <script src="/assets/comun.js"></script>
+<script src="/assets/portada.js"></script>
 ${extra || ''}
 <script src="/assets/app.js" defer></script>
 </body>

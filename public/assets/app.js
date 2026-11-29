@@ -486,6 +486,67 @@
     });
   }
 
+  /* ---------- Logo animado estilo «marca de campaña»: cintas de luz que orbitan con chispas y el logo que se transforma en la etiqueta
+     de la campaña vigente (y vuelve). Cada temporada tiene su propio estilo (portada.js › estiloLogo). El lienzo solo dibuja durante la
+     «vuelta» (~1,5 s) y descansa en blanco el resto del ciclo. Con «reducir movimiento» el logo queda quieto. ---------- */
+  function dibujarChispa(ctx, forma, x, y, r) {
+    ctx.beginPath();
+    if (forma === 'corazon') { var h = r * 1.7; ctx.moveTo(x, y + h * .4); ctx.bezierCurveTo(x - h, y - h * .1, x - h * .5, y - h, x, y - h * .4); ctx.bezierCurveTo(x + h * .5, y - h, x + h, y - h * .1, x, y + h * .4); ctx.fill(); }
+    else if (forma === 'estrella') { var a = r * 2.4, b = r * .55; ctx.moveTo(x, y - a); ctx.lineTo(x + b, y - b); ctx.lineTo(x + a, y); ctx.lineTo(x + b, y + b); ctx.lineTo(x, y + a); ctx.lineTo(x - b, y + b); ctx.lineTo(x - a, y); ctx.lineTo(x - b, y - b); ctx.closePath(); ctx.fill(); }
+    else if (forma === 'copo') { ctx.lineWidth = .8; for (var k = 0; k < 3; k++) { var an = k * Math.PI / 3; ctx.moveTo(x - Math.cos(an) * r * 2, y - Math.sin(an) * r * 2); ctx.lineTo(x + Math.cos(an) * r * 2, y + Math.sin(an) * r * 2); } ctx.stroke(); }
+    else if (forma === 'moneda') { ctx.arc(x, y, r * 1.5, 0, 6.283); ctx.fill(); ctx.beginPath(); ctx.lineWidth = .6; ctx.arc(x, y, r * .8, 0, 6.283); ctx.stroke(); }
+    else { ctx.arc(x, y, r, 0, 6.283); ctx.fill(); }
+  }
+  function iniciarLogo() {
+    var st = $('[data-logo-anim]'); if (!st) return;
+    var cv = $('.logo-lienzo', st), ctx = cv && cv.getContext && cv.getContext('2d');
+    var PO = window.PORTADA, c = PO ? PO.campanaVigente(new Date()) : null;
+    if (c && !document.body.getAttribute('data-tema')) document.body.setAttribute('data-tema', c.tema);
+    var conCamp = !!c && c.id !== 'normal', camp = $('.logo-camp', st), base = $('.logo-base', st);
+    if (conCamp && camp) {
+      var pal = c.nombre.toUpperCase().split(' '), ult = pal.pop();
+      $('[data-camp-a]', st).textContent = pal.join(' '); $('[data-camp-b]', st).textContent = ult;
+      camp.style.fontSize = Math.max(11, Math.min(19, 150 / Math.max(c.nombre.length, 6))) + 'px';
+    }
+    if (reducirMovimiento || !ctx) return;
+    var estilo = PO ? PO.estiloLogo(c ? c.tema : 'normal') : { cintas: ['255,214,120', '170,200,255'], chispas: ['255,235,170', '255,255,255'], forma: 'punto' };
+    var W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
+    function medirLienzo() { W = st.clientWidth; H = st.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    medirLienzo(); window.addEventListener('resize', medirLienzo);
+    st.classList.add('anima');
+    var suave = function (t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
+    function mostrar(k) { if (base) base.classList.toggle('on', k === 'marca'); if (camp) camp.classList.toggle('on', k === 'camp'); }
+    function girar(dur, siguiente, fin) {
+      var t0 = performance.now(), fase = 0, chispas = [], cuadros = 0;
+      function cuadro(ahora) {
+        var t = Math.min(1, (ahora - t0) / dur), env = Math.sin(Math.PI * t); cuadros++;
+        if (fase === 0 && t >= .3) { fase = 1; mostrar(null); }
+        if (fase === 1 && t >= .5) { fase = 2; mostrar(siguiente); }
+        ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighter';
+        var cx = W / 2, cy = H / 2, rx = W * .5, ry = H * .5;
+        [{ rot: -.55, col: estilo.cintas[0], fase: 0 }, { rot: .55, col: estilo.cintas[1], fase: Math.PI }].forEach(function (r) {
+          var cabeza = r.fase + suave(t) * Math.PI * 2.9, N = 34, pts = [];
+          for (var i = 0; i <= N; i++) { var an = cabeza - (i / N) * 2.3, x = Math.cos(an) * rx, y = Math.sin(an) * ry; pts.push([cx + x * Math.cos(r.rot) - y * Math.sin(r.rot), cy + x * Math.sin(r.rot) + y * Math.cos(r.rot)]); }
+          ctx.shadowBlur = 11; ctx.shadowColor = 'rgba(' + r.col + ',.9)';
+          for (i = 0; i < N; i++) { var k = 1 - i / N; ctx.strokeStyle = 'rgba(' + r.col + ',' + (.95 * k * env).toFixed(3) + ')'; ctx.lineWidth = .6 + 4.4 * k * env; ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[i + 1][0], pts[i + 1][1]); ctx.stroke(); }
+          ctx.shadowBlur = 0;
+          if (env > .05) for (var q = 0; q < 4 && chispas.length < 190; q++) chispas.push({ x: pts[0][0], y: pts[0][1], vx: (Math.random() - .5) * 1.3, vy: (Math.random() - .5) * 1.3, vida: 1, r: .8 + Math.random() * 1.5, col: estilo.chispas[Math.random() < .5 ? 0 : 1] });
+        });
+        chispas = chispas.filter(function (p) { return p.vida > 0; });
+        chispas.forEach(function (p) {
+          p.x += p.vx; p.y += p.vy + (estilo.forma === 'copo' ? .35 : 0); p.vida -= .03;
+          ctx.fillStyle = ctx.strokeStyle = 'rgba(' + p.col + ',' + Math.max(0, p.vida * .95).toFixed(3) + ')'; dibujarChispa(ctx, estilo.forma, p.x, p.y, p.r);
+        });
+        ctx.globalCompositeOperation = 'source-over';
+        if ((t < 1 || chispas.length) && cuadros < 400) requestAnimationFrame(cuadro); else { ctx.clearRect(0, 0, W, H); if (fin) fin(); }
+      }
+      requestAnimationFrame(cuadro);
+    }
+    var orden = conCamp ? ['marca', 'camp'] : ['marca'], paso = 0;
+    function ciclo() { var sig = orden[paso % orden.length]; paso++; girar(1500, sig, function () { setTimeout(ciclo, 2800); }); }
+    setTimeout(ciclo, 300);
+  }
+
   /* ---------- Lo que viste la última vez (solo ids de productos, en este navegador) ---------- */
   function leerVistos() { try { var v = JSON.parse(localStorage.getItem('ms_vistos')); return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : []; } catch (e) { return []; } }
   function guardarVisto(slug) {
@@ -543,6 +604,7 @@
   function arrancar() {
     try { iniciarCampana(); } catch (e) {}
     try { iniciarGuia(); } catch (e) {}
+    try { iniciarLogo(); } catch (e) {}
     iniciarConsentimiento(); prepararCanales(); iniciarMenu(); iniciarSlider(); iniciarRieles(); iniciarCot(); iniciarListado(); iniciarFormResena(); cargarResenas();
     if (window.__PRODUCTO) { guardarVisto(window.__PRODUCTO.slug); enlazarGaleria($('[data-detalle-producto]')); medir('view_item', { item_id: window.__PRODUCTO.slug, item_name: window.__PRODUCTO.nombre, value: M.precioVigente(window.__PRODUCTO), currency: 'COP' }); }
     cargarCatalogo().then(function (lista) { CATALOGO = lista; listadoConCatalogo(); try { iniciarPortada(lista); } catch (e) {} try { iniciarVistos(lista); } catch (e) {} }).catch(function () {

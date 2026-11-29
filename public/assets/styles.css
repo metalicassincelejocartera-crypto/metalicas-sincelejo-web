@@ -726,15 +726,9 @@ body[data-tema]:not([data-tema="normal"]) .hero-desde b{color:var(--camp-acento)
 .camp-reloj small{display:block;font-size:9px;font-weight:600;opacity:.75;letter-spacing:.08em}
 @media (max-width:760px){.camp-cinta{font-size:12.5px;padding:7px 12px}.camp-reloj span{min-width:34px;padding:2px 5px}}
 
-/* ---------- Logo animado (web dinámica, etapa 1): entrada suave y destello cada 4,5 s. Se apaga con "reducir movimiento". ---------- */
-@keyframes entra-logo{from{opacity:0;transform:translateY(-12px) scale(.92) rotate(-2deg)}to{opacity:1;transform:none}}
-@keyframes destello-logo{0%{transform:translateX(-130%)}22%,100%{transform:translateX(130%)}}
-.cabecera .marca{position:relative;overflow:hidden;border-radius:10px;animation:entra-logo .9s var(--ease-out) both}
-.cabecera .marca::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.9) 50%,transparent 60%);transform:translateX(-130%);animation:destello-logo 4.5s 1.2s ease-in-out infinite;pointer-events:none}
-
 /* "Reducir movimiento": la regla global de arriba usa `*`, que no alcanza a ::before/::after. Estos tres sí se apagan aquí. */
 @media (prefers-reduced-motion:reduce){
-  .hero-vis::before,.camp-cinta::after,.cabecera .marca::after{animation:none!important}
+  .hero-vis::before,.camp-cinta::after{animation:none!important}
 }
 
 /* Celular: los botones de la portada ocupan el ancho y el texto puede partirse (el de WhatsApp con el producto es largo) */
@@ -790,16 +784,19 @@ body[data-tema]:not([data-tema="normal"]) .hero-desde b{color:var(--camp-acento)
 }
 @media (max-width:640px){.guia-velo{place-items:end center;padding:0}.guia{border-radius:22px 22px 0 0;width:100%;padding-bottom:calc(20px + env(safe-area-inset-bottom))}}
 
-/* ---------- Logo animado v2: se revela; cada 6 s late con un halo rojo y «SINCELEJO» destella (sin ampliar capas: deformaba «CALIDAD Y SERVICIO») ---------- */
-.logo-tag{display:none}
-.cabecera .marca .logo-anim{position:relative;display:block;height:52px;transition:transform .25s var(--ease-out)}
-.cabecera .marca .logo-base{height:100%;width:auto;display:block}
-.cabecera .marca .logo-tag{display:block;position:absolute;inset:0;width:100%;height:100%;clip-path:inset(57% 11% 19% 37%);transform-origin:62% 69%;pointer-events:none}
-@media (max-width:760px){.cabecera .marca .logo-anim{height:42px}}
-@keyframes logo-revela{from{opacity:0;clip-path:inset(0 100% 0 0);transform:scale(.88) rotate(-3deg)}60%{opacity:1;transform:scale(1.05) rotate(.5deg)}to{opacity:1;clip-path:inset(0 0 0 0);transform:none}}
-@keyframes logo-tag-pop{0%,80%,100%{filter:none}86%{filter:brightness(1.4) saturate(1.5)}91%{filter:brightness(1.08)}95%{filter:brightness(1.3) saturate(1.4)}}
-@keyframes logo-brilla{0%,78%,100%{box-shadow:0 0 0 0 rgba(228,19,31,0);transform:scale(1)}86%{box-shadow:0 0 24px 5px rgba(228,19,31,.5);transform:scale(1.05)}93%{transform:scale(.995)}}
-.cabecera .marca{animation:logo-brilla 6s 2.4s ease-in-out infinite}
-.cabecera .marca .logo-base{animation:logo-revela 1.1s var(--ease-out) both}
-.cabecera .marca .logo-tag{animation:logo-tag-pop 6s 2.6s ease-in-out infinite}
-@media (hover:hover) and (pointer:fine){.cabecera .marca:hover .logo-anim{transform:scale(1.06) rotate(-1.2deg)}}
+/* ---------- Logo animado estilo «marca de campaña» ----------
+   Escenario oscuro: cintas de luz que orbitan con chispas (lienzo, app.js › iniciarLogo) y el logo que se transforma en la etiqueta
+   de la campaña vigente y vuelve. Colores y chispas cambian con la temporada (portada.js › estiloLogo; fondo = --camp-fondo).
+   Sin JavaScript o con «reducir movimiento» se ve el logo quieto sobre el escenario. */
+.cabecera .marca{border-radius:14px}
+.cabecera .marca .logo-anim{position:relative;display:block;width:224px;height:68px;border-radius:14px;overflow:hidden;background:radial-gradient(120% 140% at 50% 40%,var(--camp-fondo,#2E3095),#0B0C2B);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 4px 14px -6px rgba(14,16,50,.55);transition:transform .25s var(--ease-out)}
+.cabecera .marca .logo-lienzo{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.logo-anim .cara{position:absolute;left:50%;top:50%;translate:-50% -50%;display:block}
+.logo-anim .logo-base{height:68%;width:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.logo-anim .logo-camp{opacity:0;display:flex;align-items:center;gap:5px;white-space:nowrap;font-family:var(--f-disp);font-weight:800;letter-spacing:-.02em;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.45);font-size:21px;line-height:1}
+.logo-anim .logo-camp b{font-weight:800}
+.logo-anim .logo-camp i{font-style:normal;background:var(--camp-acento,#E4131F);color:var(--camp-acento-txt,#fff);padding:4px 7px 3px;border-radius:5px;text-shadow:none;transform:rotate(-3deg)}
+.logo-anim.anima .cara{opacity:0;transform:scale(.5);filter:blur(6px);transition:opacity .3s,transform .55s cubic-bezier(.34,1.56,.64,1),filter .3s}
+.logo-anim.anima .cara.on{opacity:1;transform:none;filter:none}
+@media (max-width:760px){.cabecera .marca .logo-anim{width:172px;height:54px}.logo-anim .logo-camp{font-size:16px}}
+@media (hover:hover) and (pointer:fine){.cabecera .marca:hover .logo-anim{transform:scale(1.05)}}

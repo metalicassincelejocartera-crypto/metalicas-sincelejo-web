@@ -43,6 +43,19 @@ window.PORTADA = (function () {
   // Orden: mayor prioridad; a igual prioridad, la que empezó más tarde
   function mejor(arr) { return arr.slice().sort(function (a, b) { return (b.prioridad - a.prioridad) || (b.inicio.getTime() - a.inicio.getTime()); })[0]; }
 
+  // Estilo del logo animado por temporada (colores RGB de las cintas de luz y de las chispas, y forma de la chispa)
+  var FORMAS = ['punto', 'corazon', 'estrella', 'copo', 'moneda'];
+  var ESTILOS = {
+    normal:  { cintas: ['255,214,120', '170,200,255'], chispas: ['255,235,170', '255,255,255'], forma: 'punto' },
+    black:   { cintas: ['255,214,120', '150,200,255'], chispas: ['255,235,170', '255,255,255'], forma: 'estrella' },
+    navidad: { cintas: ['255,90,90', '255,214,120'], chispas: ['255,255,255', '200,255,220'], forma: 'copo' },
+    madre:   { cintas: ['255,150,200', '255,214,170'], chispas: ['255,200,225', '255,255,255'], forma: 'corazon' },
+    padre:   { cintas: ['124,196,255', '220,230,255'], chispas: ['200,225,255', '255,255,255'], forma: 'estrella' },
+    amistad: { cintas: ['190,140,255', '255,210,90'], chispas: ['255,170,220', '255,230,120'], forma: 'corazon' },
+    prima:   { cintas: ['90,240,150', '255,214,120'], chispas: ['255,225,130', '160,255,200'], forma: 'moneda' }
+  };
+  function estiloLogo(tema) { return ESTILOS[tema] || ESTILOS.normal; }
+
   function campanaVigente(ahora, lista) {
     var t = ahora.getTime(); lista = lista || [];
     var anio = new Date(t - 5 * 3600000).getUTCFullYear();
@@ -92,5 +105,5 @@ window.PORTADA = (function () {
   }
 
   return { UMBRAL_OFERTA: UMBRAL_OFERTA, TEMAS: TEMAS, campanasPorDefecto: campanasPorDefecto, campanaVigente: campanaVigente,
-    candidatosPortada: candidatosPortada, elegirProducto: elegirProducto, cuentaRegresiva: cuentaRegresiva, titularHtml: titularHtml };
+    candidatosPortada: candidatosPortada, elegirProducto: elegirProducto, cuentaRegresiva: cuentaRegresiva, titularHtml: titularHtml, estiloLogo: estiloLogo, FORMAS: FORMAS };
 })();
