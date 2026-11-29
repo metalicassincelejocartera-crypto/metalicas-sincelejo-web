@@ -725,3 +725,19 @@ body[data-tema]:not([data-tema="normal"]) .hero-desde b{color:var(--camp-acento)
 .camp-reloj span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:3px 7px;font-weight:800;font-variant-numeric:tabular-nums;min-width:40px;text-align:center}
 .camp-reloj small{display:block;font-size:9px;font-weight:600;opacity:.75;letter-spacing:.08em}
 @media (max-width:760px){.camp-cinta{font-size:12.5px;padding:7px 12px}.camp-reloj span{min-width:34px;padding:2px 5px}}
+
+/* ---------- Logo animado (web dinámica, etapa 1): entrada suave y destello cada 4,5 s. Se apaga con "reducir movimiento". ---------- */
+@keyframes entra-logo{from{opacity:0;transform:translateY(-12px) scale(.92) rotate(-2deg)}to{opacity:1;transform:none}}
+@keyframes destello-logo{0%{transform:translateX(-130%)}22%,100%{transform:translateX(130%)}}
+.cabecera .marca{position:relative;overflow:hidden;border-radius:10px;animation:entra-logo .9s var(--ease-out) both}
+.cabecera .marca::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.9) 50%,transparent 60%);transform:translateX(-130%);animation:destello-logo 4.5s 1.2s ease-in-out infinite;pointer-events:none}
+
+/* "Reducir movimiento": la regla global de arriba usa `*`, que no alcanza a ::before/::after. Estos tres sí se apagan aquí. */
+@media (prefers-reduced-motion:reduce){
+  .hero-vis::before,.camp-cinta::after,.cabecera .marca::after{animation:none!important}
+}
+
+/* Celular: los botones de la portada ocupan el ancho y el texto puede partirse (el de WhatsApp con el producto es largo) */
+@media (max-width:760px){
+  .portada .ctas .btn{flex:1 1 100%;max-width:100%;white-space:normal;text-align:center;justify-content:center}
+}

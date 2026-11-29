@@ -1,6 +1,6 @@
 # Web dinámica orientada a venta — diseño
 
-Fecha: 29/11/2026 · Estado: **borrador para aprobación de Julio** (nada se construye hasta que lo apruebe)
+Fecha: 29/11/2026 · Estado: **aprobado por Julio**. Etapa 1 (web) construida en la rama `claude/gracious-ramanujan-pdcfbl`, pendiente de su opinión. Etapas 2 a 4 sin empezar.
 
 ## 1. Intención y por qué
 

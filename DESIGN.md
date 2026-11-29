@@ -23,9 +23,16 @@ Esencia: tienda de barrio con más de 30 años, crédito directo, cuota mensual 
 - Tarjeta: marca, nombre (2 líneas), etiqueta de precio (fondo azul-50 con "ojal": cuota grande en azul, contado debajo), -% en rojo con forma de etiqueta, botón "Agregar a cotización".
 - Ficha de producto en celular: barra fija abajo con la cuota y "Lo quiero"; sin botón flotante.
 
+## Web dinámica (nov 2026, etapa 1)
+- **Portada rotativa:** en cada visita el navegador elige otro departamento y otro producto que la visita anterior (`public/assets/portada.js` › `elegirProducto`; guarda `ms_ult` en `localStorage`). Candidatos: con foto y oferta ≥ 10 %; si no hay, destacados; si no, todo lo que tenga foto. Sin JavaScript o para Google queda el producto destacado prerenderizado.
+- **Campañas por temporada:** `portada.js` › `campanaVigente` decide por fecha (hora de Bogotá): Día de la Madre, del Padre, primas, Amor y Amistad, Black Days, Navidad; sin ellas, la campaña `normal`. Define cinta, tema de color (`body[data-tema]`) y titular. Las campañas por defecto no traen «hasta X %» ni contador.
+- **Lo que viste la última vez:** ids de productos vistos (`ms_vistos`, máx. 8) en la portada de quien vuelve.
+- **Nunca** escasez o urgencia falsa; solo la fecha fin real de una campaña.
+
 ## Movimiento
 - Curvas: --ease-out cubic-bezier(0.23,1,0.32,1) para UI, --ease-drawer cubic-bezier(0.32,0.72,0,1) para el panel, --ease-mov cubic-bezier(0.77,0,0.175,1) para el vuelo a la cotización.
-- Un momento por página: entrada de la portada (700 ms, escalonada 80 ms) y la foto que vuela a "Mi cotización" (560 ms) con salto del contador.
+- Portada viva: entrada escalonada (700 ms, 80 ms), halo que respira, foto que flota, botón de WhatsApp que pulsa; cinta de campaña con brillo y etiqueta que late; logo con entrada suave y destello cada 4,5 s; foto que vuela a "Mi cotización" (560 ms) con salto del contador.
+- Todo se apaga con "reducir movimiento". La regla global usa `*` y no alcanza a ::before/::after: los pseudo-elementos animados se apagan con su propia regla (final de styles.css).
 - Hover solo con mouse: tarjeta sube 2 px y la foto se acerca 3 %. Todo se apaga con "reducir movimiento".
 
 ## Fotos pendientes (reemplazan elementos dibujados)
