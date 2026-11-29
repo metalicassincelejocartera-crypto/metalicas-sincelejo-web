@@ -1,6 +1,11 @@
 {
   "name": "vitrina-metalicas-sincelejo",
   "private": true,
-  "scripts": { "build": "node build.js" },
-  "engines": { "node": ">=18" }
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
 }
