@@ -50,7 +50,7 @@
       var canal = a.getAttribute('data-wa');
       if (!(T.whatsapp || {})[canal]) { a.setAttribute('aria-disabled', 'true'); a.removeAttribute('href'); if (a.closest('.menu-canales')) a.style.display = 'none'; return; }
       if (a.getAttribute('href') === '#' || !a.getAttribute('href')) a.href = linkWa(canal, 'Hola, vengo de la página web');
-      a.addEventListener('click', function () { medir('generate_lead', { method: 'whatsapp_' + canal, origen: a.getAttribute('data-origen') || '' }); });
+      a.addEventListener('click', function () { medir('generate_lead', { method: 'whatsapp_' + canal, origen: a.getAttribute('data-origen') || '', campana: document.body.getAttribute('data-campana') || 'normal', item_id: a.getAttribute('data-item') || undefined }); });
     });
     var bf = $('[data-flotante]'), menu = $('[data-menu-canales]');
     if (bf && menu) {
@@ -447,10 +447,35 @@
   }
 
   /* ---------- Arranque ---------- */
+  /* ---------- Portada rotativa: otro departamento y producto que la visita anterior ---------- */
+  function leerUlt() { try { var u = JSON.parse(localStorage.getItem('ms_ult')); return u && typeof u === 'object' ? u : null; } catch (e) { return null; } }
+  function guardarUlt(p) { try { localStorage.setItem('ms_ult', JSON.stringify({ dept: p.dept, id: p.id })); } catch (e) {} }
+  function htmlPortada(p) {
+    var d = M.descuento(p);
+    return '<span class="hero-foto"><img src="' + esc(p.imgs[0]) + '" alt="' + esc(p.nombre) + '" width="560" height="560"></span>' +
+      '<span class="hero-info">' + (d >= 10 ? '<span class="dto-tag">-' + d + '% hoy</span>' : '') + '<span class="hero-nombre">' + esc(p.nombre) + '</span>' + M.etiqueta(p, 'grande') + '<span class="hero-ver">Ver producto <svg class="ico"><use href="#i-flecha"/></svg></span></span>';
+  }
+  // Mismo formato que la cotización: "· cód. slug" lo cruza exacto el bot de Ventas
+  function mensajePortada(p) {
+    var c = M.cuota(p);
+    return 'Hola, quiero cotizar este producto de la página web:\n• ' + p.nombre + (p.marca ? ' (' + p.marca + ')' : '') + ' — ' + pesos(M.precioVigente(p)) + ' contado' + (c ? ' / ' + pesos(c) + ' x ' + p.meses + ' meses' : '') + ' · cód. ' + p.slug + '\n¿Me ayudan con disponibilidad y plan de crédito?';
+  }
+  function iniciarPortada(catalogo) {
+    var a = $('[data-portada]'); if (!a || !window.PORTADA) return;
+    var p = window.PORTADA.elegirProducto(catalogo, leerUlt(), Math.random);
+    if (!p) return;
+    a.innerHTML = htmlPortada(p); a.setAttribute('href', p.url);
+    a.removeAttribute('data-entrar'); void a.offsetWidth; a.setAttribute('data-entrar', '2');
+    var wa = $('[data-wa-portada]'), h = wa && linkWa('ventas', mensajePortada(p));
+    if (h) { wa.href = h; wa.textContent = 'Lo quiero · cotizar por WhatsApp'; wa.setAttribute('data-item', p.slug); }
+    guardarUlt(p);
+    medir('portada_vista', { item_id: p.slug, item_category: p.dept, campana: document.body.getAttribute('data-campana') || 'normal' });
+  }
+
   function arrancar() {
     iniciarConsentimiento(); prepararCanales(); iniciarMenu(); iniciarSlider(); iniciarRieles(); iniciarCot(); iniciarListado(); iniciarFormResena(); cargarResenas();
     if (window.__PRODUCTO) { enlazarGaleria($('[data-detalle-producto]')); medir('view_item', { item_id: window.__PRODUCTO.slug, item_name: window.__PRODUCTO.nombre, value: M.precioVigente(window.__PRODUCTO), currency: 'COP' }); }
-    cargarCatalogo().then(function (lista) { CATALOGO = lista; listadoConCatalogo(); }).catch(function () {
+    cargarCatalogo().then(function (lista) { CATALOGO = lista; listadoConCatalogo(); try { iniciarPortada(lista); } catch (e) {} }).catch(function () {
       if (L && L.alcance.buscar) $('[data-rejilla]', L.raiz).innerHTML = '<div class="vacio"><p><strong>No pudimos cargar el catálogo.</strong></p><p>Recarga la página o pregunta a un asesor por WhatsApp.</p></div>';
     });
   }

@@ -691,3 +691,14 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
   .cinta-pista li{font-size:13px}
   .cinta-pista img{width:30px;height:30px}
 }
+
+/* ---------- Portada viva (web dinámica, etapa 1) ----------
+   Todo se apaga con "reducir movimiento" por la regla global de arriba. */
+@keyframes flota{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-10px) rotate(.6deg)}}
+@keyframes respira{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.07);opacity:.5}}
+@keyframes pulso-wa{0%,100%{box-shadow:0 8px 22px rgba(31,175,85,.4)}50%{box-shadow:0 8px 34px rgba(31,175,85,.85)}}
+.hero-vis::before{content:"";position:absolute;left:50%;top:50%;width:min(540px,100%);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.34),rgba(255,255,255,.06) 60%,transparent 70%);animation:respira 5s ease-in-out infinite;pointer-events:none;z-index:0}
+.hero-prod{position:relative;z-index:1}
+.hero-foto{animation:flota 6s ease-in-out infinite}
+.portada [data-wa-portada]{background:var(--wa);color:#fff;box-shadow:0 8px 22px rgba(31,175,85,.4);animation:pulso-wa 2.6s ease-in-out infinite}
+.portada [data-wa-portada]:hover{background:#18a04d}
