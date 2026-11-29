@@ -28,6 +28,9 @@ Esencia: tienda de barrio con más de 30 años, crédito directo, cuota mensual 
 - **Campañas por temporada:** `portada.js` › `campanaVigente` decide por fecha (hora de Bogotá): Día de la Madre, del Padre, primas, Amor y Amistad, Black Days, Navidad; sin ellas, la campaña `normal`. Define cinta, tema de color (`body[data-tema]`) y titular. Las campañas por defecto no traen «hasta X %» ni contador.
 - **Lo que viste la última vez:** ids de productos vistos (`ms_vistos`, máx. 8) en la portada de quien vuelve.
 - **Nunca** escasez o urgencia falsa; solo la fecha fin real de una campaña.
+- **Botón de compra:** «¡Lo quiero!» (portada, ficha y envío del pedido), no «cotizar». Al pulsarlo WhatsApp se abre en pestaña nueva sin demora y, en la página, aparece **el asesor que guía al comprador** (`mostrarGuia` en app.js): avatar, mensaje, producto y 4 pasos. La foto del asesor se cambia en `config.js › asesor.foto`.
+- **El texto del mensaje de WhatsApp NO se cambia por gusto:** el bot de Ventas lo reconoce por «me interesa este producto» y «quiero cotizar estos productos de la página web» (`metalicas-bot › lib/cotizacionWeb.js`). Los armadores están en `comun.js` (`mensajeProducto`, `mensajeCotizacion`) y los protege `tests/mensajes-bot.test.js`. Si se quiere otra frase, se cambia primero el bot.
+- **Marca:** siempre «Almacén Metálicas Sincelejo» completo en titulares; «Metálicas» solo se confunde con artículos metálicos (`tests/portada.test.js`).
 
 ## Movimiento
 - Curvas: --ease-out cubic-bezier(0.23,1,0.32,1) para UI, --ease-drawer cubic-bezier(0.32,0.72,0,1) para el panel, --ease-mov cubic-bezier(0.77,0,0.175,1) para el vuelo a la cotización.

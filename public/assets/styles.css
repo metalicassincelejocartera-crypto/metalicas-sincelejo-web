@@ -741,3 +741,65 @@ body[data-tema]:not([data-tema="normal"]) .hero-desde b{color:var(--camp-acento)
 @media (max-width:760px){
   .portada .ctas .btn{flex:1 1 100%;max-width:100%;white-space:normal;text-align:center;justify-content:center}
 }
+
+/* ---------- Botón «¡Lo quiero!» de la portada y asesor que guía al comprador ---------- */
+.portada [data-wa-portada]{display:inline-flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15;padding-top:10px;padding-bottom:10px}
+.portada [data-wa-portada] .lq{font-family:var(--f-disp);font-weight:800;font-size:20px;letter-spacing:-.02em}
+.portada [data-wa-portada] small{font-size:12px;font-weight:600;opacity:.92}
+.guia-velo{position:fixed;inset:0;z-index:200;background:rgba(14,16,50,.62);display:grid;place-items:center;padding:16px;overflow-y:auto}
+.guia{position:relative;width:min(460px,100%);background:#fff;color:var(--ink);border-radius:22px;padding:22px 20px 20px;box-shadow:0 40px 80px -20px rgba(8,10,40,.6)}
+.guia-x{position:absolute;top:10px;right:12px;width:36px;height:36px;border:0;border-radius:50%;background:#EEEFFA;color:var(--azul);font-size:22px;cursor:pointer}
+.guia-cab{display:flex;gap:12px;align-items:center;margin-bottom:12px;padding-right:34px}
+.guia-cab strong{display:block;font-family:var(--f-disp);font-weight:800;font-size:22px;letter-spacing:-.025em;line-height:1.1}
+.guia-cab span:not(.guia-avatar){font-size:13px;color:var(--ink-2)}
+.guia-avatar{position:relative;flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--azul)}
+.guia-avatar svg,.guia-avatar img{width:100%;height:100%;display:block;object-fit:cover}
+.guia-online{position:absolute;right:2px;bottom:2px;width:13px;height:13px;border-radius:50%;background:#2FD36B;box-shadow:0 0 0 2px #fff}
+.guia-burbuja{position:relative;background:#EEEFFA;border-radius:6px 16px 16px 16px;padding:12px 14px;margin:0 0 12px;font-size:15px;min-height:46px}
+.guia-burbuja p{margin:0}
+.guia-escribe{display:none}
+.guia-prod{display:flex;gap:12px;align-items:center;border:1px solid var(--linea);border-radius:14px;padding:8px 10px;margin-bottom:12px}
+.guia-prod img{width:56px;height:56px;object-fit:contain;border-radius:10px;background:#fff;flex:none}
+.guia-prod b{display:block;font-size:14px;line-height:1.2}.guia-prod span{font-size:13px;color:var(--azul);font-weight:800}
+.guia-pasos{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.guia-pasos li{display:flex;gap:10px;align-items:center;font-size:14px}
+.guia-pasos li b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--azul);color:#fff;display:grid;place-items:center;font-size:13px}
+.guia-pasos li:first-child b{background:var(--wa)}
+.guia-acc{display:grid;gap:8px}
+.guia-acc .btn{justify-content:center;text-align:center}
+@keyframes guia-entra{from{opacity:0;transform:translateY(34px) scale(.96)}}
+@keyframes guia-vela{from{opacity:0}}
+@keyframes guia-hola{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
+@keyframes guia-puntos{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-4px);opacity:1}}
+@keyframes guia-oculta{to{opacity:0;height:0;margin:0;padding:0}}
+@keyframes guia-texto{from{opacity:0;transform:translateY(6px)}}
+@keyframes guia-paso{from{opacity:0;transform:translateX(-14px)}}
+@keyframes guia-pop{0%{transform:scale(.4)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:no-preference){
+  .guia-velo{animation:guia-vela .25s ease-out both}
+  .guia{animation:guia-entra .5s var(--ease-out) both}
+  .guia-avatar{animation:guia-hola 1.4s .5s ease-in-out 1 both;transform-origin:50% 90%}
+  .guia-escribe{display:flex;gap:5px;align-items:center;height:18px;animation:guia-oculta .01s 1.1s forwards}
+  .guia-escribe i{width:8px;height:8px;border-radius:50%;background:var(--azul);animation:guia-puntos .9s infinite}
+  .guia-escribe i:nth-child(2){animation-delay:.15s}.guia-escribe i:nth-child(3){animation-delay:.3s}
+  .guia-burbuja p{animation:guia-texto .4s 1.1s both}
+  .guia-pasos li{animation:guia-paso .45s var(--ease-out) both}
+  .guia-pasos li:nth-child(1){animation-delay:1.3s}.guia-pasos li:nth-child(2){animation-delay:1.55s}.guia-pasos li:nth-child(3){animation-delay:1.8s}.guia-pasos li:nth-child(4){animation-delay:2.05s}
+  .guia-pasos li b{animation:guia-pop .4s both}
+  .guia-pasos li:nth-child(1) b{animation-delay:1.4s}.guia-pasos li:nth-child(2) b{animation-delay:1.65s}.guia-pasos li:nth-child(3) b{animation-delay:1.9s}.guia-pasos li:nth-child(4) b{animation-delay:2.15s}
+}
+@media (max-width:640px){.guia-velo{place-items:end center;padding:0}.guia{border-radius:22px 22px 0 0;width:100%;padding-bottom:calc(20px + env(safe-area-inset-bottom))}}
+
+/* ---------- Logo animado v2: se revela; cada 6 s late con un halo rojo y «SINCELEJO» destella (sin ampliar capas: deformaba «CALIDAD Y SERVICIO») ---------- */
+.logo-tag{display:none}
+.cabecera .marca .logo-anim{position:relative;display:block;height:52px;transition:transform .25s var(--ease-out)}
+.cabecera .marca .logo-base{height:100%;width:auto;display:block}
+.cabecera .marca .logo-tag{display:block;position:absolute;inset:0;width:100%;height:100%;clip-path:inset(57% 11% 19% 37%);transform-origin:62% 69%;pointer-events:none}
+@media (max-width:760px){.cabecera .marca .logo-anim{height:42px}}
+@keyframes logo-revela{from{opacity:0;clip-path:inset(0 100% 0 0);transform:scale(.88) rotate(-3deg)}60%{opacity:1;transform:scale(1.05) rotate(.5deg)}to{opacity:1;clip-path:inset(0 0 0 0);transform:none}}
+@keyframes logo-tag-pop{0%,80%,100%{filter:none}86%{filter:brightness(1.4) saturate(1.5)}91%{filter:brightness(1.08)}95%{filter:brightness(1.3) saturate(1.4)}}
+@keyframes logo-brilla{0%,78%,100%{box-shadow:0 0 0 0 rgba(228,19,31,0);transform:scale(1)}86%{box-shadow:0 0 24px 5px rgba(228,19,31,.5);transform:scale(1.05)}93%{transform:scale(.995)}}
+.cabecera .marca{animation:logo-brilla 6s 2.4s ease-in-out infinite}
+.cabecera .marca .logo-base{animation:logo-revela 1.1s var(--ease-out) both}
+.cabecera .marca .logo-tag{animation:logo-tag-pop 6s 2.6s ease-in-out infinite}
+@media (hover:hover) and (pointer:fine){.cabecera .marca:hover .logo-anim{transform:scale(1.06) rotate(-1.2deg)}}

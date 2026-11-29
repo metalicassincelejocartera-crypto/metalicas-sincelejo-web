@@ -278,10 +278,7 @@
   }
 
   /* ---------- Ficha rápida ---------- */
-  function mensajeProducto(p) {
-    var c = M.cuota(p);
-    return 'Hola, me interesa este producto:\n• ' + p.nombre + (p.marca ? ' (' + p.marca + ')' : '') + '\nContado: ' + pesos(M.precioVigente(p)) + (c ? '\nCuota: ' + pesos(c) + ' x ' + p.meses + ' meses' : '') + '\n' + (T.dominio || location.origin) + p.url;
-  }
+  function mensajeProducto(p) { return M.mensajeProducto(p, T.dominio || location.origin); }
   function htmlFicha(p) {
     var c = M.cuota(p), d = M.descuento(p);
     var gal = '<div class="galeria"><div class="principal' + (p.imgs[0] ? ' conf' : '') + '"' + M.fondo(p.imgs[0]) + '>' + (p.imgs[0] ? '<img data-foto-principal src="' + esc(p.imgs[0]) + '" alt="' + esc(p.nombre) + '">' : M.foto(p, 600)) + (d ? '<span class="dto grande">-' + d + '%</span>' : '') + '</div>' +
@@ -292,7 +289,7 @@
     return '<button class="cerrar" type="button" data-cerrar-ficha aria-label="Cerrar">×</button>' + gal + '<div class="detalle">' + (p.marca ? '<p class="meta">' + esc(p.marca) + '</p>' : '') + '<h2 class="nombre" id="ficha-titulo">' + esc(p.nombre) + '</h2>' + precio +
       (p.desc ? '<p class="desc">' + esc(p.desc) + '</p>' : '') +
       (ft.length ? '<dl class="ficha-tecnica">' + ft.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' : '') +
-      '<div class="botones"><a class="btn btn-wa" target="_blank" rel="noopener" data-wa-producto="' + esc(p.slug) + '" href="' + esc(linkWa('ventas', mensajeProducto(p)) || '#') + '"><svg class="ico"><use href="#i-wa"/></svg>Lo quiero, escribir por WhatsApp</a>' +
+      '<div class="botones"><a class="btn btn-wa" target="_blank" rel="noopener" data-wa-producto="' + esc(p.slug) + '" href="' + esc(linkWa('ventas', mensajeProducto(p)) || '#') + '"><svg class="ico"><use href="#i-wa"/></svg>¡Lo quiero! Escribir por WhatsApp</a>' +
       '<button class="btn btn-borde" type="button" data-agregar="' + esc(p.slug) + '">Agregar a cotización</button>' +
       '<a class="enlace" href="' + esc(p.url) + '">Ver página completa del producto</a></div></div>';
   }
@@ -384,13 +381,12 @@
     $('[data-vaciar]').addEventListener('click', function () { COT = []; guardarCot(); });
     $('[data-enviar-cotizacion]').addEventListener('click', function () {
       if (!COT.length) return;
-      // "· cód." = código del producto en el catálogo: el bot de Ventas lo cruza exacto (lib/cotizacionWeb.js del bot).
-      var lineas = COT.map(function (x) { return '• ' + x.cant + ' × ' + x.nombre + (x.marca ? ' (' + x.marca + ')' : '') + ' — ' + pesos(x.precio) + ' contado' + (x.cuota ? ' / ' + pesos(x.cuota) + ' x ' + x.meses + ' meses' : '') + (x.slug ? ' · cód. ' + x.slug : ''); });
       var total = COT.reduce(function (t, x) { return t + x.precio * x.cant; }, 0);
-      var url = linkWa('ventas', 'Hola, quiero cotizar estos productos de la página web:\n' + lineas.join('\n') + '\n\nTotal de contado: ' + pesos(total) + '\n¿Me ayudan con disponibilidad y plan de crédito?');
+      var url = linkWa('ventas', M.mensajeCotizacion(COT, total));
       if (!url) return aviso('WhatsApp de ventas no configurado');
       medir('generate_lead', { method: 'whatsapp_cotizacion', value: total, currency: 'COP' });
       window.open(url, '_blank', 'noopener');
+      mostrarGuia({ origen: 'pedido', url: url, pedido: COT.slice(), total: total, volver: $('[data-enviar-cotizacion]') });
     });
     document.addEventListener('click', function (e) {
       var a = e.target.closest('[data-agregar]');
@@ -447,6 +443,49 @@
   }
 
   /* ---------- Arranque ---------- */
+  /* ---------- El asesor que guía al comprador: aparece al pulsar «¡Lo quiero!» (WhatsApp ya se abrió en otra pestaña) ---------- */
+  var AVATAR = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#2E3095"/><path d="M10 64c2-13 10-19 22-19s20 6 22 19z" fill="#fff"/><circle cx="32" cy="28" r="11" fill="#F3C9A5"/><path d="M20 27c0-9 5-15 12-15s12 6 12 15c-3-5-7-7-12-7s-9 2-12 7z" fill="#3B2A20"/><path d="M19 29v-3a13 13 0 0 1 26 0v3" fill="none" stroke="#E4131F" stroke-width="3" stroke-linecap="round"/><rect x="15" y="27" width="5" height="9" rx="2.5" fill="#E4131F"/><rect x="44" y="27" width="5" height="9" rx="2.5" fill="#E4131F"/><path d="M45 35c0 6-5 8-10 8" fill="none" stroke="#E4131F" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="43" r="2" fill="#E4131F"/><circle cx="28" cy="28" r="1.4" fill="#3B2A20"/><circle cx="36" cy="28" r="1.4" fill="#3B2A20"/><path d="M28 33c2 2 6 2 8 0" fill="none" stroke="#B5533C" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  var guiaFoco = null, guiaTecla = null;
+  function cerrarGuia(rapido) {
+    var v = $('[data-guia-velo]'); if (!v) return;
+    if (guiaTecla) { document.removeEventListener('keydown', guiaTecla); guiaTecla = null; }
+    v.parentNode.removeChild(v);
+    if (!rapido && guiaFoco && guiaFoco.focus) try { guiaFoco.focus(); } catch (e) {}
+  }
+  function mostrarGuia(info) {
+    if (!info) return;
+    cerrarGuia(true); guiaFoco = info.volver || document.activeElement;
+    var A = T.asesor || {}, p = info.producto, ped = info.pedido, fila = '';
+    if (p) { var c = M.cuota(p); fila = '<div class="guia-prod">' + (p.imgs && p.imgs[0] ? '<img src="' + esc(p.imgs[0]) + '" alt="" width="64" height="64">' : '') + '<div><b>' + esc(p.nombre) + '</b><span>' + (c ? pesos(c) + ' al mes × ' + p.meses : pesos(M.precioVigente(p)) + ' de contado') + '</span></div></div>'; }
+    else if (ped && ped.length) { var n = ped.reduce(function (t, x) { return t + x.cant; }, 0); fila = '<div class="guia-prod"><div><b>Tu pedido: ' + n + (n === 1 ? ' producto' : ' productos') + '</b><span>Total de contado ' + pesos(info.total) + '</span></div></div>'; }
+    var v = document.createElement('div'); v.className = 'guia-velo'; v.setAttribute('data-guia-velo', '');
+    v.innerHTML = '<div class="guia" data-guia role="dialog" aria-modal="true" aria-labelledby="guia-t"><button class="guia-x" type="button" data-guia-cerrar aria-label="Cerrar">×</button>' +
+      '<div class="guia-cab"><span class="guia-avatar">' + (A.foto ? '<img src="' + esc(A.foto) + '" alt="" width="64" height="64">' : AVATAR) + '<i class="guia-online"></i></span><div><strong id="guia-t">¡Excelente elección!</strong><span>' + esc(A.nombre || 'Tu asesor') + '</span></div></div>' +
+      '<div class="guia-burbuja"><span class="guia-escribe" aria-hidden="true"><i></i><i></i><i></i></span><p>Ya abrimos WhatsApp con tu mensaje listo. Solo envíalo y yo te atiendo.</p></div>' + fila +
+      '<ol class="guia-pasos"><li><b>1</b>Envía en WhatsApp el mensaje que ya escribimos por ti</li><li><b>2</b>Un asesor confirma que está disponible</li><li><b>3</b>Te explica tu cuota y cómo funciona tu crédito</li><li><b>4</b>Coordinan la entrega en tu casa</li></ol>' +
+      '<div class="guia-acc"><a class="btn btn-wa" data-guia-wa target="_blank" rel="noopener" href="' + esc(info.url || '#') + '"><svg class="ico"><use href="#i-wa"/></svg>Abrir WhatsApp otra vez</a><button class="btn btn-borde" type="button" data-guia-cerrar>Seguir viendo productos</button></div></div>';
+    document.body.appendChild(v);
+    v.addEventListener('click', function (e) { if (e.target === v || e.target.closest('[data-guia-cerrar]')) cerrarGuia(); });
+    guiaTecla = function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); cerrarGuia(); return; }
+      if (e.key !== 'Tab') return;
+      var f = $$('a[href],button', v); if (!f.length) return;
+      var i = f.indexOf(document.activeElement), sig = e.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : (i === f.length - 1 ? 0 : i + 1);
+      e.preventDefault(); f[sig].focus();
+    };
+    document.addEventListener('keydown', guiaTecla);
+    $('[data-guia-cerrar]', v).focus();
+    medir('lo_quiero', { origen: info.origen, item_id: p ? p.slug : undefined, campana: document.body.getAttribute('data-campana') || 'normal' });
+  }
+  function iniciarGuia() {
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-wa-portada],[data-wa-producto]');
+      if (!a || !a.getAttribute('href') || a.getAttribute('href') === '#') return;
+      var slug = a.getAttribute('data-wa-producto') || a.getAttribute('data-item');
+      mostrarGuia({ origen: a.hasAttribute('data-wa-portada') ? 'portada' : 'ficha', url: a.href, producto: slug ? buscarProducto(slug) : null, volver: a });
+    });
+  }
+
   /* ---------- Lo que viste la última vez (solo ids de productos, en este navegador) ---------- */
   function leerVistos() { try { var v = JSON.parse(localStorage.getItem('ms_vistos')); return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : []; } catch (e) { return []; } }
   function guardarVisto(slug) {
@@ -489,25 +528,21 @@
     return '<span class="hero-foto"><img src="' + esc(p.imgs[0]) + '" alt="' + esc(p.nombre) + '" width="560" height="560"></span>' +
       '<span class="hero-info">' + (d >= 10 ? '<span class="dto-tag">-' + d + '% hoy</span>' : '') + '<span class="hero-nombre">' + esc(p.nombre) + '</span>' + M.etiqueta(p, 'grande') + '<span class="hero-ver">Ver producto <svg class="ico"><use href="#i-flecha"/></svg></span></span>';
   }
-  // Mismo formato que la cotización: "· cód. slug" lo cruza exacto el bot de Ventas
-  function mensajePortada(p) {
-    var c = M.cuota(p);
-    return 'Hola, quiero cotizar este producto de la página web:\n• ' + p.nombre + (p.marca ? ' (' + p.marca + ')' : '') + ' — ' + pesos(M.precioVigente(p)) + ' contado' + (c ? ' / ' + pesos(c) + ' x ' + p.meses + ' meses' : '') + ' · cód. ' + p.slug + '\n¿Me ayudan con disponibilidad y plan de crédito?';
-  }
   function iniciarPortada(catalogo) {
     var a = $('[data-portada]'); if (!a || !window.PORTADA) return;
     var p = window.PORTADA.elegirProducto(catalogo, leerUlt(), Math.random);
     if (!p) return;
     a.innerHTML = htmlPortada(p); a.setAttribute('href', p.url);
     a.removeAttribute('data-entrar'); void a.offsetWidth; a.setAttribute('data-entrar', '2');
-    var wa = $('[data-wa-portada]'), h = wa && linkWa('ventas', mensajePortada(p));
-    if (h) { wa.href = h; wa.textContent = 'Lo quiero · cotizar por WhatsApp'; wa.setAttribute('data-item', p.slug); }
+    var wa = $('[data-wa-portada]'), h = wa && linkWa('ventas', mensajeProducto(p));
+    if (h) { wa.href = h; wa.innerHTML = '<span class="lq">¡Lo quiero!</span><small>Habla con un asesor por WhatsApp</small>'; wa.setAttribute('data-item', p.slug); }
     guardarUlt(p);
     medir('portada_vista', { item_id: p.slug, item_category: p.dept, campana: document.body.getAttribute('data-campana') || 'normal' });
   }
 
   function arrancar() {
     try { iniciarCampana(); } catch (e) {}
+    try { iniciarGuia(); } catch (e) {}
     iniciarConsentimiento(); prepararCanales(); iniciarMenu(); iniciarSlider(); iniciarRieles(); iniciarCot(); iniciarListado(); iniciarFormResena(); cargarResenas();
     if (window.__PRODUCTO) { guardarVisto(window.__PRODUCTO.slug); enlazarGaleria($('[data-detalle-producto]')); medir('view_item', { item_id: window.__PRODUCTO.slug, item_name: window.__PRODUCTO.nombre, value: M.precioVigente(window.__PRODUCTO), currency: 'COP' }); }
     cargarCatalogo().then(function (lista) { CATALOGO = lista; listadoConCatalogo(); try { iniciarPortada(lista); } catch (e) {} try { iniciarVistos(lista); } catch (e) {} }).catch(function () {

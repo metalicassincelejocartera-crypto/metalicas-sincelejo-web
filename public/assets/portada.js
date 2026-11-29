@@ -4,7 +4,7 @@ window.PORTADA = (function () {
   'use strict';
   var UMBRAL_OFERTA = 10;
   var TEMAS = ['normal', 'black', 'navidad', 'madre', 'padre', 'amistad', 'prima'];
-  var SUB = 'Crédito directo del almacén y domicilio en Sucre y Córdoba.';
+  var SUB = 'Electrodomésticos y muebles con crédito directo del almacén y domicilio en Sucre y Córdoba.';
 
   // 00:00 y 23:59:59 de Bogotá para una fecha de calendario (mes 0-11; el día puede desbordar: d-14 retrocede de mes)
   function ini(y, m, d) { return new Date(Date.UTC(y, m, d, 5, 0, 0)); }
@@ -34,7 +34,7 @@ window.PORTADA = (function () {
       camp('padre', 'Día del Padre', 'padre', 3, ini(anio, 5, padre - 14), fin(anio, 5, padre), 'Para papá, que no le falte nada', 'Llévalo hoy y págalo en cuotas'),
       camp('prima-junio', 'Prima de junio', 'prima', 2, ini(anio, 5, 15), fin(anio, 5, 30), 'Estrena con tu prima', 'Llévalo hoy y págalo en cuotas'),
       camp('amistad', 'Amor y Amistad', 'amistad', 3, ini(anio, 8, amistad - 14), fin(anio, 8, amistad), 'Amor y amistad en tu hogar', 'Llévalo hoy y págalo en cuotas'),
-      camp('black', 'Black Days', 'black', 4, ini(anio, 10, bf - 7), fin(anio, 10, bf + 3), 'Black Days en Metálicas', 'Llévalo hoy y págalo en cuotas'),
+      camp('black', 'Black Days', 'black', 4, ini(anio, 10, bf - 7), fin(anio, 10, bf + 3), 'Black Days en Almacén Metálicas Sincelejo', 'Llévalo hoy y págalo en cuotas'),
       camp('navidad', 'Navidad', 'navidad', 2, ini(anio, 11, 1), fin(anio, 11, 24), 'Estrena en Navidad, paga en cuotas', 'Llévalo hoy y págalo en cuotas'),
       camp('prima-diciembre', 'Prima de diciembre', 'prima', 3, ini(anio, 11, 15), fin(anio, 11, 24), 'Tu prima rinde más con crédito directo', 'Llévalo hoy y págalo en cuotas')
     ];

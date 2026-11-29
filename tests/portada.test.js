@@ -112,7 +112,7 @@ test('titularHtml: normal conserva el subrayado rojo; las campañas van sin subr
   const normal = P.campanaVigente(f('2026-08-10T10:00:00-05:00'));
   assert.match(P.titularHtml(normal), /<span class="linea-roja">págalo en cuotas\.<\/span>/);
   const black = P.campanaVigente(f('2026-11-28T12:00:00-05:00'));
-  assert.equal(P.titularHtml(black), 'Black Days en Metálicas');
+  assert.equal(P.titularHtml(black), 'Black Days en Almacén Metálicas Sincelejo');
   assert.equal(P.titularHtml({ id: 'x', titular: '<b>"hola" & más</b>' }), '&lt;b&gt;&quot;hola&quot; &amp; más&lt;/b&gt;');
 });
 
@@ -124,4 +124,16 @@ test('textoCinta no repite el nombre de la campaña (ya va en la etiqueta)', () 
   for (const c of P.campanasPorDefecto(2026).concat([P.campanaVigente(f('2026-08-10T10:00:00-05:00'))])) {
     assert.ok(!c.textoCinta.toLowerCase().startsWith(c.nombre.toLowerCase()), c.id + ': ' + c.textoCinta);
   }
+});
+
+test('la marca siempre va completa («Almacén Metálicas Sincelejo»): «Metálicas» solo se confunde con artículos metálicos', () => {
+  for (const c of P.campanasPorDefecto(2026).concat([P.campanaVigente(f('2026-08-10T10:00:00-05:00'))])) {
+    for (const t of [c.titular, c.subtitulo, c.textoCinta, c.nombre]) {
+      if (/Metálicas/.test(t)) assert.match(t, /Almacén Metálicas Sincelejo/, c.id + ': ' + t);
+    }
+  }
+});
+
+test('el subtítulo de toda campaña aclara qué se vende (electrodomésticos y muebles)', () => {
+  for (const c of P.campanasPorDefecto(2026)) assert.match(c.subtitulo, /^Electrodomésticos y muebles/, c.id);
 });
