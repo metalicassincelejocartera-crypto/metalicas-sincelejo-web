@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="/assets/styles.css">
 <script type="application/ld+json">{{SCHEMA_ORG}}</script>
 </head>
-<body data-pagina="inicio">
+<body data-pagina="inicio" data-campana="{{CAMPANA_ID}}" data-tema="{{CAMPANA_TEMA}}">
 <a class="sr" href="#contenido">Saltar al contenido</a>
 <!--CABECERA-->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -100,6 +100,7 @@
 <!--/CABECERA-->
 
 <main id="contenido">
+  {{CAMPANA_CINTA}}
   <section class="portada" aria-label="Destacados">{{SLIDER}}</section>
   {{TICKER}}
 

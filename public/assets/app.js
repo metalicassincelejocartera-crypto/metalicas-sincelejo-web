@@ -447,6 +447,27 @@
   }
 
   /* ---------- Arranque ---------- */
+  /* ---------- Campaña vigente: cinta, tema, titular y contador (se recalcula al cargar: el HTML puede ser de otra fecha) ---------- */
+  var relojCampana;
+  function iniciarCampana() {
+    var cinta = $('[data-camp-cinta]'); if (!cinta || !window.PORTADA) return;
+    var c = window.PORTADA.campanaVigente(new Date());
+    document.body.setAttribute('data-campana', c.id); document.body.setAttribute('data-tema', c.tema);
+    $('.camp-tag', cinta).textContent = c.nombre; $('[data-camp-texto]', cinta).textContent = c.textoCinta;
+    var h1 = $('.hero-txt h1'), sub = $('.hero-txt > p');
+    if (h1) h1.innerHTML = window.PORTADA.titularHtml(c);
+    if (sub) sub.textContent = c.subtitulo;
+    var rel = $('[data-camp-reloj]', cinta); clearInterval(relojCampana);
+    function pintar() {
+      var r = c.contador && window.PORTADA.cuentaRegresiva(c.fin, new Date());
+      if (!r) { rel.hidden = true; rel.innerHTML = ''; clearInterval(relojCampana); return; }
+      var dos = function (n) { return (n < 10 ? '0' : '') + n; };
+      rel.innerHTML = [[r.dias, 'DÍAS'], [r.horas, 'HORAS'], [r.min, 'MIN'], [r.seg, 'SEG']].map(function (x) { return '<span>' + dos(x[0]) + '<small>' + x[1] + '</small></span>'; }).join('');
+      rel.hidden = false;
+    }
+    pintar(); if (c.contador) relojCampana = setInterval(pintar, 1000);
+  }
+
   /* ---------- Portada rotativa: otro departamento y producto que la visita anterior ---------- */
   function leerUlt() { try { var u = JSON.parse(localStorage.getItem('ms_ult')); return u && typeof u === 'object' ? u : null; } catch (e) { return null; } }
   function guardarUlt(p) { try { localStorage.setItem('ms_ult', JSON.stringify({ dept: p.dept, id: p.id })); } catch (e) {} }
@@ -473,6 +494,7 @@
   }
 
   function arrancar() {
+    try { iniciarCampana(); } catch (e) {}
     iniciarConsentimiento(); prepararCanales(); iniciarMenu(); iniciarSlider(); iniciarRieles(); iniciarCot(); iniciarListado(); iniciarFormResena(); cargarResenas();
     if (window.__PRODUCTO) { enlazarGaleria($('[data-detalle-producto]')); medir('view_item', { item_id: window.__PRODUCTO.slug, item_name: window.__PRODUCTO.nombre, value: M.precioVigente(window.__PRODUCTO), currency: 'COP' }); }
     cargarCatalogo().then(function (lista) { CATALOGO = lista; listadoConCatalogo(); try { iniciarPortada(lista); } catch (e) {} }).catch(function () {

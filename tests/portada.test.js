@@ -107,3 +107,21 @@ test('cuentaRegresiva', () => {
   assert.equal(P.cuentaRegresiva(new Date(ahora.getTime() - 1000), ahora), null);
   assert.equal(P.cuentaRegresiva(null, ahora), null);
 });
+
+test('titularHtml: normal conserva el subrayado rojo; las campañas van sin subrayado y escapadas', () => {
+  const normal = P.campanaVigente(f('2026-08-10T10:00:00-05:00'));
+  assert.match(P.titularHtml(normal), /<span class="linea-roja">págalo en cuotas\.<\/span>/);
+  const black = P.campanaVigente(f('2026-11-28T12:00:00-05:00'));
+  assert.equal(P.titularHtml(black), 'Black Days en Metálicas');
+  assert.equal(P.titularHtml({ id: 'x', titular: '<b>"hola" & más</b>' }), '&lt;b&gt;&quot;hola&quot; &amp; más&lt;/b&gt;');
+});
+
+test('campaña normal conserva el subtítulo original del sitio', () => {
+  assert.equal(P.campanaVigente(f('2026-08-10T10:00:00-05:00')).subtitulo, 'Electrodomésticos y muebles con crédito directo del almacén y domicilio en Sucre y Córdoba.');
+});
+
+test('textoCinta no repite el nombre de la campaña (ya va en la etiqueta)', () => {
+  for (const c of P.campanasPorDefecto(2026).concat([P.campanaVigente(f('2026-08-10T10:00:00-05:00'))])) {
+    assert.ok(!c.textoCinta.toLowerCase().startsWith(c.nombre.toLowerCase()), c.id + ': ' + c.textoCinta);
+  }
+});

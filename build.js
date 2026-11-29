@@ -23,8 +23,10 @@ const ctx = { window: {} };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(PUB, 'assets/config.js'), 'utf8'), ctx);
 vm.runInContext(fs.readFileSync(path.join(PUB, 'assets/comun.js'), 'utf8'), ctx);
+vm.runInContext(fs.readFileSync(path.join(PUB, 'assets/portada.js'), 'utf8'), ctx);
 const T = ctx.window.TIENDA;
 const MS = ctx.window.MS;
+const PORTADA = ctx.window.PORTADA;
 const { esc, pesos, sinTilde, slug, enOferta, precioVigente, cuota, descuento, tarjeta, ORDENES, fondo } = MS;
 const DOM = (process.env.DOMINIO || T.dominio).replace(/\/$/, '');
 const POR_PAGINA = T.productosPorPagina || 24;
@@ -422,9 +424,12 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
     ? `<a class="hero-prod" href="${destacado.url}" data-entrar="2" data-portada><span class="hero-foto"><img src="${esc(destacado.imgs[0])}" alt="${esc(destacado.nombre)}" width="560" height="560" fetchpriority="high"></span>
       <span class="hero-info">${descuento(destacado) >= 10 ? `<span class="dto-tag">-${descuento(destacado)}% hoy</span>` : ''}<span class="hero-nombre">${esc(destacado.nombre)}</span>${etiqueta(destacado, 'grande')}<span class="hero-ver">Ver producto <svg class="ico"><use href="#i-flecha"/></svg></span></span></a>`
     : `<div class="hero-prod hero-tienda" data-entrar="2"><img src="/img/fachada-recorte.jpg" alt="Fachada de {{NOMBRE}} en Sincelejo, Sucre" width="592" height="360" fetchpriority="high"></div>`;
+  // Campaña vigente al compilar (lo que ve Google y quien no tiene JavaScript); el navegador la recalcula al cargar (app.js › iniciarCampana)
+  const CAMP = PORTADA.campanaVigente(new Date());
+  const CINTA_CAMPANA = `<div class="camp-cinta" data-camp-cinta><b class="camp-tag">${esc(CAMP.nombre)}</b><span data-camp-texto>${esc(CAMP.textoCinta)}</span><span class="camp-reloj" data-camp-reloj hidden></span></div>`;
   const SLIDER = `<div class="hero envoltura">
-    <div class="hero-txt"><h1 data-entrar="0">Llévalo hoy,<br><span class="linea-roja">págalo en cuotas.</span></h1>
-    <p data-entrar="1">Electrodomésticos y muebles con crédito directo del almacén y domicilio en Sucre y Córdoba.</p>
+    <div class="hero-txt"><h1 data-entrar="0">${PORTADA.titularHtml(CAMP)}</h1>
+    <p data-entrar="1">${esc(CAMP.subtitulo)}</p>
     <div class="ctas" data-entrar="1"><a class="btn btn-rojo" href="#departamentos">Ver productos</a><a class="btn btn-borde-claro" href="https://wa.me/{{WA_VENTAS}}?text=Hola%2C%20quiero%20saber%20c%C3%B3mo%20sacar%20un%20cr%C3%A9dito" target="_blank" rel="noopener" data-wa="ventas" data-origen="portada" data-wa-portada>Pregunta por tu crédito</a></div>
     ${cuotaMin ? `<p class="hero-desde" data-entrar="2">Cuotas desde <b>${pesos(cuotaMin)}</b> al mes</p>` : ''}</div>
     <div class="hero-vis">${heroVisual}<span class="sello" aria-label="Más de {{ANIOS}} años en Sucre"><span class="sello-in"><small>Más de</small><b>{{ANIOS}}</b><small>años en Sucre</small></span></span></div></div>`;
@@ -496,7 +501,7 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
       { '@type': 'ItemList', name: 'Departamentos', itemListElement: arbol.map((d, n) => ({ '@type': 'ListItem', position: n + 1, url: DOM + d.url, name: d.nombre })) }
     ]
   };
-  escribir('index.html', fichas(PLANTILLA, { SCHEMA_ORG: ld(schemaInicio), SLIDER, DEPTOS: DEPTOS_HTML, OFERTAS, NEGOCIO, RIELES, PASOS, ENTREGAS, FAQ_HTML: faqHTML, TICKER }));
+  escribir('index.html', fichas(PLANTILLA, { SCHEMA_ORG: ld(schemaInicio), SLIDER, CAMPANA_CINTA: CINTA_CAMPANA, CAMPANA_ID: CAMP.id, CAMPANA_TEMA: CAMP.tema, DEPTOS: DEPTOS_HTML, OFERTAS, NEGOCIO, RIELES, PASOS, ENTREGAS, FAQ_HTML: faqHTML, TICKER }));
 
   /* --- Departamentos y categorías (con paginación) --- */
   const urlsListado = [];

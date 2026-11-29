@@ -702,3 +702,26 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
 .hero-foto{animation:flota 6s ease-in-out infinite}
 .portada [data-wa-portada]{background:var(--wa);color:#fff;box-shadow:0 8px 22px rgba(31,175,85,.4);animation:pulso-wa 2.6s ease-in-out infinite}
 .portada [data-wa-portada]:hover{background:#18a04d}
+
+/* ---------- Campañas (web dinámica, etapa 1) ----------
+   body[data-tema] lo pone build.js y lo recalcula app.js › iniciarCampana. --camp-fondo = fondo de la portada;
+   --camp-acento = color de la etiqueta de campaña y de "Cuotas desde"; --camp-acento-txt = texto sobre el acento. */
+body{--camp-fondo:#2E3095;--camp-acento:#E4131F;--camp-acento-txt:#fff}
+body[data-tema="black"]{--camp-fondo:#14163A;--camp-acento:#FFD21F;--camp-acento-txt:#111}
+body[data-tema="navidad"]{--camp-fondo:#0F4C3A;--camp-acento:#E4131F;--camp-acento-txt:#fff}
+body[data-tema="madre"]{--camp-fondo:#7A1F5C;--camp-acento:#FFB3D1;--camp-acento-txt:#3B0F2C}
+body[data-tema="padre"]{--camp-fondo:#0F3A6B;--camp-acento:#7CC4FF;--camp-acento-txt:#062A4D}
+body[data-tema="amistad"]{--camp-fondo:#5B21B6;--camp-acento:#FFD21F;--camp-acento-txt:#111}
+body[data-tema="prima"]{--camp-fondo:#1B1D63;--camp-acento:#43F08A;--camp-acento-txt:#04301A}
+.portada{background:var(--camp-fondo)}
+body[data-tema]:not([data-tema="normal"]) .hero-desde b{color:var(--camp-acento)}
+@keyframes latido-camp{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes barrido-camp{to{transform:translateX(100%)}}
+.camp-cinta{position:relative;overflow:hidden;background:var(--azul-900);color:#fff;display:flex;gap:8px 14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:9px 16px;font-size:14px}
+.camp-cinta::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.14) 50%,transparent 65%);transform:translateX(-100%);animation:barrido-camp 5s ease-in-out infinite;pointer-events:none}
+.camp-tag{background:var(--camp-acento);color:var(--camp-acento-txt);padding:3px 11px;border-radius:5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:13px;animation:latido-camp 2.4s ease-in-out infinite}
+.camp-reloj{display:flex;gap:6px}
+.camp-reloj[hidden]{display:none}
+.camp-reloj span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:3px 7px;font-weight:800;font-variant-numeric:tabular-nums;min-width:40px;text-align:center}
+.camp-reloj small{display:block;font-size:9px;font-weight:600;opacity:.75;letter-spacing:.08em}
+@media (max-width:760px){.camp-cinta{font-size:12.5px;padding:7px 12px}.camp-reloj span{min-width:34px;padding:2px 5px}}

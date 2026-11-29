@@ -17,19 +17,26 @@ window.PORTADA = (function () {
       hastaPct: null, contador: false, departamento: null, modo: 'auto', prioridad: prioridad };
   }
   function normal(anio) {
-    return camp('normal', 'Crédito directo', 'normal', 0, ini(anio, 0, 1), null, 'Llévalo hoy, págalo en cuotas.', 'Crédito directo · entrega a domicilio en Sucre y Córdoba');
+    var c = camp('normal', 'Crédito directo', 'normal', 0, ini(anio, 0, 1), null, 'Llévalo hoy, págalo en cuotas.', 'Entrega a domicilio en Sucre y Córdoba');
+    c.subtitulo = 'Electrodomésticos y muebles con crédito directo del almacén y domicilio en Sucre y Córdoba.'; // texto original del sitio
+    return c;
+  }
+  function escHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); }
+  // Titular de la portada: la campaña normal conserva el subrayado rojo del diseño; las demás van como texto simple
+  function titularHtml(c) {
+    return c.id === 'normal' ? 'Llévalo hoy,<br><span class="linea-roja">págalo en cuotas.</span>' : escHtml(c.titular);
   }
 
   function campanasPorDefecto(anio) {
     var madre = nDia(anio, 4, 0, 2), padre = nDia(anio, 5, 0, 3), amistad = nDia(anio, 8, 6, 3), bf = nDia(anio, 10, 4, 4) + 1;
     return [
-      camp('madre', 'Día de la Madre', 'madre', 3, ini(anio, 4, madre - 14), fin(anio, 4, madre), 'Para mamá, lo mejor del hogar', 'Día de la Madre · regálale algo para su casa y págalo en cuotas'),
-      camp('padre', 'Día del Padre', 'padre', 3, ini(anio, 5, padre - 14), fin(anio, 5, padre), 'Para papá, que no le falte nada', 'Día del Padre · llévalo hoy y págalo en cuotas'),
-      camp('prima-junio', 'Prima de junio', 'prima', 2, ini(anio, 5, 15), fin(anio, 5, 30), 'Estrena con tu prima', 'Prima de junio · llévalo hoy y págalo en cuotas'),
-      camp('amistad', 'Amor y Amistad', 'amistad', 3, ini(anio, 8, amistad - 14), fin(anio, 8, amistad), 'Amor y amistad en tu hogar', 'Amor y Amistad · llévalo hoy y págalo en cuotas'),
-      camp('black', 'Black Days', 'black', 4, ini(anio, 10, bf - 7), fin(anio, 10, bf + 3), 'Black Days en Metálicas', 'Black Days · llévalo hoy y págalo en cuotas'),
-      camp('navidad', 'Navidad', 'navidad', 2, ini(anio, 11, 1), fin(anio, 11, 24), 'Estrena en Navidad, paga en cuotas', 'Navidad · llévalo hoy y págalo en cuotas'),
-      camp('prima-diciembre', 'Prima de diciembre', 'prima', 3, ini(anio, 11, 15), fin(anio, 11, 24), 'Tu prima rinde más con crédito directo', 'Prima de diciembre · llévalo hoy y págalo en cuotas')
+      camp('madre', 'Día de la Madre', 'madre', 3, ini(anio, 4, madre - 14), fin(anio, 4, madre), 'Para mamá, lo mejor del hogar', 'Regálale algo para su casa y págalo en cuotas'),
+      camp('padre', 'Día del Padre', 'padre', 3, ini(anio, 5, padre - 14), fin(anio, 5, padre), 'Para papá, que no le falte nada', 'Llévalo hoy y págalo en cuotas'),
+      camp('prima-junio', 'Prima de junio', 'prima', 2, ini(anio, 5, 15), fin(anio, 5, 30), 'Estrena con tu prima', 'Llévalo hoy y págalo en cuotas'),
+      camp('amistad', 'Amor y Amistad', 'amistad', 3, ini(anio, 8, amistad - 14), fin(anio, 8, amistad), 'Amor y amistad en tu hogar', 'Llévalo hoy y págalo en cuotas'),
+      camp('black', 'Black Days', 'black', 4, ini(anio, 10, bf - 7), fin(anio, 10, bf + 3), 'Black Days en Metálicas', 'Llévalo hoy y págalo en cuotas'),
+      camp('navidad', 'Navidad', 'navidad', 2, ini(anio, 11, 1), fin(anio, 11, 24), 'Estrena en Navidad, paga en cuotas', 'Llévalo hoy y págalo en cuotas'),
+      camp('prima-diciembre', 'Prima de diciembre', 'prima', 3, ini(anio, 11, 15), fin(anio, 11, 24), 'Tu prima rinde más con crédito directo', 'Llévalo hoy y págalo en cuotas')
     ];
   }
 
@@ -85,5 +92,5 @@ window.PORTADA = (function () {
   }
 
   return { UMBRAL_OFERTA: UMBRAL_OFERTA, TEMAS: TEMAS, campanasPorDefecto: campanasPorDefecto, campanaVigente: campanaVigente,
-    candidatosPortada: candidatosPortada, elegirProducto: elegirProducto, cuentaRegresiva: cuentaRegresiva };
+    candidatosPortada: candidatosPortada, elegirProducto: elegirProducto, cuentaRegresiva: cuentaRegresiva, titularHtml: titularHtml };
 })();
