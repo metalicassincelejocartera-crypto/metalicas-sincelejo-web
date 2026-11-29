@@ -509,6 +509,9 @@
       camp.style.fontSize = Math.max(11, Math.min(19, 150 / Math.max(c.nombre.length, 6))) + 'px';
     }
     if (reducirMovimiento || !ctx) return;
+    // El lienzo nace oculto: solo se muestra si los estilos nuevos están cargados (si no, ocuparía 300×150 px en blanco)
+    if (getComputedStyle(cv).position !== 'absolute') return;
+    cv.hidden = false;
     var estilo = PO ? PO.estiloLogo(c ? c.tema : 'normal') : { cintas: ['255,214,120', '170,200,255'], chispas: ['255,235,170', '255,255,255'], forma: 'punto' };
     var W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
     function medirLienzo() { W = st.clientWidth; H = st.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
