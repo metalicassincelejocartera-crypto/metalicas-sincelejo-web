@@ -314,7 +314,7 @@
     ultimoFoco = document.activeElement;
     caja.setAttribute('data-slug', p.slug); caja.innerHTML = htmlFicha(p);
     f.setAttribute('aria-labelledby', 'ficha-titulo'); f.classList.add('abierto'); bloquear(true);
-    $('[data-cerrar-ficha]', caja).focus();
+    $('[data-cerrar-ficha]', caja).focus(); guardarVisto(p.slug);
     medir('view_item', { item_id: p.slug, item_name: p.nombre, value: M.precioVigente(p), currency: 'COP' });
   }
   function cerrarFicha() {
@@ -447,6 +447,19 @@
   }
 
   /* ---------- Arranque ---------- */
+  /* ---------- Lo que viste la última vez (solo ids de productos, en este navegador) ---------- */
+  function leerVistos() { try { var v = JSON.parse(localStorage.getItem('ms_vistos')); return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : []; } catch (e) { return []; } }
+  function guardarVisto(slug) {
+    if (!slug) return;
+    try { localStorage.setItem('ms_vistos', JSON.stringify([slug].concat(leerVistos().filter(function (x) { return x !== slug; })).slice(0, 8))); } catch (e) {}
+  }
+  function iniciarVistos(catalogo) {
+    var sec = $('[data-vistos]'), lista = sec && $('[data-vistos-lista]', sec); if (!lista) return;
+    var items = leerVistos().map(function (s) { for (var i = 0; i < catalogo.length; i++) if (catalogo[i].slug === s) return catalogo[i]; return null; }).filter(Boolean).slice(0, 4);
+    if (!items.length) return;
+    lista.innerHTML = items.map(M.tarjeta).join(''); sec.hidden = false;
+  }
+
   /* ---------- Campaña vigente: cinta, tema, titular y contador (se recalcula al cargar: el HTML puede ser de otra fecha) ---------- */
   var relojCampana;
   function iniciarCampana() {
@@ -496,8 +509,8 @@
   function arrancar() {
     try { iniciarCampana(); } catch (e) {}
     iniciarConsentimiento(); prepararCanales(); iniciarMenu(); iniciarSlider(); iniciarRieles(); iniciarCot(); iniciarListado(); iniciarFormResena(); cargarResenas();
-    if (window.__PRODUCTO) { enlazarGaleria($('[data-detalle-producto]')); medir('view_item', { item_id: window.__PRODUCTO.slug, item_name: window.__PRODUCTO.nombre, value: M.precioVigente(window.__PRODUCTO), currency: 'COP' }); }
-    cargarCatalogo().then(function (lista) { CATALOGO = lista; listadoConCatalogo(); try { iniciarPortada(lista); } catch (e) {} }).catch(function () {
+    if (window.__PRODUCTO) { guardarVisto(window.__PRODUCTO.slug); enlazarGaleria($('[data-detalle-producto]')); medir('view_item', { item_id: window.__PRODUCTO.slug, item_name: window.__PRODUCTO.nombre, value: M.precioVigente(window.__PRODUCTO), currency: 'COP' }); }
+    cargarCatalogo().then(function (lista) { CATALOGO = lista; listadoConCatalogo(); try { iniciarPortada(lista); } catch (e) {} try { iniciarVistos(lista); } catch (e) {} }).catch(function () {
       if (L && L.alcance.buscar) $('[data-rejilla]', L.raiz).innerHTML = '<div class="vacio"><p><strong>No pudimos cargar el catálogo.</strong></p><p>Recarga la página o pregunta a un asesor por WhatsApp.</p></div>';
     });
   }
