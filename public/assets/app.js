@@ -290,7 +290,7 @@
       (p.desc ? '<p class="desc">' + esc(p.desc) + '</p>' : '') +
       (ft.length ? '<dl class="ficha-tecnica">' + ft.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' : '') +
       '<div class="botones"><a class="btn btn-wa" target="_blank" rel="noopener" data-wa-producto="' + esc(p.slug) + '" href="' + esc(linkWa('ventas', mensajeProducto(p)) || '#') + '"><svg class="ico"><use href="#i-wa"/></svg>¡Lo quiero! Escribir por WhatsApp</a>' +
-      '<button class="btn btn-borde" type="button" data-agregar="' + esc(p.slug) + '">Agregar a cotización</button>' +
+      '<button class="btn btn-borde" type="button" data-agregar="' + esc(p.slug) + '">Agregar a mi pedido</button>' +
       '<a class="enlace" href="' + esc(p.url) + '">Ver página completa del producto</a></div></div>';
   }
   function enlazarGaleria(raiz) {
@@ -320,11 +320,11 @@
     if (ultimoFoco) ultimoFoco.focus();
   }
 
-  /* ---------- Cotización ---------- */
+  /* ---------- Mi pedido (antes «cotización»; los nombres internos se conservan) ---------- */
   var COT = [];
   try { COT = JSON.parse(localStorage.getItem('ms_cotizacion') || '[]'); } catch (e) { COT = []; }
   function guardarCot() { try { localStorage.setItem('ms_cotizacion', JSON.stringify(COT)); } catch (e) {} pintarCot(); }
-  // La foto del producto vuela hasta "Mi cotización" y el contador da un salto
+  // La foto del producto vuela hasta "Mi pedido" y el contador da un salto
   function saltar(dest) {
     if (reducirMovimiento || !dest || !dest.animate) return;
     dest.animate([{ transform: 'scale(1)' }, { transform: 'scale(.92)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
@@ -348,7 +348,7 @@
   function agregar(p, desde) {
     var it = COT.filter(function (x) { return x.slug === p.slug; })[0];
     if (it) it.cant++; else COT.push({ slug: p.slug, nombre: p.nombre, marca: p.marca, precio: M.precioVigente(p), cuota: M.cuota(p), meses: p.meses, img: p.imgs[0] || '', url: p.url, cant: 1 });
-    guardarCot(); if (!volar(desde)) aviso('Agregado a tu cotización');
+    guardarCot(); if (!volar(desde)) aviso('Agregado a tu pedido');
     medir('add_to_cart', { item_id: p.slug, item_name: p.nombre, value: M.precioVigente(p), currency: 'COP' });
   }
   function pintarCot() {
@@ -359,7 +359,7 @@
       return '<div class="item">' + (x.img ? '<img src="' + esc(x.img) + '" alt="">' : '<span class="mini"></span>') +
         '<div><h3><a href="' + esc(x.url) + '">' + esc(x.nombre) + '</a></h3><small>' + pesos(x.precio) + ' de contado' + (x.cuota ? '<br>o ' + pesos(x.cuota) + ' al mes × ' + x.meses : '') + '</small></div>' +
         '<div class="cant"><button type="button" data-menos="' + i + '" aria-label="Quitar uno">−</button><span>' + x.cant + '</span><button type="button" data-mas="' + i + '" aria-label="Agregar uno">+</button></div></div>';
-    }).join('') : '<p class="vacio">Tu cotización está vacía. Agrega productos y envíalos juntos por WhatsApp.</p>';
+    }).join('') : '<p class="vacio">Tu pedido está vacío. Toca «Agregar a mi pedido» en lo que te guste y envíalo a un asesor por WhatsApp.</p>';
     var s = $('[data-suma]'); if (s) s.textContent = pesos(COT.reduce(function (t, x) { return t + x.precio * x.cant; }, 0));
     var b = $('[data-enviar-cotizacion]'); if (b) b.disabled = !COT.length;
   }

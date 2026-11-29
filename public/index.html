@@ -74,8 +74,8 @@
       <button type="submit" aria-label="Buscar"><svg class="ico"><use href="#i-bus"/></svg></button>
     </form>
     <div class="acciones">
-      <button class="btn btn-cot" type="button" data-abrir-cotizacion aria-label="Ver mi cotización">
-        <svg class="ico"><use href="#i-lista"/></svg><span class="txt">Mi cotización</span>
+      <button class="btn btn-cot" type="button" data-abrir-cotizacion aria-label="Ver mi pedido">
+        <svg class="ico"><use href="#i-lista"/></svg><span class="txt">Mi pedido</span>
         <span class="contador" data-contador data-n="0">0</span>
       </button>
       <a class="btn btn-wa" href="https://wa.me/{{WA_VENTAS}}?text=Hola%2C%20vengo%20de%20la%20p%C3%A1gina%20web" target="_blank" rel="noopener" data-wa="ventas" data-origen="cabecera">
@@ -234,14 +234,14 @@
 </div>
 
 <div class="velo" data-velo></div>
-<aside class="panel" data-panel aria-label="Mi cotización" aria-hidden="true">
-  <header><h2>Mi cotización</h2><button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button></header>
+<aside class="panel" data-panel aria-label="Mi pedido" aria-hidden="true">
+  <header><h2>Mi pedido</h2><button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button></header>
   <div class="items" data-items></div>
   <footer>
     <div class="suma"><span>Total de contado</span><b data-suma>$ 0</b></div>
     <p class="nota" style="margin:0">Un asesor te confirma el precio final y el plan de cuotas.</p>
     <button class="btn btn-wa" type="button" data-enviar-cotizacion><svg class="ico"><use href="#i-wa"/></svg>¡Lo quiero! Enviar mi pedido por WhatsApp</button>
-    <button class="btn btn-borde" type="button" data-vaciar>Vaciar cotización</button>
+    <button class="btn btn-borde" type="button" data-vaciar>Vaciar pedido</button>
   </footer>
 </aside>
 <div class="ficha" data-ficha role="dialog" aria-modal="true" aria-label="Detalle del producto"><div class="caja" data-ficha-caja></div></div>

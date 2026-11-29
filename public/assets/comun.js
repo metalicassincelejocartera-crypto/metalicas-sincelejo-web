@@ -32,7 +32,7 @@ window.MS = (function () {
       '<div class="cuerpo"><p class="meta">' + esc(p.marca || p.sub) + '</p>' +
       '<h3><a href="' + esc(p.url) + '" data-ver="' + esc(p.slug) + '">' + esc(p.nombre) + '</a></h3>' +
       '<div class="precios">' + etiqueta(p) + '</div>' +
-      '<button class="agregar" type="button" data-agregar="' + esc(p.slug) + '"><span class="lg">Agregar a cotización</span><span class="ct">Agregar</span></button></div></article>';
+      '<button class="agregar" type="button" data-agregar="' + esc(p.slug) + '"><span class="lg">Agregar a mi pedido</span><span class="ct">Agregar</span></button></div></article>';
   }
 
   // Ordenes
@@ -54,15 +54,15 @@ window.MS = (function () {
   function enRango(p, id) { for (var i = 0; i < RANGOS.length; i++) if (RANGOS[i].id === id) { var v = precioVigente(p); return v >= RANGOS[i].min && v < RANGOS[i].max; } return true; }
 
   // Mensajes de WhatsApp que arma la web. El bot de Ventas los reconoce por estas frases exactas
-  // (metalicas-bot › lib/cotizacionWeb.js): «me interesa este producto» y «quiero cotizar estos productos de la página web».
+  // (metalicas-bot › lib/cotizacionWeb.js): «me interesa este producto» y «este es mi pedido de la página web» (el bot sigue entendiendo «quiero cotizar estos productos…» de la web anterior).
   // No cambiar el texto sin cambiar antes el bot; lo protege tests/mensajes-bot.test.js.
   function mensajeProducto(p, dominio) {
     var c = cuota(p);
-    return 'Hola, me interesa este producto:\n• ' + p.nombre + (p.marca ? ' (' + p.marca + ')' : '') + '\nContado: ' + pesos(precioVigente(p)) + (c ? '\nCuota: ' + pesos(c) + ' x ' + p.meses + ' meses' : '') + '\n' + dominio + p.url;
+    return 'Hola, ¡lo quiero! Me interesa este producto:\n• ' + p.nombre + (p.marca ? ' (' + p.marca + ')' : '') + '\nContado: ' + pesos(precioVigente(p)) + (c ? '\nCuota: ' + pesos(c) + ' x ' + p.meses + ' meses' : '') + '\n' + dominio + p.url;
   }
   function mensajeCotizacion(items, total) {
     var lineas = items.map(function (x) { return '• ' + x.cant + ' × ' + x.nombre + (x.marca ? ' (' + x.marca + ')' : '') + ' — ' + pesos(x.precio) + ' contado' + (x.cuota ? ' / ' + pesos(x.cuota) + ' x ' + x.meses + ' meses' : '') + (x.slug ? ' · cód. ' + x.slug : ''); });
-    return 'Hola, quiero cotizar estos productos de la página web:\n' + lineas.join('\n') + '\n\nTotal de contado: ' + pesos(total) + '\n¿Me ayudan con disponibilidad y plan de crédito?';
+    return 'Hola, ¡lo quiero! Este es mi pedido de la página web:\n' + lineas.join('\n') + '\n\nTotal de contado: ' + pesos(total) + '\n¿Me confirman disponibilidad, entrega y mi plan de crédito?';
   }
 
   return { etiqueta: etiqueta, fondo: fondo, esc: esc, pesos: pesos, sinTilde: sinTilde, slug: slug, enOferta: enOferta, precioVigente: precioVigente, cuota: cuota, descuento: descuento, foto: foto, tarjeta: tarjeta, ORDENES: ORDENES, RANGOS: RANGOS, enRango: enRango, mensajeProducto: mensajeProducto, mensajeCotizacion: mensajeCotizacion };

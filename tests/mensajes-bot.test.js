@@ -1,5 +1,7 @@
 'use strict';
 // Contrato con el bot de Ventas (repo metalicas-bot › lib/cotizacionWeb.js › detectar/leerProducto/leerLineaCotizacion).
+// Los mensajes de WhatsApp que arma la web DEBEN seguir siendo reconocidos por esas expresiones. Desde el 29/11/2026 («Mi pedido») el bot
+// acepta «este es mi pedido de la página web» y sigue aceptando «quiero cotizar estos productos…»; este contrato copia la regla NUEVA del bot.
 // Los mensajes de WhatsApp que arma la web DEBEN seguir siendo reconocidos por esas expresiones. Si cambias un texto de mensaje, cambia primero el bot.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -39,6 +41,7 @@ test('MS.mensajeProducto existe y el bot lo reconoce como «producto» con códi
   assert.equal(typeof MS.mensajeProducto, 'function');
   const t = MS.mensajeProducto(p, 'https://metalicassincelejo.com');
   assert.match(norm(t), /me interesa este producto/);
+  assert.match(t, /^Hola, ¡lo quiero! Me interesa este producto:/, 'empieza con la intención de compra');
   const r = leerProductoBot(t);
   assert.equal(r.codigo, 'lavadora-mabe-11-kilos');
   assert.equal(r.precio, 630000);
@@ -57,7 +60,9 @@ test('MS.mensajeCotizacion lo reconoce el bot como «cotización», una línea p
   assert.equal(typeof MS.mensajeCotizacion, 'function');
   const items = [{ cant: 2, nombre: 'Ventilador Samurai', marca: 'Samurai', precio: 189000, cuota: 21000, meses: 10, slug: 'ven-1' }, { cant: 1, nombre: 'Estufa X', marca: '', precio: 500000, cuota: null, meses: null, slug: 'estufa-x' }];
   const t = MS.mensajeCotizacion(items, 878000);
-  assert.match(norm(t), /quiero cotizar estos productos de la pagina web/);
+  assert.match(norm(t), /(quiero cotizar estos productos|este es mi pedido) de la pagina web/, 'regla del bot (acepta la frase vieja y la nueva)');
+  assert.match(t, /^Hola, ¡lo quiero! Este es mi pedido de la página web:/, 'la web ya no dice «cotizar»: dice pedido');
+  assert.doesNotMatch(t, /cotiz/i);
   const lineas = t.split(/\r?\n/).map(leerLineaCotizacionBot).filter(Boolean);
   assert.equal(lineas.length, 2);
   assert.deepEqual(lineas.map(l => l.codigo), ['ven-1', 'estufa-x']);
