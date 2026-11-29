@@ -55,6 +55,10 @@ window.TIENDA = {
     apiKey: 'AIzaSyA0-xfeXa5KcHVo011p0RTIHQ81-8pvsjY'
   },
 
+  // Asesor que guía al comprador después de pulsar «¡Lo quiero!». Sin foto se dibuja un asesor; para poner una persona real:
+  // foto: '/img/asesor.jpg' (cuadrada, se muestra en un círculo) y nombre: 'Laura, tu asesora de ventas'
+  asesor: { nombre: 'Tu asesor de Almacén Metálicas Sincelejo', foto: '' },
+
   nit: '901.159.954-3',
 
   // Política de tratamiento de datos (/politica-de-privacidad/, enlace corto /datos).

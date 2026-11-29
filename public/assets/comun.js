@@ -53,5 +53,17 @@ window.MS = (function () {
   ];
   function enRango(p, id) { for (var i = 0; i < RANGOS.length; i++) if (RANGOS[i].id === id) { var v = precioVigente(p); return v >= RANGOS[i].min && v < RANGOS[i].max; } return true; }
 
-  return { etiqueta: etiqueta, fondo: fondo, esc: esc, pesos: pesos, sinTilde: sinTilde, slug: slug, enOferta: enOferta, precioVigente: precioVigente, cuota: cuota, descuento: descuento, foto: foto, tarjeta: tarjeta, ORDENES: ORDENES, RANGOS: RANGOS, enRango: enRango };
+  // Mensajes de WhatsApp que arma la web. El bot de Ventas los reconoce por estas frases exactas
+  // (metalicas-bot › lib/cotizacionWeb.js): «me interesa este producto» y «quiero cotizar estos productos de la página web».
+  // No cambiar el texto sin cambiar antes el bot; lo protege tests/mensajes-bot.test.js.
+  function mensajeProducto(p, dominio) {
+    var c = cuota(p);
+    return 'Hola, me interesa este producto:\n• ' + p.nombre + (p.marca ? ' (' + p.marca + ')' : '') + '\nContado: ' + pesos(precioVigente(p)) + (c ? '\nCuota: ' + pesos(c) + ' x ' + p.meses + ' meses' : '') + '\n' + dominio + p.url;
+  }
+  function mensajeCotizacion(items, total) {
+    var lineas = items.map(function (x) { return '• ' + x.cant + ' × ' + x.nombre + (x.marca ? ' (' + x.marca + ')' : '') + ' — ' + pesos(x.precio) + ' contado' + (x.cuota ? ' / ' + pesos(x.cuota) + ' x ' + x.meses + ' meses' : '') + (x.slug ? ' · cód. ' + x.slug : ''); });
+    return 'Hola, quiero cotizar estos productos de la página web:\n' + lineas.join('\n') + '\n\nTotal de contado: ' + pesos(total) + '\n¿Me ayudan con disponibilidad y plan de crédito?';
+  }
+
+  return { etiqueta: etiqueta, fondo: fondo, esc: esc, pesos: pesos, sinTilde: sinTilde, slug: slug, enOferta: enOferta, precioVigente: precioVigente, cuota: cuota, descuento: descuento, foto: foto, tarjeta: tarjeta, ORDENES: ORDENES, RANGOS: RANGOS, enRango: enRango, mensajeProducto: mensajeProducto, mensajeCotizacion: mensajeCotizacion };
 })();

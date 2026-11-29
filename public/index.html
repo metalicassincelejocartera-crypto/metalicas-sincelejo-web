@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="/assets/styles.css">
 <script type="application/ld+json">{{SCHEMA_ORG}}</script>
 </head>
-<body data-pagina="inicio">
+<body data-pagina="inicio" data-campana="{{CAMPANA_ID}}" data-tema="{{CAMPANA_TEMA}}">
 <a class="sr" href="#contenido">Saltar al contenido</a>
 <!--CABECERA-->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -100,6 +100,7 @@
 <!--/CABECERA-->
 
 <main id="contenido">
+  {{CAMPANA_CINTA}}
   <section class="portada" aria-label="Destacados">{{SLIDER}}</section>
   {{TICKER}}
 
@@ -117,6 +118,8 @@
       <div class="deptos">{{DEPTOS}}</div>
     </div>
   </section>
+
+  <section class="seccion" data-vistos hidden aria-labelledby="t-vistos"><div class="envoltura"><div class="titulo-sec"><div><h2 id="t-vistos">Lo que viste la última vez</h2><p>Para que retomes donde te quedaste.</p></div></div><div class="rejilla" data-vistos-lista></div></div></section>
 
   {{OFERTAS}}
   {{NEGOCIO}}
@@ -237,7 +240,7 @@
   <footer>
     <div class="suma"><span>Total de contado</span><b data-suma>$ 0</b></div>
     <p class="nota" style="margin:0">Un asesor te confirma el precio final y el plan de cuotas.</p>
-    <button class="btn btn-wa" type="button" data-enviar-cotizacion><svg class="ico"><use href="#i-wa"/></svg>Enviar cotización por WhatsApp</button>
+    <button class="btn btn-wa" type="button" data-enviar-cotizacion><svg class="ico"><use href="#i-wa"/></svg>¡Lo quiero! Enviar mi pedido por WhatsApp</button>
     <button class="btn btn-borde" type="button" data-vaciar>Vaciar cotización</button>
   </footer>
 </aside>
@@ -250,6 +253,7 @@
 <!--/PIE-->
 <script src="/assets/config.js"></script>
 <script src="/assets/comun.js"></script>
+<script src="/assets/portada.js"></script>
 <script src="/assets/app.js" defer></script>
 </body>
 </html>

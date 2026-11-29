@@ -50,7 +50,7 @@
       var canal = a.getAttribute('data-wa');
       if (!(T.whatsapp || {})[canal]) { a.setAttribute('aria-disabled', 'true'); a.removeAttribute('href'); if (a.closest('.menu-canales')) a.style.display = 'none'; return; }
       if (a.getAttribute('href') === '#' || !a.getAttribute('href')) a.href = linkWa(canal, 'Hola, vengo de la página web');
-      a.addEventListener('click', function () { medir('generate_lead', { method: 'whatsapp_' + canal, origen: a.getAttribute('data-origen') || '' }); });
+      a.addEventListener('click', function () { medir('generate_lead', { method: 'whatsapp_' + canal, origen: a.getAttribute('data-origen') || '', campana: document.body.getAttribute('data-campana') || 'normal', item_id: a.getAttribute('data-item') || undefined }); });
     });
     var bf = $('[data-flotante]'), menu = $('[data-menu-canales]');
     if (bf && menu) {
@@ -278,10 +278,7 @@
   }
 
   /* ---------- Ficha rápida ---------- */
-  function mensajeProducto(p) {
-    var c = M.cuota(p);
-    return 'Hola, me interesa este producto:\n• ' + p.nombre + (p.marca ? ' (' + p.marca + ')' : '') + '\nContado: ' + pesos(M.precioVigente(p)) + (c ? '\nCuota: ' + pesos(c) + ' x ' + p.meses + ' meses' : '') + '\n' + (T.dominio || location.origin) + p.url;
-  }
+  function mensajeProducto(p) { return M.mensajeProducto(p, T.dominio || location.origin); }
   function htmlFicha(p) {
     var c = M.cuota(p), d = M.descuento(p);
     var gal = '<div class="galeria"><div class="principal' + (p.imgs[0] ? ' conf' : '') + '"' + M.fondo(p.imgs[0]) + '>' + (p.imgs[0] ? '<img data-foto-principal src="' + esc(p.imgs[0]) + '" alt="' + esc(p.nombre) + '">' : M.foto(p, 600)) + (d ? '<span class="dto grande">-' + d + '%</span>' : '') + '</div>' +
@@ -292,7 +289,7 @@
     return '<button class="cerrar" type="button" data-cerrar-ficha aria-label="Cerrar">×</button>' + gal + '<div class="detalle">' + (p.marca ? '<p class="meta">' + esc(p.marca) + '</p>' : '') + '<h2 class="nombre" id="ficha-titulo">' + esc(p.nombre) + '</h2>' + precio +
       (p.desc ? '<p class="desc">' + esc(p.desc) + '</p>' : '') +
       (ft.length ? '<dl class="ficha-tecnica">' + ft.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' : '') +
-      '<div class="botones"><a class="btn btn-wa" target="_blank" rel="noopener" data-wa-producto="' + esc(p.slug) + '" href="' + esc(linkWa('ventas', mensajeProducto(p)) || '#') + '"><svg class="ico"><use href="#i-wa"/></svg>Lo quiero, escribir por WhatsApp</a>' +
+      '<div class="botones"><a class="btn btn-wa" target="_blank" rel="noopener" data-wa-producto="' + esc(p.slug) + '" href="' + esc(linkWa('ventas', mensajeProducto(p)) || '#') + '"><svg class="ico"><use href="#i-wa"/></svg>¡Lo quiero! Escribir por WhatsApp</a>' +
       '<button class="btn btn-borde" type="button" data-agregar="' + esc(p.slug) + '">Agregar a cotización</button>' +
       '<a class="enlace" href="' + esc(p.url) + '">Ver página completa del producto</a></div></div>';
   }
@@ -314,7 +311,7 @@
     ultimoFoco = document.activeElement;
     caja.setAttribute('data-slug', p.slug); caja.innerHTML = htmlFicha(p);
     f.setAttribute('aria-labelledby', 'ficha-titulo'); f.classList.add('abierto'); bloquear(true);
-    $('[data-cerrar-ficha]', caja).focus();
+    $('[data-cerrar-ficha]', caja).focus(); guardarVisto(p.slug);
     medir('view_item', { item_id: p.slug, item_name: p.nombre, value: M.precioVigente(p), currency: 'COP' });
   }
   function cerrarFicha() {
@@ -384,13 +381,12 @@
     $('[data-vaciar]').addEventListener('click', function () { COT = []; guardarCot(); });
     $('[data-enviar-cotizacion]').addEventListener('click', function () {
       if (!COT.length) return;
-      // "· cód." = código del producto en el catálogo: el bot de Ventas lo cruza exacto (lib/cotizacionWeb.js del bot).
-      var lineas = COT.map(function (x) { return '• ' + x.cant + ' × ' + x.nombre + (x.marca ? ' (' + x.marca + ')' : '') + ' — ' + pesos(x.precio) + ' contado' + (x.cuota ? ' / ' + pesos(x.cuota) + ' x ' + x.meses + ' meses' : '') + (x.slug ? ' · cód. ' + x.slug : ''); });
       var total = COT.reduce(function (t, x) { return t + x.precio * x.cant; }, 0);
-      var url = linkWa('ventas', 'Hola, quiero cotizar estos productos de la página web:\n' + lineas.join('\n') + '\n\nTotal de contado: ' + pesos(total) + '\n¿Me ayudan con disponibilidad y plan de crédito?');
+      var url = linkWa('ventas', M.mensajeCotizacion(COT, total));
       if (!url) return aviso('WhatsApp de ventas no configurado');
       medir('generate_lead', { method: 'whatsapp_cotizacion', value: total, currency: 'COP' });
       window.open(url, '_blank', 'noopener');
+      mostrarGuia({ origen: 'pedido', url: url, pedido: COT.slice(), total: total, volver: $('[data-enviar-cotizacion]') });
     });
     document.addEventListener('click', function (e) {
       var a = e.target.closest('[data-agregar]');
@@ -447,10 +443,171 @@
   }
 
   /* ---------- Arranque ---------- */
+  /* ---------- El asesor que guía al comprador: aparece al pulsar «¡Lo quiero!» (WhatsApp ya se abrió en otra pestaña) ---------- */
+  var AVATAR = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#2E3095"/><path d="M10 64c2-13 10-19 22-19s20 6 22 19z" fill="#fff"/><circle cx="32" cy="28" r="11" fill="#F3C9A5"/><path d="M20 27c0-9 5-15 12-15s12 6 12 15c-3-5-7-7-12-7s-9 2-12 7z" fill="#3B2A20"/><path d="M19 29v-3a13 13 0 0 1 26 0v3" fill="none" stroke="#E4131F" stroke-width="3" stroke-linecap="round"/><rect x="15" y="27" width="5" height="9" rx="2.5" fill="#E4131F"/><rect x="44" y="27" width="5" height="9" rx="2.5" fill="#E4131F"/><path d="M45 35c0 6-5 8-10 8" fill="none" stroke="#E4131F" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="43" r="2" fill="#E4131F"/><circle cx="28" cy="28" r="1.4" fill="#3B2A20"/><circle cx="36" cy="28" r="1.4" fill="#3B2A20"/><path d="M28 33c2 2 6 2 8 0" fill="none" stroke="#B5533C" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  var guiaFoco = null, guiaTecla = null;
+  function cerrarGuia(rapido) {
+    var v = $('[data-guia-velo]'); if (!v) return;
+    if (guiaTecla) { document.removeEventListener('keydown', guiaTecla); guiaTecla = null; }
+    v.parentNode.removeChild(v);
+    if (!rapido && guiaFoco && guiaFoco.focus) try { guiaFoco.focus(); } catch (e) {}
+  }
+  function mostrarGuia(info) {
+    if (!info) return;
+    cerrarGuia(true); guiaFoco = info.volver || document.activeElement;
+    var A = T.asesor || {}, p = info.producto, ped = info.pedido, fila = '';
+    if (p) { var c = M.cuota(p); fila = '<div class="guia-prod">' + (p.imgs && p.imgs[0] ? '<img src="' + esc(p.imgs[0]) + '" alt="" width="64" height="64">' : '') + '<div><b>' + esc(p.nombre) + '</b><span>' + (c ? pesos(c) + ' al mes × ' + p.meses : pesos(M.precioVigente(p)) + ' de contado') + '</span></div></div>'; }
+    else if (ped && ped.length) { var n = ped.reduce(function (t, x) { return t + x.cant; }, 0); fila = '<div class="guia-prod"><div><b>Tu pedido: ' + n + (n === 1 ? ' producto' : ' productos') + '</b><span>Total de contado ' + pesos(info.total) + '</span></div></div>'; }
+    var v = document.createElement('div'); v.className = 'guia-velo'; v.setAttribute('data-guia-velo', '');
+    v.innerHTML = '<div class="guia" data-guia role="dialog" aria-modal="true" aria-labelledby="guia-t"><button class="guia-x" type="button" data-guia-cerrar aria-label="Cerrar">×</button>' +
+      '<div class="guia-cab"><span class="guia-avatar">' + (A.foto ? '<img src="' + esc(A.foto) + '" alt="" width="64" height="64">' : AVATAR) + '<i class="guia-online"></i></span><div><strong id="guia-t">¡Excelente elección!</strong><span>' + esc(A.nombre || 'Tu asesor') + '</span></div></div>' +
+      '<div class="guia-burbuja"><span class="guia-escribe" aria-hidden="true"><i></i><i></i><i></i></span><p>Ya abrimos WhatsApp con tu mensaje listo. Solo envíalo y yo te atiendo.</p></div>' + fila +
+      '<ol class="guia-pasos"><li><b>1</b>Envía en WhatsApp el mensaje que ya escribimos por ti</li><li><b>2</b>Un asesor confirma que está disponible</li><li><b>3</b>Te explica tu cuota y cómo funciona tu crédito</li><li><b>4</b>Coordinan la entrega en tu casa</li></ol>' +
+      '<div class="guia-acc"><a class="btn btn-wa" data-guia-wa target="_blank" rel="noopener" href="' + esc(info.url || '#') + '"><svg class="ico"><use href="#i-wa"/></svg>Abrir WhatsApp otra vez</a><button class="btn btn-borde" type="button" data-guia-cerrar>Seguir viendo productos</button></div></div>';
+    document.body.appendChild(v);
+    v.addEventListener('click', function (e) { if (e.target === v || e.target.closest('[data-guia-cerrar]')) cerrarGuia(); });
+    guiaTecla = function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); cerrarGuia(); return; }
+      if (e.key !== 'Tab') return;
+      var f = $$('a[href],button', v); if (!f.length) return;
+      var i = f.indexOf(document.activeElement), sig = e.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : (i === f.length - 1 ? 0 : i + 1);
+      e.preventDefault(); f[sig].focus();
+    };
+    document.addEventListener('keydown', guiaTecla);
+    $('[data-guia-cerrar]', v).focus();
+    medir('lo_quiero', { origen: info.origen, item_id: p ? p.slug : undefined, campana: document.body.getAttribute('data-campana') || 'normal' });
+  }
+  function iniciarGuia() {
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-wa-portada],[data-wa-producto]');
+      if (!a || !a.getAttribute('href') || a.getAttribute('href') === '#') return;
+      var slug = a.getAttribute('data-wa-producto') || a.getAttribute('data-item');
+      mostrarGuia({ origen: a.hasAttribute('data-wa-portada') ? 'portada' : 'ficha', url: a.href, producto: slug ? buscarProducto(slug) : null, volver: a });
+    });
+  }
+
+  /* ---------- Logo animado estilo «marca de campaña»: cintas de luz que orbitan con chispas y el logo que se transforma en la etiqueta
+     de la campaña vigente (y vuelve). Cada temporada tiene su propio estilo (portada.js › estiloLogo). El lienzo solo dibuja durante la
+     «vuelta» (~1,5 s) y descansa en blanco el resto del ciclo. Con «reducir movimiento» el logo queda quieto. ---------- */
+  function dibujarChispa(ctx, forma, x, y, r) {
+    ctx.beginPath();
+    if (forma === 'corazon') { var h = r * 1.7; ctx.moveTo(x, y + h * .4); ctx.bezierCurveTo(x - h, y - h * .1, x - h * .5, y - h, x, y - h * .4); ctx.bezierCurveTo(x + h * .5, y - h, x + h, y - h * .1, x, y + h * .4); ctx.fill(); }
+    else if (forma === 'estrella') { var a = r * 2.4, b = r * .55; ctx.moveTo(x, y - a); ctx.lineTo(x + b, y - b); ctx.lineTo(x + a, y); ctx.lineTo(x + b, y + b); ctx.lineTo(x, y + a); ctx.lineTo(x - b, y + b); ctx.lineTo(x - a, y); ctx.lineTo(x - b, y - b); ctx.closePath(); ctx.fill(); }
+    else if (forma === 'copo') { ctx.lineWidth = .8; for (var k = 0; k < 3; k++) { var an = k * Math.PI / 3; ctx.moveTo(x - Math.cos(an) * r * 2, y - Math.sin(an) * r * 2); ctx.lineTo(x + Math.cos(an) * r * 2, y + Math.sin(an) * r * 2); } ctx.stroke(); }
+    else if (forma === 'moneda') { ctx.arc(x, y, r * 1.5, 0, 6.283); ctx.fill(); ctx.beginPath(); ctx.lineWidth = .6; ctx.arc(x, y, r * .8, 0, 6.283); ctx.stroke(); }
+    else { ctx.arc(x, y, r, 0, 6.283); ctx.fill(); }
+  }
+  function iniciarLogo() {
+    var st = $('[data-logo-anim]'); if (!st) return;
+    var cv = $('.logo-lienzo', st), ctx = cv && cv.getContext && cv.getContext('2d');
+    var PO = window.PORTADA, c = PO ? PO.campanaVigente(new Date()) : null;
+    if (c && !document.body.getAttribute('data-tema')) document.body.setAttribute('data-tema', c.tema);
+    var conCamp = !!c && c.id !== 'normal', camp = $('.logo-camp', st), base = $('.logo-base', st);
+    if (conCamp && camp) {
+      var pal = c.nombre.toUpperCase().split(' '), ult = pal.pop();
+      $('[data-camp-a]', st).textContent = pal.join(' '); $('[data-camp-b]', st).textContent = ult;
+      camp.style.fontSize = Math.max(11, Math.min(19, 150 / Math.max(c.nombre.length, 6))) + 'px';
+    }
+    if (reducirMovimiento || !ctx) return;
+    var estilo = PO ? PO.estiloLogo(c ? c.tema : 'normal') : { cintas: ['255,214,120', '170,200,255'], chispas: ['255,235,170', '255,255,255'], forma: 'punto' };
+    var W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
+    function medirLienzo() { W = st.clientWidth; H = st.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    medirLienzo(); window.addEventListener('resize', medirLienzo);
+    st.classList.add('anima');
+    var suave = function (t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
+    function mostrar(k) { if (base) base.classList.toggle('on', k === 'marca'); if (camp) camp.classList.toggle('on', k === 'camp'); }
+    function girar(dur, siguiente, fin) {
+      var t0 = performance.now(), fase = 0, chispas = [], cuadros = 0;
+      function cuadro(ahora) {
+        var t = Math.min(1, (ahora - t0) / dur), env = Math.sin(Math.PI * t); cuadros++;
+        if (fase === 0 && t >= .3) { fase = 1; mostrar(null); }
+        if (fase === 1 && t >= .5) { fase = 2; mostrar(siguiente); }
+        ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighter';
+        var cx = W / 2, cy = H / 2, rx = W * .5, ry = H * .5;
+        [{ rot: -.55, col: estilo.cintas[0], fase: 0 }, { rot: .55, col: estilo.cintas[1], fase: Math.PI }].forEach(function (r) {
+          var cabeza = r.fase + suave(t) * Math.PI * 2.9, N = 30, pts = [];
+          for (var i = 0; i <= N; i++) { var an = cabeza - (i / N) * 1.9, x = Math.cos(an) * rx, y = Math.sin(an) * ry; pts.push([cx + x * Math.cos(r.rot) - y * Math.sin(r.rot), cy + x * Math.sin(r.rot) + y * Math.cos(r.rot)]); }
+          ctx.shadowBlur = 7; ctx.shadowColor = 'rgba(' + r.col + ',.9)';
+          for (i = 0; i < N; i++) { var k = 1 - i / N; ctx.strokeStyle = 'rgba(' + r.col + ',' + (.8 * k * env).toFixed(3) + ')'; ctx.lineWidth = .5 + 3.1 * k * env; ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[i + 1][0], pts[i + 1][1]); ctx.stroke(); }
+          ctx.shadowBlur = 0;
+          if (env > .05) for (var q = 0; q < 2 && chispas.length < 80; q++) chispas.push({ x: pts[0][0], y: pts[0][1], vx: (Math.random() - .5) * 1.3, vy: (Math.random() - .5) * 1.3, vida: 1, r: .7 + Math.random() * 1.1, col: estilo.chispas[Math.random() < .5 ? 0 : 1] });
+        });
+        chispas = chispas.filter(function (p) { return p.vida > 0; });
+        chispas.forEach(function (p) {
+          p.x += p.vx; p.y += p.vy + (estilo.forma === 'copo' ? .35 : 0); p.vida -= .04;
+          ctx.fillStyle = ctx.strokeStyle = 'rgba(' + p.col + ',' + Math.max(0, p.vida * .75).toFixed(3) + ')'; dibujarChispa(ctx, estilo.forma, p.x, p.y, p.r);
+        });
+        ctx.globalCompositeOperation = 'source-over';
+        if ((t < 1 || chispas.length) && cuadros < 400) requestAnimationFrame(cuadro); else { ctx.clearRect(0, 0, W, H); if (fin) fin(); }
+      }
+      requestAnimationFrame(cuadro);
+    }
+    var orden = conCamp ? ['marca', 'camp'] : ['marca'], paso = 0;
+    function ciclo() { var sig = orden[paso % orden.length]; paso++; girar(1500, sig, function () { setTimeout(ciclo, 2800); }); }
+    setTimeout(ciclo, 300);
+  }
+
+  /* ---------- Lo que viste la última vez (solo ids de productos, en este navegador) ---------- */
+  function leerVistos() { try { var v = JSON.parse(localStorage.getItem('ms_vistos')); return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : []; } catch (e) { return []; } }
+  function guardarVisto(slug) {
+    if (!slug) return;
+    try { localStorage.setItem('ms_vistos', JSON.stringify([slug].concat(leerVistos().filter(function (x) { return x !== slug; })).slice(0, 8))); } catch (e) {}
+  }
+  function iniciarVistos(catalogo) {
+    var sec = $('[data-vistos]'), lista = sec && $('[data-vistos-lista]', sec); if (!lista) return;
+    var items = leerVistos().map(function (s) { for (var i = 0; i < catalogo.length; i++) if (catalogo[i].slug === s) return catalogo[i]; return null; }).filter(Boolean).slice(0, 4);
+    if (!items.length) return;
+    lista.innerHTML = items.map(M.tarjeta).join(''); sec.hidden = false;
+  }
+
+  /* ---------- Campaña vigente: cinta, tema, titular y contador (se recalcula al cargar: el HTML puede ser de otra fecha) ---------- */
+  var relojCampana;
+  function iniciarCampana() {
+    var cinta = $('[data-camp-cinta]'); if (!cinta || !window.PORTADA) return;
+    var c = window.PORTADA.campanaVigente(new Date());
+    document.body.setAttribute('data-campana', c.id); document.body.setAttribute('data-tema', c.tema);
+    $('.camp-tag', cinta).textContent = c.nombre; $('[data-camp-texto]', cinta).textContent = c.textoCinta;
+    var h1 = $('.hero-txt h1'), sub = $('.hero-txt > p');
+    if (h1) h1.innerHTML = window.PORTADA.titularHtml(c);
+    if (sub) sub.textContent = c.subtitulo;
+    var rel = $('[data-camp-reloj]', cinta); clearInterval(relojCampana);
+    function pintar() {
+      var r = c.contador && window.PORTADA.cuentaRegresiva(c.fin, new Date());
+      if (!r) { rel.hidden = true; rel.innerHTML = ''; clearInterval(relojCampana); return; }
+      var dos = function (n) { return (n < 10 ? '0' : '') + n; };
+      rel.innerHTML = [[r.dias, 'DÍAS'], [r.horas, 'HORAS'], [r.min, 'MIN'], [r.seg, 'SEG']].map(function (x) { return '<span>' + dos(x[0]) + '<small>' + x[1] + '</small></span>'; }).join('');
+      rel.hidden = false;
+    }
+    pintar(); if (c.contador) relojCampana = setInterval(pintar, 1000);
+  }
+
+  /* ---------- Portada rotativa: otro departamento y producto que la visita anterior ---------- */
+  function leerUlt() { try { var u = JSON.parse(localStorage.getItem('ms_ult')); return u && typeof u === 'object' ? u : null; } catch (e) { return null; } }
+  function guardarUlt(p) { try { localStorage.setItem('ms_ult', JSON.stringify({ dept: p.dept, id: p.id })); } catch (e) {} }
+  function htmlPortada(p) {
+    var d = M.descuento(p);
+    return '<span class="hero-foto"><img src="' + esc(p.imgs[0]) + '" alt="' + esc(p.nombre) + '" width="560" height="560"></span>' +
+      '<span class="hero-info">' + (d >= 10 ? '<span class="dto-tag">-' + d + '% hoy</span>' : '') + '<span class="hero-nombre">' + esc(p.nombre) + '</span>' + M.etiqueta(p, 'grande') + '<span class="hero-ver">Ver producto <svg class="ico"><use href="#i-flecha"/></svg></span></span>';
+  }
+  function iniciarPortada(catalogo) {
+    var a = $('[data-portada]'); if (!a || !window.PORTADA) return;
+    var p = window.PORTADA.elegirProducto(catalogo, leerUlt(), Math.random);
+    if (!p) return;
+    a.innerHTML = htmlPortada(p); a.setAttribute('href', p.url);
+    a.removeAttribute('data-entrar'); void a.offsetWidth; a.setAttribute('data-entrar', '2');
+    var wa = $('[data-wa-portada]'), h = wa && linkWa('ventas', mensajeProducto(p));
+    if (h) { wa.href = h; wa.innerHTML = '<span class="lq">¡Lo quiero!</span><small>Habla con un asesor por WhatsApp</small>'; wa.setAttribute('data-item', p.slug); }
+    guardarUlt(p);
+    medir('portada_vista', { item_id: p.slug, item_category: p.dept, campana: document.body.getAttribute('data-campana') || 'normal' });
+  }
+
   function arrancar() {
+    try { iniciarCampana(); } catch (e) {}
+    try { iniciarGuia(); } catch (e) {}
+    try { iniciarLogo(); } catch (e) {}
     iniciarConsentimiento(); prepararCanales(); iniciarMenu(); iniciarSlider(); iniciarRieles(); iniciarCot(); iniciarListado(); iniciarFormResena(); cargarResenas();
-    if (window.__PRODUCTO) { enlazarGaleria($('[data-detalle-producto]')); medir('view_item', { item_id: window.__PRODUCTO.slug, item_name: window.__PRODUCTO.nombre, value: M.precioVigente(window.__PRODUCTO), currency: 'COP' }); }
-    cargarCatalogo().then(function (lista) { CATALOGO = lista; listadoConCatalogo(); }).catch(function () {
+    if (window.__PRODUCTO) { guardarVisto(window.__PRODUCTO.slug); enlazarGaleria($('[data-detalle-producto]')); medir('view_item', { item_id: window.__PRODUCTO.slug, item_name: window.__PRODUCTO.nombre, value: M.precioVigente(window.__PRODUCTO), currency: 'COP' }); }
+    cargarCatalogo().then(function (lista) { CATALOGO = lista; listadoConCatalogo(); try { iniciarPortada(lista); } catch (e) {} try { iniciarVistos(lista); } catch (e) {} }).catch(function () {
       if (L && L.alcance.buscar) $('[data-rejilla]', L.raiz).innerHTML = '<div class="vacio"><p><strong>No pudimos cargar el catálogo.</strong></p><p>Recarga la página o pregunta a un asesor por WhatsApp.</p></div>';
     });
   }
