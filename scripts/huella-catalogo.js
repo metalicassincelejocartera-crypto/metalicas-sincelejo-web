@@ -16,7 +16,13 @@ vm.runInContext(fs.readFileSync(path.join(RAIZ, 'public/assets/config.js'), 'utf
 const { projectId, apiKey } = ctx.window.TIENDA.firebase;
 const ARCHIVO = path.join(RAIZ, '.catalogo-version');
 
-(async () => {
+// La campaña vigente también entra en la huella: al cambiar de campaña (p. ej. a medianoche de Bogotá) se republica la web,
+// porque build.js pinta la campaña en el HTML (lo que ven Google y quien no tiene JavaScript).
+vm.runInContext(fs.readFileSync(path.join(RAIZ, 'public/assets/portada.js'), 'utf8'), ctx);
+const campanaDe = ahora => ctx.window.PORTADA.campanaVigente(ahora).id;
+const huellaDe = (items, campanaId) => crypto.createHash('sha256').update(items.slice().sort().join('\n') + '\ncampana:' + campanaId).digest('hex');
+
+async function principal() {
   const base = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/catalogo`;
   const items = []; let token = '';
   do {
@@ -37,11 +43,14 @@ const ARCHIVO = path.join(RAIZ, '.catalogo-version');
     for (const x of await r.json()) if (x.document) { n++; items.push('entrega:' + x.document.name.split('/').pop() + '@' + x.document.updateTime); }
     console.log(`${n} entregas marcadas para publicar`);
   } catch (e) { console.error('Aviso: no se pudieron revisar las entregas:', e.message); }
-  items.sort();
-  const huella = crypto.createHash('sha256').update(items.join('\n')).digest('hex');
+  const campana = campanaDe(new Date());
+  const huella = huellaDe(items, campana);
   const anterior = fs.existsSync(ARCHIVO) ? fs.readFileSync(ARCHIVO, 'utf8').split('\n')[0].trim() : '';
   const cambio = huella !== anterior;
   if (cambio) fs.writeFileSync(ARCHIVO, `${huella}\n${items.length} productos\n`);
-  console.log(`${items.length} elementos (productos y entregas) · huella ${huella.slice(0, 12)} · ${cambio ? 'CAMBIÓ' : 'sin cambios'}`);
+  console.log(`${items.length} elementos (productos y entregas) · campaña ${campana} · huella ${huella.slice(0, 12)} · ${cambio ? 'CAMBIÓ' : 'sin cambios'}`);
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `cambio=${cambio ? 1 : 0}\n`);
-})().catch(e => { console.error('No se pudo leer el catálogo:', e.message); process.exit(1); });
+}
+
+module.exports = { huellaDe, campanaDe };
+if (require.main === module) principal().catch(e => { console.error('No se pudo leer el catálogo:', e.message); process.exit(1); });
