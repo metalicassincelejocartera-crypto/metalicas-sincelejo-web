@@ -34,9 +34,14 @@
     try { v = localStorage.getItem('ms_consent'); } catch (e) {}
     if (v === 'si') activarMedicion();
     if (!c) return;
-    if (!v && (T.ga4 || T.metaPixel)) c.classList.add('ver');
-    $('[data-consent-si]', c).addEventListener('click', function () { try { localStorage.setItem('ms_consent', 'si'); } catch (e) {} c.classList.remove('ver'); activarMedicion(); });
-    $('[data-consent-no]', c).addEventListener('click', function () { try { localStorage.setItem('ms_consent', 'no'); } catch (e) {} c.classList.remove('ver'); });
+    // Con el aviso visible el body lleva «hay-consent» y --consent-h (alto real del aviso): el botón de WhatsApp y los avisos suben por encima
+    function visible(si) {
+      c.classList.toggle('ver', si); document.body.classList.toggle('hay-consent', si);
+      if (si) document.documentElement.style.setProperty('--consent-h', c.offsetHeight + 'px'); else document.documentElement.style.removeProperty('--consent-h');
+    }
+    if (!v && (T.ga4 || T.metaPixel)) { visible(true); window.addEventListener('resize', function () { if (c.classList.contains('ver')) visible(true); }); }
+    $('[data-consent-si]', c).addEventListener('click', function () { try { localStorage.setItem('ms_consent', 'si'); } catch (e) {} visible(false); activarMedicion(); });
+    $('[data-consent-no]', c).addEventListener('click', function () { try { localStorage.setItem('ms_consent', 'no'); } catch (e) {} visible(false); });
   }
 
   /* ---------- Aviso ---------- */
@@ -289,8 +294,8 @@
     return '<button class="cerrar" type="button" data-cerrar-ficha aria-label="Cerrar">×</button>' + gal + '<div class="detalle">' + (p.marca ? '<p class="meta">' + esc(p.marca) + '</p>' : '') + '<h2 class="nombre" id="ficha-titulo">' + esc(p.nombre) + '</h2>' + precio +
       (p.desc ? '<p class="desc">' + esc(p.desc) + '</p>' : '') +
       (ft.length ? '<dl class="ficha-tecnica">' + ft.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' : '') +
-      '<div class="botones"><a class="btn btn-wa" target="_blank" rel="noopener" data-wa-producto="' + esc(p.slug) + '" href="' + esc(linkWa('ventas', mensajeProducto(p)) || '#') + '"><svg class="ico"><use href="#i-wa"/></svg>¡Lo quiero! Escribir por WhatsApp</a>' +
-      '<button class="btn btn-borde" type="button" data-agregar="' + esc(p.slug) + '">Agregar a mi pedido</button>' +
+      '<div class="botones"><a class="btn btn-wa" target="_blank" rel="noopener" data-wa-producto="' + esc(p.slug) + '" href="' + esc(linkWa('ventas', mensajeProducto(p)) || '#') + '"><svg class="ico"><use href="#i-wa"/></svg>¡Lo quiero!</a>' +
+      '<button class="btn btn-sec" type="button" data-agregar="' + esc(p.slug) + '">Agregar a mi pedido</button>' +
       '<a class="enlace" href="' + esc(p.url) + '">Ver página completa del producto</a></div></div>';
   }
   function enlazarGaleria(raiz) {
@@ -618,7 +623,7 @@
   function htmlPortada(p) {
     var d = M.descuento(p);
     return '<span class="hero-foto"><img src="' + esc(p.imgs[0]) + '" alt="' + esc(p.nombre) + '" width="560" height="560"></span>' +
-      '<span class="hero-info">' + (d >= 10 ? '<span class="dto-tag">-' + d + '% hoy</span>' : '') + '<span class="hero-nombre">' + esc(p.nombre) + '</span>' + M.etiqueta(p, 'grande') + '<span class="hero-ver">Ver producto <svg class="ico"><use href="#i-flecha"/></svg></span></span>';
+      '<span class="hero-info">' + (d >= 10 ? '<span class="dto-tag">-' + d + '% hoy</span>' : '') + '<span class="hero-nombre">' + esc(p.nombre) + '</span>' + M.etiqueta(p, 'grande') + (M.cuota(p) ? '<span class="sin-banco">Sin banco</span>' : '') + '<span class="hero-ver">Ver producto <svg class="ico"><use href="#i-flecha"/></svg></span></span>';
   }
   function iniciarPortada(catalogo) {
     var a = $('[data-portada]'); if (!a || !window.PORTADA) return;
