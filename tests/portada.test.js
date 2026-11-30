@@ -64,41 +64,6 @@ test('campanaVigente con lista del panel', () => {
   assert.equal(id('2026-08-10T10:00:00-05:00', [forzada, forzada2]), 'forz2', 'entre forzar gana mayor prioridad');
 });
 
-const prod = (idp, dept, contado, promo, imgs, extra) => Object.assign({ id: idp, slug: idp, dept, contado, promo: promo || null, imgs: imgs === false ? [] : ['/img/p/' + idp + '.jpg'], credito: contado * 1.5, meses: 15 }, extra || {});
-
-test('candidatosPortada: nivel 1 = oferta >= 10% con foto', () => {
-  const A = prod('A', 'Lavadoras', 1000, 850), B = prod('B', 'Lavadoras', 1000, 910), C = prod('C', 'Neveras', 1000, null), D = prod('D', 'Estufas', 1000, 700, false);
-  assert.deepEqual(P.candidatosPortada([A, B, C, D]).map(p => p.id), ['A']);
-});
-
-test('candidatosPortada: sin ofertas usa destacados; sin nada usa todo con foto; vacío -> []', () => {
-  const B = prod('B', 'Lavadoras', 1000, 910), C = prod('C', 'Neveras', 1000, null, undefined, { destacado: true }), A = prod('A', 'Lavadoras', 1000, null);
-  assert.deepEqual(P.candidatosPortada([A, B, C]).map(p => p.id), ['C']);
-  assert.deepEqual(P.candidatosPortada([A, B]).map(p => p.id), ['A', 'B']);
-  assert.deepEqual(P.candidatosPortada([]), []);
-});
-
-test('elegirProducto: cambia de departamento respecto a la visita anterior', () => {
-  const L1 = prod('a', 'Lavadoras', 1000, 800), L2 = prod('b', 'Lavadoras', 1000, 800), E1 = prod('c', 'Estufas', 1000, 800), E2 = prod('d', 'Estufas', 1000, 800);
-  for (const azar of [() => 0, () => 0.99]) {
-    const p = P.elegirProducto([L1, L2, E1, E2], { dept: 'Lavadoras', id: 'a' }, azar);
-    assert.equal(p.dept, 'Estufas');
-  }
-});
-
-test('elegirProducto: un solo departamento evita repetir el mismo producto', () => {
-  const L1 = prod('a', 'Lavadoras', 1000, 800), L2 = prod('b', 'Lavadoras', 1000, 800), L3 = prod('c', 'Lavadoras', 1000, 800);
-  for (const azar of [() => 0, () => 0.5, () => 0.99]) {
-    assert.notEqual(P.elegirProducto([L1, L2, L3], { dept: 'Lavadoras', id: 'a' }, azar).id, 'a');
-  }
-});
-
-test('elegirProducto: un solo producto, catálogo vacío y sin historial', () => {
-  const L1 = prod('a', 'Lavadoras', 1000, 800);
-  assert.equal(P.elegirProducto([L1], { dept: 'Lavadoras', id: 'a' }, () => 0).id, 'a');
-  assert.equal(P.elegirProducto([], null, () => 0), null);
-  assert.equal(P.elegirProducto([L1], null, () => 0).id, 'a');
-});
 
 test('cuentaRegresiva', () => {
   const ahora = f('2026-11-28T12:00:00-05:00');
@@ -195,15 +160,6 @@ test('campanaVigente con campañas del panel: apagar una por defecto la quita; p
   assert.equal(idDe('2026-12-28T12:00:00-05:00', [{ id: 'fin-de-ano', nombre: 'Fin de año', tema: 'navidad', inicio: '2026-12-26', fin: '2026-12-31' }]), 'fin-de-ano');
   assert.equal(idDe('2027-01-02T12:00:00-05:00', [{ id: 'fin-de-ano', nombre: 'Fin de año', tema: 'navidad', inicio: '2026-12-26', fin: '2026-12-31' }]), 'normal', 'terminó');
   assert.equal(idDe('2026-08-10T12:00:00-05:00', [{ id: 'urgente', nombre: 'Urgente', tema: 'black', inicio: '2020-01-01', modo: 'forzar' }]), 'urgente', 'forzar se ve ya');
-});
-
-test('elegirProducto con departamento protagonista: sale de ese departamento si tiene productos con foto', () => {
-  const N1 = prod('n1', 'Neveras y congeladores', 1000, null), N2 = prod('n2', 'Neveras y congeladores', 1000, null), L1 = prod('l1', 'Lavadoras', 1000, 800), L2 = prod('l2', 'Lavadoras', 1000, 800);
-  for (const azar of [() => 0, () => 0.5, () => 0.99]) {
-    assert.equal(P.elegirProducto([N1, N2, L1, L2], { dept: 'Neveras y congeladores', id: 'n1' }, azar, 'Neveras y congeladores').dept, 'Neveras y congeladores');
-    assert.notEqual(P.elegirProducto([N1, N2, L1, L2], { dept: 'Neveras y congeladores', id: 'n1' }, azar, 'Neveras y congeladores').id, 'n1', 'no repite el de la visita anterior');
-  }
-  assert.equal(P.elegirProducto([L1, L2], null, () => 0, 'Neveras y congeladores').dept, 'Lavadoras', 'sin productos en ese departamento: rota como siempre');
 });
 
 test('cintaHtml: nombre, texto, «Hasta -X %» solo si se escribió, reloj oculto y todo escapado', () => {

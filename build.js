@@ -16,6 +16,7 @@ const vm = require('vm');
 const { huellaAssets, versionarAssets } = require('./scripts/versionar-assets.js');
 const { normalizarTexto } = require('./scripts/texto.js');
 const { validarDist } = require('./scripts/dist.js');
+const { medirImagen } = require('./scripts/medir-imagen.js');
 
 const RAIZ = __dirname;
 const PUB = path.join(RAIZ, 'public');
@@ -151,6 +152,7 @@ function clasificar(categoria) {
 }
 
 /* ---------- Normalización + fotos ---------- */
+const MEDIDAS = new Map();   // ruta de la foto → { ancho, alto, bytes } (solo las que se guardan aquí; las de otro sitio no se miden)
 function guardarFoto(src, nombreBase) {
   if (!src) return null;
   if (/^https?:\/\//i.test(src)) return src;
@@ -158,7 +160,9 @@ function guardarFoto(src, nombreBase) {
   if (!m) return null;
   const ext = m[1].toLowerCase().replace('jpeg', 'jpg');
   const rel = `/img/p/${nombreBase}.${ext}`;
-  escribir(rel, Buffer.from(m[2], 'base64'));
+  const buf = Buffer.from(m[2], 'base64');
+  escribir(rel, buf);
+  const med = medirImagen(buf); if (med) MEDIDAS.set(rel, med);
   return rel;
 }
 function normalizar(docs) {
@@ -171,13 +175,17 @@ function normalizar(docs) {
     const imgs = fuentes.map((src, i) => guardarFoto(src, `${s}-${i + 1}`)).filter(Boolean);
     const c = clasificar(d.categoria || 'General');
     const marca = String(d.marca || '').trim();
+    const med = imgs.length ? MEDIDAS.get(imgs[0]) : null;   // medida de la primera foto (la del mosaico); si no se pudo leer, queda sin ancho/alto/bytes y baja de prioridad, no se descarta
     return {
       id: d.id, slug: s, nombre: limpiarNombre(d.nombre),
       categoriaOriginal: d.categoria || '', dept: c.d.nombre, deptSlug: c.d.slug, icono: c.d.icono, sub: c.sub, subSlug: c.subSlug,
       marca: marca ? marca.charAt(0).toUpperCase() + marca.slice(1) : '', color: d.color || '',
       contado: num(d.contado) || 0, credito: num(d.credito), meses: num(d.mesesCredito),
       estimado: !!d.creditoEstimado, promo: num(d.promoHoy), desc: normalizarTexto(d.desc), imgs, url: `/producto/${s}/`,
-      destacado: d.destacado === true   // «Destacado en la portada» del panel (Catálogo): la portada rotativa lo usa cuando no hay ofertas del 10 % o más
+      destacado: d.destacado === true,   // «Destacado en la portada» del panel (Catálogo): fija el producto en el mosaico (prioridad máxima)
+      ...(Number.isInteger(d.portadaOrden) && d.portadaOrden >= 1 && d.portadaOrden <= 99 ? { portadaOrden: d.portadaOrden } : {}),   // orden entre los fijados (1-99); lo demás se ignora
+      ...(d.sinPortada === true ? { sinPortada: true } : {}),   // «No mostrar en portada»: nunca entra al mosaico
+      ...(med ? { ancho: med.ancho, alto: med.alto, bytes: med.bytes } : {})   // opcionales: los usa portada.js › seleccionarMosaico; el panel y el bot no leen este archivo
     };
   }).filter(p => p.contado > 0);
 }
@@ -435,19 +443,23 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
   /* --- Inicio --- */
   const conFoto = productos.filter(p => p.imgs.length);
   const ofertas = productos.filter(enOferta).sort(ORDENES.descuento);
-  // Portada: una sola, con el producto destacado en grande (sin carrusel)
-  const destacado = ofertas.find(p => p.imgs.length) || conFoto[0];
-  const etiqueta = MS.etiqueta;
   const cuotaMin = cuotaDesdeSegura(productos);   // null → la franja no se muestra
   { // Aviso (no falla el build): una cifra con pocos productos válidos es frágil
     const validos = productos.filter(cuentaParaCuotaDesde).length;
     if (!cuotaMin) console.warn('⚠ Cuotas desde: ningún producto válido (con foto, crédito confirmado, plazo coherente y contado ≥ piso); la franja de portada no se muestra.');
     else if (validos < 3) { const f = productoCuotaDesde(productos).producto; console.warn(`⚠ Cuotas desde: solo ${validos} producto(s) válido(s); la cifra (${pesos(cuotaMin)}) la fija «${f.nombre}». Revisa que su crédito sea correcto.`); }
   }
-  const heroVisual = destacado
-    ? `<a class="hero-prod" href="${destacado.url}" data-entrar="2" data-portada><span class="hero-foto"><img src="${esc(destacado.imgs[0])}" alt="${esc(destacado.nombre)}" width="560" height="560" fetchpriority="high"></span>
-      <span class="hero-info">${descuento(destacado) >= 10 ? `<span class="dto-tag">-${descuento(destacado)}% hoy</span>` : ''}<span class="hero-nombre">${esc(destacado.nombre)}</span>${etiqueta(destacado, 'grande')}${cuota(destacado) ? '<span class="sin-banco">Crédito directo del almacén</span>' : ''}<span class="hero-ver">Ver producto <svg class="ico"><use href="#i-flecha"/></svg></span></span></a>`
-    : `<div class="hero-prod hero-tienda" data-entrar="2"><img src="/img/fachada-recorte.jpg" alt="Fachada de {{NOMBRE}} en Sincelejo, Sucre" width="592" height="360" fetchpriority="high"></div>`;
+  // Mosaico de portada: los 5 productos reales con mejores fotos (portada.js › seleccionarMosaico: calidad, «Destacado» y orden del panel, oferta, crédito confirmado, variedad).
+  // El HTML prerenderizado (Google y quien no tiene JavaScript) usa un azar fijo; el navegador rota en cada visita (app.js › iniciarMosaico) con el grupo amplio de catalogo.json.
+  const MOSAICO_SEL = PORTADA.seleccionarMosaico(productos, { azar: () => 0.5 });
+  { // Aviso (no falla el build): qué entró al mosaico y cuántos candidatos hubo
+    const hay = productos.filter(p => p.imgs.length), malas = hay.filter(p => PORTADA.calidadFoto(p) === 'mala' && p.destacado !== true), vetados = hay.filter(p => p.sinPortada === true);
+    console.log(`Mosaico de portada: ${MOSAICO_SEL.length} producto(s) de ${hay.length} con foto (${malas.length} con foto de baja calidad, ${vetados.length} excluidos desde el panel): ${MOSAICO_SEL.map(p => p.slug).join(', ') || '—'}`);
+    if (!MOSAICO_SEL.length) console.warn('⚠ Mosaico de portada: ningún producto cumple (con foto de calidad); la portada sale sin mosaico.');
+  }
+  // Fachada real: sello de confianza al pie del mosaico, enlace a la sección de la tienda (#tienda: datos y mapa). Una sola imagen de 480 px (se muestra a 96-120 px: 4x para pantallas densas)
+  const SELLO_TIENDA = `<a class="mz-tienda" href="#tienda"><img src="/img/fachada-sello-480.jpg" alt="Fachada de {{NOMBRE}} en la Avenida Okola, Sincelejo: edificio de dos pisos con el letrero del almacén y marcas de electrodomésticos" width="480" height="360" loading="lazy" decoding="async"><span><b>Visítanos en la Avenida Okola</b><small>Más de {{ANIOS}} años en Sucre</small></span></a>`;
+  const heroMosaico = `<section class="hero-mosaico" data-entrar="1" aria-label="Productos del almacén con crédito directo"><div class="mz-lista" data-mosaico>${PORTADA.mosaicoHtml(MOSAICO_SEL, MS)}</div>${SELLO_TIENDA}</section>`;
   // Campaña vigente al compilar (lo que ve Google y quien no tiene JavaScript); el navegador la recalcula al cargar (app.js › iniciarCampana)
   const CAMP = PORTADA.campanaVigente(new Date(), PORTADA.desdeFirestore(docsCampanas, new Date(Date.now() - 5 * 3600000).getUTCFullYear()));
   const CINTA_CAMPANA = `<div class="camp-cinta" data-camp-cinta>${PORTADA.cintaHtml(CAMP)}</div>`;
@@ -455,8 +467,8 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
     <div class="hero-txt"><h1 data-entrar="0">${PORTADA.titularHtml(CAMP)}</h1>
     <p data-entrar="1">${esc(CAMP.subtitulo)}</p>
     <p class="hero-vende" data-entrar="1">Electrodomésticos y muebles a crédito directo en Sincelejo</p>
-    <div class="ctas" data-entrar="1"><a class="btn btn-rojo" href="#departamentos">Ver productos</a><a class="btn btn-borde-claro" href="https://wa.me/{{WA_VENTAS}}?text=Hola%2C%20quiero%20saber%20c%C3%B3mo%20sacar%20un%20cr%C3%A9dito" target="_blank" rel="noopener" data-wa="ventas" data-origen="portada" data-wa-portada>Pregunta por tu crédito</a></div></div>
-    <div class="hero-vis">${heroVisual}<span class="sello" aria-label="Más de {{ANIOS}} años en Sucre"><span class="sello-in"><small>Más de</small><b>{{ANIOS}}</b><small>años en Sucre</small></span></span></div></div>`;
+    <div class="ctas" data-entrar="1"><a class="btn btn-rojo" href="#departamentos">Ver productos</a><a class="btn btn-borde-claro" href="https://wa.me/{{WA_VENTAS}}?text=Hola%2C%20quiero%20saber%20c%C3%B3mo%20sacar%20un%20cr%C3%A9dito" target="_blank" rel="noopener" data-wa="ventas" data-origen="portada" data-wa-portada><span class="lq">¡Lo quiero!</span><small>Habla con un asesor por WhatsApp</small></a></div></div>
+    ${heroMosaico}</div>`;
 
   // Franja propia bajo el hero (fuera de .hero-txt y de la tarjeta del producto): así no se lee como si fuera del producto de la tarjeta
   const FRANJA_CUOTAS = cuotaMin ? `<p class="franja-cuotas"><span class="envoltura">Productos seleccionados con cuota confirmada desde <b>${pesos(cuotaMin)}</b> al mes. La cuota de cada producto puede variar: mírala antes de decidir.</span></p>` : '';
@@ -472,7 +484,8 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
     const conImg = d.items.find(p => p.imgs.length);
     const cuotaD = cuotaDesdeSegura(d.items);
     const desde = cuotaD ? `Cuota confirmada desde <b>${pesos(cuotaD)}</b>` : `Desde <b>${pesos(Math.min(...d.items.map(precioVigente)))}</b>`;
-    return `<a class="depto${conImg ? '' : ' sin-img'}" href="${d.url}"><span class="depto-txt"><strong>${esc(d.nombre)}</strong><small>${desde}</small></span><span class="depto-img">${conImg ? `<img src="${esc(conImg.imgs[0])}" alt="" width="320" height="320" loading="lazy">` : icono(d.icono, 'depto-ico')}</span></a>`;
+    // Foto real del primer producto del departamento (encuadre uniforme por CSS); sin foto, un panel neutro con el icono del departamento
+    return `<a class="depto${conImg ? '' : ' sin-img'}" href="${d.url}"><span class="depto-foto">${conImg ? `<img src="${esc(conImg.imgs[0])}" alt="" width="320" height="320" loading="lazy">` : icono(d.icono, 'depto-ico')}</span><span class="depto-txt"><strong>${esc(d.nombre)}</strong><small>${desde}</small></span></a>`;
   }).join('');
 
   const OFERTAS = ofertas.length ? `<section class="seccion ofertas" id="ofertas" aria-labelledby="t-ofertas"><div class="envoltura"><div class="titulo-sec"><div><h2 id="t-ofertas">Ofertas de hoy</h2><p>Precios especiales mientras haya existencias.</p></div>${ofertas.length > 5 ? `<a class="btn btn-blanco" href="/buscar/?ofertas=1">Ver todas (${ofertas.length})</a>` : ''}</div>${riel(ofertas.slice(0, 12), 'riel-ofertas')}</div></section>` : '';
@@ -492,7 +505,7 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
   const RIELES = rielDeptos.map((d, k) => `<section class="seccion${k % 2 === 1 ? ' gris' : ''}" aria-labelledby="t-r-${d.slug}"><div class="envoltura"><div class="titulo-sec"><div><h2 id="t-r-${d.slug}">${esc(d.nombre)}</h2>${conSubs(d) ? `<p class="mini-subs">${d.subs.slice(0, 5).map(s => `<a href="${urlSub(d, s)}">${esc(s.nombre)}</a>`).join('')}</p>` : ''}</div><a class="btn btn-ver" href="${d.url}">Ver todos (${d.items.length})</a></div>${riel(d.vitrina, 'riel-' + d.slug)}</div></section>`).join('');
 
   // "Así compras": cada paso con su imagen (producto real, conversación de WhatsApp, entrega)
-  const ejemplo = conFoto.find(p => p !== destacado && cuota(p)) || destacado;
+  const enMosaico = new Set(MOSAICO_SEL), ejemplo = conFoto.find(p => !enMosaico.has(p) && cuota(p)) || MOSAICO_SEL[0] || conFoto[0];   // un ejemplo que no repita lo que ya se ve en el mosaico
   const ejC = ejemplo && cuota(ejemplo);
   const PASOS = `<ol class="pasos">
     <li><div class="paso-vis paso-prod">${ejemplo ? `<img src="${esc(ejemplo.imgs[0])}" alt="" width="220" height="220" loading="lazy"><span class="paso-chip">${ejC ? `<b>${pesos(ejC)}</b> al mes` : `<b>${pesos(precioVigente(ejemplo))}</b>`}</span>` : icono('hogar', 'paso-ico')}</div>

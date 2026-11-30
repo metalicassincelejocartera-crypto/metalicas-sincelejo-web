@@ -74,6 +74,16 @@
     $$('[data-evento]').forEach(function (a) { a.addEventListener('click', function () { medir(a.getAttribute('data-evento')); }); });
   }
 
+  /* ---------- WhatsApp flotante: se oculta mientras los botones del hero o el mosaico están a la vista ---------- */
+  // El hero ya tiene su propio WhatsApp («¡Lo quiero!»), y el botón flotante no debe tapar el texto ni los precios del mosaico (body.hero-btns y body.mosaico-vista; ver styles.css)
+  function ocultarFlotanteEnHero() {
+    var botones = $('.hero .ctas'); if (!botones || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (es) { document.body.classList.toggle('hero-btns', es[es.length - 1].isIntersecting); }, { threshold: 0.1 });
+    io.observe(botones);
+    var mosaico = $('.hero-mosaico');
+    if (mosaico) new IntersectionObserver(function (es) { document.body.classList.toggle('mosaico-vista', es[es.length - 1].isIntersecting); }, { threshold: 0.05 }).observe(mosaico);
+  }
+
   /* ---------- Menú de categorías ---------- */
   function iniciarMenu() {
     var b = $('[data-abrir-menu]'), m = $('[data-mega]'); if (!b || !m) return;
@@ -626,33 +636,34 @@
     }).catch(function () {});
   }
 
-  /* ---------- Portada rotativa: otro departamento y producto que la visita anterior ---------- */
-  function leerUlt() { try { var u = JSON.parse(localStorage.getItem('ms_ult')); return u && typeof u === 'object' ? u : null; } catch (e) { return null; } }
-  function guardarUlt(p) { try { localStorage.setItem('ms_ult', JSON.stringify({ dept: p.dept, id: p.id })); } catch (e) {} }
-  function htmlPortada(p) {
-    var d = M.descuento(p);
-    return '<span class="hero-foto"><img src="' + esc(p.imgs[0]) + '" alt="' + esc(p.nombre) + '" width="560" height="560"></span>' +
-      '<span class="hero-info">' + (d >= 10 ? '<span class="dto-tag">-' + d + '% hoy</span>' : '') + '<span class="hero-nombre">' + esc(p.nombre) + '</span>' + M.etiqueta(p, 'grande') + (M.cuota(p) ? '<span class="sin-banco">Crédito directo del almacén</span>' : '') + '<span class="hero-ver">Ver producto <svg class="ico"><use href="#i-flecha"/></svg></span></span>';
+  /* ---------- Mosaico de la portada: en cada visita, 5 productos distintos de la visita anterior ---------- */
+  // El HTML prerenderizado trae los 5 mejores (build.js). Aquí se rota con el grupo amplio de catalogo.json (portada.js › grupoMosaico), manteniendo la variedad por departamento.
+  function leerMosaico() { try { var u = JSON.parse(localStorage.getItem('ms_mosaico')); return Array.isArray(u) ? u.map(String) : []; } catch (e) { return []; } }
+  function guardarMosaico(items) { try { localStorage.setItem('ms_mosaico', JSON.stringify(items.map(function (p) { return p.id != null ? p.id : p.slug; }))); } catch (e) {} }
+  // Si el visitante ya tocó el mosaico (puntero, dedo, foco o teclado) o el catálogo llegó tarde, NO se reemplazan los recuadros: un toque justo en la rotación no debe abrir otro producto.
+  var MOSAICO_ESPERA_MS = 1200, mosaicoTocado = false;
+  function vigilarMosaico() {
+    var cont = $('[data-mosaico]'); if (!cont) return;
+    ['pointerdown', 'touchstart', 'focusin', 'keydown'].forEach(function (ev) { cont.addEventListener(ev, function () { mosaicoTocado = true; }, true); });
   }
-  function iniciarPortada(catalogo) {
-    var a = $('[data-portada]'); if (!a || !window.PORTADA) return;
-    var p = window.PORTADA.elegirProducto(catalogo, leerUlt(), Math.random, campanaActual && campanaActual.departamento);
-    if (!p) return;
-    a.innerHTML = htmlPortada(p); a.setAttribute('href', p.url);
-    a.removeAttribute('data-entrar'); void a.offsetWidth; a.setAttribute('data-entrar', '2');
-    var wa = $('[data-wa-portada]'), h = wa && linkWa('ventas', mensajeProducto(p));
-    if (h) { wa.href = h; wa.innerHTML = '<span class="lq">¡Lo quiero!</span><small>Habla con un asesor por WhatsApp</small>'; wa.setAttribute('data-item', p.slug); }
-    guardarUlt(p);
-    medir('portada_vista', { item_id: p.slug, item_category: p.dept, campana: document.body.getAttribute('data-campana') || 'normal' });
+  function iniciarMosaico(catalogo, tarde) {
+    var cont = $('[data-mosaico]'); if (!cont || !window.PORTADA || !window.PORTADA.seleccionarMosaico) return;
+    if (tarde || mosaicoTocado || cont.contains(document.activeElement)) return;   // queda el HTML prerenderizado (o lo ya mostrado)
+    var sel = window.PORTADA.seleccionarMosaico(window.PORTADA.grupoMosaico(catalogo), { ultimo: leerMosaico(), azar: Math.random });
+    if (!sel.length) return;   // sin candidatos: se deja el HTML prerenderizado tal cual
+    cont.innerHTML = window.PORTADA.mosaicoHtml(sel, M);
+    guardarMosaico(sel);
+    medir('portada_vista', { item_id: sel[0].slug, item_category: sel[0].dept, campana: document.body.getAttribute('data-campana') || 'normal' });
   }
 
   function arrancar() {
+    var t0 = Date.now(); try { vigilarMosaico(); } catch (e) {}
     var campanasListas = Promise.resolve(); try { campanasListas = iniciarCampana(); } catch (e) {}
     try { iniciarGuia(); } catch (e) {}
     try { iniciarLogo(); } catch (e) {}
-    iniciarConsentimiento(); prepararCanales(); iniciarMenu(); iniciarSlider(); iniciarRieles(); iniciarCot(); iniciarListado(); iniciarFormResena(); cargarResenas();
+    iniciarConsentimiento(); ocultarFlotanteEnHero(); prepararCanales(); iniciarMenu(); iniciarSlider(); iniciarRieles(); iniciarCot(); iniciarListado(); iniciarFormResena(); cargarResenas();
     if (window.__PRODUCTO) { guardarVisto(window.__PRODUCTO.slug); enlazarGaleria($('[data-detalle-producto]')); medir('view_item', { item_id: window.__PRODUCTO.slug, item_name: window.__PRODUCTO.nombre, value: M.precioVigente(window.__PRODUCTO), currency: 'COP' }); }
-    cargarCatalogo().then(function (lista) { CATALOGO = lista; listadoConCatalogo(); try { iniciarVistos(lista); } catch (e) {} Promise.race([campanasListas, new Promise(function (r) { setTimeout(r, 1200); })]).then(function () { try { iniciarPortada(lista); } catch (e) {} }); }).catch(function () {
+    cargarCatalogo().then(function (lista) { var tarde = Date.now() - t0 > MOSAICO_ESPERA_MS; CATALOGO = lista; listadoConCatalogo(); try { iniciarVistos(lista); } catch (e) {} Promise.race([campanasListas, new Promise(function (r) { setTimeout(r, MOSAICO_ESPERA_MS); })]).then(function () { try { iniciarMosaico(lista, tarde); } catch (e) {} }); }).catch(function () {
       if (L && L.alcance.buscar) $('[data-rejilla]', L.raiz).innerHTML = '<div class="vacio"><p><strong>No pudimos cargar el catálogo.</strong></p><p>Recarga la página o pregunta a un asesor por WhatsApp.</p></div>';
     });
   }

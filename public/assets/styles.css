@@ -410,28 +410,7 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
 .linea-roja{background:linear-gradient(transparent 60%,var(--rojo) 60%,var(--rojo) 92%,transparent 92%)}
 .hero-txt>p{font-size:19px;color:#DCDDF6;max-width:28em;margin-bottom:26px}
 .ctas{display:flex;gap:12px;flex-wrap:wrap}
-.hero-prod{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:8px;background:#fff;color:var(--ink);border-radius:var(--r-l);padding:14px;text-decoration:none;box-shadow:0 34px 60px -28px rgba(8,10,40,.6);transition:transform .25s var(--ease-out),box-shadow .25s var(--ease-out)}
-.hero-foto{display:block;aspect-ratio:1;overflow:hidden;border-radius:16px}
-.hero-foto img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;transition:transform .4s var(--ease-out)}
-.hero-info{display:grid;gap:10px;justify-items:start;padding:10px 10px 10px 4px}
-.hero-nombre{font-family:var(--f-disp);font-weight:800;font-size:clamp(20px,2vw,26px);letter-spacing:-.025em;line-height:1.08;text-wrap:balance}
-.hero-ver{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--azul);font-size:15px}
-.hero-ver .ico{width:16px;height:16px;transition:transform .2s var(--ease-out)}
-.hero-tienda{display:block;padding:10px}
-.hero-tienda img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px}
-.dto-tag{display:inline-block;background:var(--rojo);color:#fff;font-weight:800;font-size:14px;padding:5px 12px 5px 14px;border-radius:4px 8px 8px 4px;clip-path:polygon(7px 0,100% 0,100% 100%,7px 100%,0 50%)}
-@media (hover:hover) and (pointer:fine){
-  .hero-prod:hover{transform:translateY(-3px);box-shadow:0 44px 70px -30px rgba(8,10,40,.65)}
-  .hero-prod:hover .hero-foto img{transform:scale(1.03)}
-  .hero-prod:hover .hero-ver .ico{transform:translateX(3px)}
-}
 
-/* ---------- Confianza (una línea) ---------- */
-.confianza{background:#fff;border-bottom:1px solid var(--linea)}
-.confianza ul{list-style:none;margin:0 auto;padding-top:16px;padding-bottom:16px;display:flex;justify-content:space-between;gap:24px}
-.confianza li{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink-2);white-space:nowrap}
-.confianza li b{color:var(--ink)}
-.confianza .ico{color:var(--rojo)}
 
 /* ---------- Etiqueta de precio ---------- */
 .etiqueta{position:relative;display:grid;gap:3px;background:var(--azul-50);border-radius:10px;padding:9px 12px 9px 22px;width:100%;font-variant-numeric:tabular-nums}
@@ -530,7 +509,6 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
 .visita-sec{background:var(--fondo)}
 .momento{font-family:var(--f-disp);font-weight:800;font-size:clamp(44px,7.4vw,104px);letter-spacing:-.045em;line-height:.94;color:var(--azul-900);margin:0 0 36px;text-wrap:balance}
 .visita{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto 1fr;gap:16px}
-.visita .fachada{grid-row:span 2;width:100%;height:100%;min-height:360px;object-fit:cover;border-radius:var(--r-l)}
 .visita .datos{background:var(--azul);color:#fff;border-radius:var(--r-l);padding:24px;display:grid;gap:16px}
 .datos-lema{font-size:17px;color:#DCDDF6}
 .visita .datos dl{margin:0;display:grid;gap:10px}
@@ -556,12 +534,8 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
 /* ---------- Responsivo del rediseño ---------- */
 @media (max-width:980px){
   .hero{grid-template-columns:1fr;gap:28px;padding-top:36px;padding-bottom:40px}
-  .hero-prod{max-width:560px}
-  .confianza ul{justify-content:flex-start;overflow-x:auto;scrollbar-width:none}
-  .confianza ul::-webkit-scrollbar{display:none}
   .deptos{grid-template-columns:repeat(2,1fr)}
   .visita{grid-template-columns:1fr}
-  .visita .fachada{grid-row:auto;min-height:0;aspect-ratio:16/10}
   .resenas{grid-template-columns:1fr}
   .resenas>*,.visita>*{min-width:0}
   .pasos{grid-template-columns:1fr 1fr}
@@ -572,17 +546,10 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
   .hero-txt>p{font-size:16px;margin-bottom:18px}
   .ctas{flex-wrap:nowrap;gap:8px}
   .ctas .btn{padding:0 16px;font-size:14.5px}
-  .hero-prod{grid-template-columns:128px 1fr;gap:12px;padding:10px;border-radius:18px}
-  .hero-info{gap:6px;padding:4px 4px 4px 0}
-  .hero-nombre{font-size:17px}
-  .hero-ver{display:none}
-  .dto-tag{font-size:12.5px;padding:3px 10px 3px 12px}
   .etiqueta.grande{padding:9px 12px 9px 22px}
   .etiqueta.grande::before{left:9px;width:6px;height:6px;margin-top:-3px}
   .etiqueta.grande .et-cuota b{font-size:26px}
   .etiqueta.grande .et-cuota span,.etiqueta.grande .et-contado{font-size:12.5px}
-  .confianza ul{padding-top:12px;padding-bottom:12px;gap:20px}
-  .confianza li{font-size:14px}
   .et-cuota b{font-size:20px}
   .et-cuota span,.et-contado{font-size:12px}
   .etiqueta{padding:8px 9px 8px 19px}
@@ -653,16 +620,10 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
 }
 
 /* ---------- Impacto al entrar (nov 2026): sello 30 años, cuota desde y cinta de entregas ---------- */
-.hero-vis{position:relative;min-width:0}
 .franja-cuotas{margin:0;background:var(--blanco);color:var(--ink-2);border-bottom:1px solid var(--linea);font-size:15px;line-height:1.45;padding:12px 0}
 .franja-cuotas .envoltura{display:block;max-width:var(--ancho)}
 .franja-cuotas b{font-family:var(--f-disp);font-weight:800;font-size:17px;letter-spacing:-.01em;color:var(--azul);margin:0 1px}
-.sello{position:absolute;top:-34px;right:-18px;z-index:2;width:124px;height:124px;border-radius:50%;background:var(--rojo);color:#fff;display:grid;place-items:center;
   box-shadow:0 14px 30px -10px rgba(120,6,14,.65);transform:rotate(-10deg);animation:sellar .55s var(--ease-out) .5s both;pointer-events:none}
-.sello-in{width:calc(100% - 12px);height:calc(100% - 12px);border-radius:50%;border:2px dashed rgba(255,255,255,.7);display:grid;place-content:center;justify-items:center;text-align:center;line-height:1}
-.sello b{font-family:var(--f-disp);font-weight:800;font-size:46px;letter-spacing:-.05em;line-height:.9}
-.sello small{font-size:11.5px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;max-width:8em}
-@keyframes sellar{0%{opacity:0;transform:scale(1.9) rotate(-28deg)}70%{opacity:1;transform:scale(.94) rotate(-8deg)}100%{opacity:1;transform:scale(1) rotate(-10deg)}}
 
 .cinta{background:var(--azul-900);color:#fff;display:flex;align-items:center;gap:18px;padding:10px 0 10px 20px;overflow:hidden}
 .cinta-cab{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#C6C8EE;white-space:nowrap;flex:none;text-transform:uppercase;letter-spacing:.04em}
@@ -680,16 +641,10 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
 @media (prefers-reduced-motion:reduce){
   .cinta-vista{overflow-x:auto;scrollbar-width:none}
   .cinta-pista[aria-hidden]{display:none}
-  .sello{opacity:1;transform:rotate(-10deg)}
 }
-@media (max-width:980px){ .sello{top:-26px;right:-6px} }
 @media (max-width:760px){
   .franja-cuotas{font-size:14px;line-height:1.4;padding:10px 0}
   .franja-cuotas b{font-size:16px}
-  .sello{width:84px;height:84px;top:-30px;right:-4px}
-  .sello b{font-size:30px}
-  .sello small{font-size:8.5px}
-  .sello-in{width:calc(100% - 8px);height:calc(100% - 8px);border-width:1.5px}
   .cinta{flex-direction:column;align-items:stretch;gap:8px;padding:10px 0}
   .cinta-cab{padding:0 16px;font-size:11.5px}
   .cinta-pista{animation-duration:36s}
@@ -699,12 +654,7 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
 
 /* ---------- Portada viva (web dinámica, etapa 1) ----------
    Todo se apaga con "reducir movimiento" por la regla global de arriba. */
-@keyframes flota{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-10px) rotate(.6deg)}}
-@keyframes respira{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.07);opacity:.5}}
 @keyframes pulso-wa{0%,100%{box-shadow:0 8px 22px rgba(31,175,85,.4)}50%{box-shadow:0 8px 34px rgba(31,175,85,.85)}}
-.hero-vis::before{content:"";position:absolute;left:50%;top:50%;width:min(540px,100%);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.34),rgba(255,255,255,.06) 60%,transparent 70%);animation:respira 5s ease-in-out infinite;pointer-events:none;z-index:0}
-.hero-prod{position:relative;z-index:1}
-.hero-foto{animation:flota 6s ease-in-out infinite}
 .portada [data-wa-portada]{background:var(--wa);color:#fff;box-shadow:0 8px 22px rgba(31,175,85,.4);animation:pulso-wa 2.6s ease-in-out infinite}
 .portada [data-wa-portada]:hover{background:#18a04d}
 
@@ -732,7 +682,7 @@ body[data-tema="prima"]{--camp-fondo:#1B1D63;--camp-acento:#43F08A;--camp-acento
 
 /* "Reducir movimiento": la regla global de arriba usa `*`, que no alcanza a ::before/::after. Estos tres sí se apagan aquí. */
 @media (prefers-reduced-motion:reduce){
-  .hero-vis::before,.camp-cinta::after{animation:none!important}
+  .camp-cinta::after{animation:none!important}
 }
 
 /* Celular: los botones de la portada ocupan el ancho y el texto puede partirse (el de WhatsApp con el producto es largo) */
@@ -844,8 +794,7 @@ body[data-tema="prima"]{--camp-fondo:#1B1D63;--camp-acento:#43F08A;--camp-acento
 @media (max-width:760px){.cabecera .marca .logo-anim{width:150px;height:48px}.cabecera .envoltura{gap:8px}}
 @media (max-width:380px){.cabecera .marca .logo-anim{width:134px;height:43px}.logo-anim .logo-camp{font-size:14px}}
 
-/* Celular, primera pantalla con el aviso de cookies: el producto de portada (cuota y «Crédito directo del almacén») sube justo después de la línea «qué vendemos»;
-   los botones y «Cuotas desde» quedan debajo. El titular y la línea hero-vende siguen igual (solo márgenes y tamaño). */
+/* Celular: titular, línea, botones y (debajo del hero) la franja «Cuotas desde» siguen arriba; el mosaico de productos va justo debajo de los botones. El titular y la línea hero-vende siguen igual (solo márgenes y tamaño). */
 @media (max-width:760px){
   .hero{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding-top:14px;padding-bottom:24px}
   .hero-txt{display:contents}
@@ -853,11 +802,152 @@ body[data-tema="prima"]{--camp-fondo:#1B1D63;--camp-acento:#43F08A;--camp-acento
   .hero-txt h1{order:1;font-size:clamp(32px,9vw,38px);line-height:1}
   .hero-txt>p:not(.hero-vende){order:2;font-size:15px}
   .hero-txt>p.hero-vende{order:3;font-size:15px;line-height:1.25}
-  .hero-vis{order:4;margin-top:22px}
   .hero-txt>.ctas{order:5;margin-top:6px!important}
-  .sello{top:-24px}
-  .hero-prod{grid-template-columns:104px 1fr;gap:10px}
-  .hero-nombre{font-size:16px}
-  /* Con el aviso visible el WhatsApp flotante se oculta en la portada (en la cabecera y en los botones sigue el WhatsApp): así no tapa la cuota ni el sello */
+  /* Con el aviso visible el WhatsApp flotante se oculta en la portada (en la cabecera y en los botones sigue el WhatsApp): así no tapa la cuota de los productos del mosaico */
   body[data-pagina="inicio"].hay-consent .flotante,body[data-pagina="inicio"].hay-consent .menu-canales{display:none}
+}
+
+
+/* =====================================================================
+   Portada: mosaico de productos reales (Julio, 30/11/2026)
+   5 recuadros, cada uno con foto, nombre, cuota (cuota × meses) y contado/«antes»; el primero (el mejor) es más ancho, con la foto a un lado y el texto al otro,
+   así cualquier foto (vertical o apaisada) se ve completa. La fachada va pequeña al pie como sello de confianza.
+   Los productos los elige portada.js › seleccionarMosaico (build.js los prerenderiza y app.js › iniciarMosaico rota en cada visita).
+   Fondo blanco, foto completa (contain) con relleno, alto uniforme por fila, sin recortes ni franjas difuminadas.
+   ===================================================================== */
+.hero-mosaico{min-width:0;background:#fff;color:var(--ink);border-radius:var(--r-l);padding:12px;box-shadow:0 30px 50px -28px rgba(8,10,40,.7)}
+.mz-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;grid-auto-rows:1fr}   /* filas de igual alto: no quedan huecos blancos bajo un recuadro más bajo que su vecino */
+.mz-grid li{min-width:0;display:flex}
+.mz-grande{grid-column:span 2}
+.mz-tile{display:flex;flex-direction:column;width:100%;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--linea);border-radius:12px;overflow:hidden;transition:transform .2s var(--ease-out),box-shadow .2s var(--ease-out),border-color .2s}
+.mz-tile:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.mz-foto{position:relative;display:block;height:136px;padding:6px 4px;background:#fff}   /* alto único: las fotos altas y las anchas ocupan el mismo marco (contain, sin recortar) */
+.mz-foto img{width:100%;height:100%;object-fit:contain}
+.mz-dto{position:absolute;left:8px;top:8px;background:var(--rojo);color:#fff;font-weight:800;font-size:14px;line-height:1;padding:5px 7px;border-radius:6px}
+.mz-info{display:flex;flex-direction:column;flex:1;gap:6px;padding:4px 12px 12px}
+@media (min-width:761px){.mz-info .etiqueta{margin-top:auto}}   /* precios alineados abajo en todos los recuadros de la fila (en celular, como estaba) */
+.mz-nom{font-weight:700;font-size:15px;line-height:1.25;min-height:2.5em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mz-info .etiqueta.mini .et-cuota{gap:2px 6px}
+.mz-info .etiqueta.mini .et-cuota b{font-size:22px;color:var(--azul)}
+.mz-info .etiqueta.mini .et-cuota span,.mz-info .etiqueta.mini .et-contado{font-size:14px}
+.mz-info .sin-banco{align-self:flex-start;min-height:0;padding:3px 8px;border-radius:8px;background:var(--azul-50);color:var(--azul);font-size:14px;font-weight:700;line-height:1.2}
+/* El recuadro grande: foto a la izquierda (mitad del ancho) y texto a la derecha */
+.mz-grande .mz-tile{display:grid;grid-template-columns:54% minmax(0,1fr)}
+.mz-grande .mz-foto{height:auto;min-height:160px;padding:0}
+.mz-grande .mz-foto img{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px)}
+.mz-grande .mz-info{justify-content:center;padding:12px 14px 12px 4px;gap:8px}
+.mz-grande .mz-info .etiqueta{margin-top:0}
+.mz-grande .mz-nom{font-family:var(--f-disp);font-weight:800;font-size:19px;letter-spacing:-.015em;line-height:1.15;min-height:0;-webkit-line-clamp:3}
+.mz-grande .mz-info .etiqueta.mini .et-cuota b{font-size:26px}
+.mz-tienda{display:flex;align-items:center;gap:12px;margin-top:10px;padding:8px 12px 8px 8px;border-radius:12px;background:var(--azul-50);text-decoration:none;color:inherit}   /* enlace a la sección «Más de 30 años en Sucre» (#tienda: datos y mapa) */
+.mz-tienda:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.mz-tienda img{width:120px;height:90px;object-fit:cover;border-radius:8px;flex:none}
+.mz-tienda b{display:block;font-size:16px;line-height:1.2;color:var(--ink)}
+.mz-tienda small{display:block;font-size:14px;line-height:1.3;color:var(--ink-2);margin-top:2px}
+/* Con menos de 5 productos: recuadros iguales en una fila */
+.mz-grid:not([data-n="5"]){grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.mz-grid:not([data-n="5"]) .mz-grande{grid-column:auto}
+.mz-grid:not([data-n="5"]) .mz-grande .mz-tile{display:flex;flex-direction:column}
+.mz-grid:not([data-n="5"]) .mz-grande .mz-foto{height:136px;min-height:0;padding:6px 4px}
+.mz-grid:not([data-n="5"]) .mz-grande .mz-foto img{position:static;width:100%;height:100%}
+.mz-grid:not([data-n="5"]) .mz-grande .mz-info{padding:4px 12px 12px;gap:6px}
+.mz-grid:not([data-n="5"]) .mz-grande .mz-nom{font:inherit;font-weight:700;font-size:15px;letter-spacing:0;line-height:1.25;min-height:2.5em;-webkit-line-clamp:2}
+@media (hover:hover) and (pointer:fine){.mz-tienda:hover b{text-decoration:underline}
+  .mz-tile:hover{transform:translateY(-3px);box-shadow:0 16px 28px -18px rgba(8,10,40,.55);border-color:var(--azul-100)}}
+@media (min-width:981px){
+  .hero{grid-template-columns:minmax(0,1fr) minmax(0,min(700px,56%));gap:40px 48px;padding-top:36px;padding-bottom:44px;align-items:start}
+  .hero-txt h1{font-size:clamp(40px,4.4vw,62px)}
+}
+@media (min-width:761px) and (max-width:980px){.hero-mosaico{max-width:660px;margin-inline:auto;width:100%}}   /* tarjeta centrada, sin ~90 px vacíos a la derecha */
+@media (max-width:760px){
+  /* En celular el mosaico va justo debajo de los botones: el grande ocupa todo el ancho y los otros 4 van en 2 × 2 */
+  .hero-mosaico{order:6;margin-top:12px;padding:8px;border-radius:16px}
+  .mz-grid,.mz-grid:not([data-n="5"]){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .mz-grande,.mz-grid:not([data-n="5"]) .mz-grande{grid-column:1/-1}
+  .mz-grande .mz-tile{grid-template-columns:42% minmax(0,1fr)}
+  .mz-grande .mz-foto{min-height:150px}
+  .mz-grande .mz-foto img{inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
+  .mz-grande .mz-info{padding:8px 10px 8px 2px}
+  .mz-grande .mz-nom{font-size:17px}
+  .mz-grid,.mz-grid:not([data-n="5"]){grid-auto-rows:auto}
+  .mz-foto,.mz-grid:not([data-n="5"]) .mz-grande .mz-foto{height:auto;aspect-ratio:4/3;padding:8px}
+  .mz-grande .mz-foto{aspect-ratio:auto}
+  .mz-info{padding:2px 10px 10px}
+  .mz-nom{font-size:14px}
+  .mz-tienda{gap:10px;padding:6px 10px 6px 6px}
+  .mz-tienda img{width:96px;height:72px}
+  .mz-tienda b{font-size:15px}
+}
+
+/* ---------- Mosaico «Compra por departamento»: foto real con encuadre uniforme ---------- */
+.depto{display:flex;flex-direction:column;justify-content:flex-start;gap:0;min-height:0;padding:0;background:#fff;border:1px solid var(--linea);border-radius:var(--r-m)}
+.depto:nth-child(1),.depto:nth-child(2){background:#fff}
+.depto-foto{display:block;position:relative;height:clamp(190px,17vw,250px);overflow:hidden;background:#fff;padding:12px}
+.depto-foto img{width:100%;height:100%;max-width:none;object-fit:contain;object-position:50% 50%;mix-blend-mode:normal;transition:transform .45s var(--ease-out)}
+.depto-foto .depto-ico{position:absolute;inset:0;margin:auto;width:64px;height:64px;color:var(--azul);opacity:.4}
+.depto-txt{padding:14px 16px 16px;gap:3px}
+.depto-txt strong{font-size:20px}
+.depto-txt small{font-size:14px;color:var(--ink-2)}
+.depto-txt small b{white-space:nowrap}
+.depto:nth-child(1) .depto-txt strong,.depto:nth-child(2) .depto-txt strong{color:inherit}
+.depto:nth-child(2) .depto-txt small b{color:inherit}
+@media (min-width:761px){
+  .depto:nth-child(-n+2){flex-direction:row;align-items:stretch;min-height:260px;padding:0}
+  .depto:nth-child(2){flex-direction:row-reverse}
+  .depto:nth-child(-n+2) .depto-foto{flex:0 0 48%;height:auto;min-height:260px}
+  .depto:nth-child(-n+2) .depto-foto img{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px)}
+  .depto:nth-child(-n+2) .depto-txt{align-content:center;flex:1;padding:28px;max-width:none;gap:8px}
+  .depto:nth-child(-n+2) .depto-txt strong{font-size:clamp(28px,2.8vw,38px);line-height:1}
+  .depto:nth-child(-n+2) .depto-txt small{font-size:16px}
+  .depto:nth-child(1){background:var(--azul);border-color:var(--azul);color:#fff}
+  .depto:nth-child(1) .depto-txt small,.depto:nth-child(1) .depto-txt small b{color:#fff}
+  .depto:nth-child(2){background:var(--azul-50);border-color:var(--azul-100);color:var(--azul)}
+  .depto:nth-child(2) .depto-txt small{color:var(--ink-2)}
+  .depto:nth-child(2) .depto-txt small b{color:var(--azul)}
+}
+@media (min-width:761px){
+  .depto:nth-child(n+3):is(:nth-child(4n+1):last-child,:nth-child(4n+3):nth-last-child(2),:nth-child(4n+4):last-child,:nth-child(4n+3):last-child) .depto-foto img{width:50%;margin:0 auto;display:block}
+}
+@media (hover:hover) and (pointer:fine){
+  .depto:hover .depto-foto img{transform:scale(1.04)}
+}
+@media (max-width:760px){
+  .depto{min-height:0;padding:0}
+  .depto-foto{height:auto;aspect-ratio:1/1}
+  .depto-txt{padding:10px 12px 12px}
+  .depto-txt strong{font-size:16px}
+  .depto-txt small{font-size:14px}
+  .depto:nth-child(-n+2){grid-column:span 2;flex-direction:row;min-height:0;padding:0}
+  .depto:nth-child(2){flex-direction:row-reverse}
+  .depto:nth-child(-n+2) .depto-foto{flex:0 0 46%;aspect-ratio:auto;min-height:190px}
+  .depto:nth-child(-n+2) .depto-foto img{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px)}
+  .depto:nth-child(odd):last-child:not(:nth-child(-n+2)) .depto-foto{aspect-ratio:2/1}
+  .depto:nth-child(odd):last-child:not(:nth-child(-n+2)) .depto-foto img{width:50%;margin:0 auto;display:block}
+  .depto:nth-child(-n+2) .depto-txt{max-width:none;flex:1;align-content:center;padding:14px}
+  .depto:nth-child(-n+2) .depto-txt strong{font-size:22px}
+  .depto:nth-child(1){background:var(--azul);border-color:var(--azul);color:#fff}
+  .depto:nth-child(1) .depto-txt small,.depto:nth-child(1) .depto-txt small b{color:#fff}
+  .depto:nth-child(2){background:var(--azul-50);border-color:var(--azul-100);color:var(--azul)}
+  .depto:nth-child(2) .depto-txt small b{color:var(--azul)}
+  .depto:nth-child(odd):last-child:not(:nth-child(-n+2)){grid-column:span 2}
+}
+
+/* Marcos de foto limpios: sin las franjas grises difuminadas (la foto del producto sobre blanco, encuadre contain) */
+.conf::before{display:none}
+.conf{background:#fff}
+.bn-fotos .conf img{object-fit:contain}
+
+/* Sección «Más de 30 años en Sucre»: la fachada ya está en la portada; aquí quedan los datos y el mapa */
+.visita{grid-template-rows:none;align-items:stretch}
+
+/* WhatsApp flotante: en celular se oculta mientras los botones del hero están a la vista (el hero ya tiene su propio WhatsApp). app.js › ocultarFlotanteEnHero pone body.hero-btns */
+.flotante,.menu-canales{transition:opacity .25s ease,transform .25s ease,visibility .25s}
+@media (max-width:760px){
+  body.hero-btns .flotante,body.hero-btns .menu-canales{opacity:0;transform:scale(.85);visibility:hidden;pointer-events:none}
+}
+/* También se oculta (en cualquier ancho) mientras el mosaico de portada está a la vista: no tapa nombres, cuotas ni precios; el hero conserva su propio WhatsApp */
+body.mosaico-vista .flotante,body.mosaico-vista .menu-canales{opacity:0;transform:scale(.85);visibility:hidden;pointer-events:none}
+@media (prefers-reduced-motion:reduce){
+  .flotante{transition:none}
+  .menu-canales{transition:none}
 }
