@@ -197,8 +197,9 @@ function marcaHTML() {
   return `<span class="marca-txt"><strong>${esc(T.nombreCorto)}</strong><span>${esc(T.lema)}</span></span>`;
 }
 function redesHTML() {
-  const r = T.redes || {}, ic = { facebook: 'fb', instagram: 'ig', tiktok: 'tt', youtube: 'yt' };
-  return Object.keys(ic).filter(k => r[k]).map(k => `<a href="${esc(r[k])}" target="_blank" rel="noopener" aria-label="${k}"><svg class="ico"><use href="#i-${ic[k]}"/></svg></a>`).join('');
+  const r = T.redes || {}, ic = { facebook: ['fb', 'Facebook'], instagram: ['ig', 'Instagram'], tiktok: ['tt', 'TikTok'], youtube: ['yt', 'YouTube'] };
+  // Icono + nombre visible (antes era solo el icono, sin nombre para quien no lo reconoce ni para el lector de pantalla)
+  return Object.keys(ic).filter(k => r[k]).map(k => `<a href="${esc(r[k])}" target="_blank" rel="noopener" aria-label="${ic[k][1]} de ${esc(T.nombre)}"><svg class="ico" aria-hidden="true"><use href="#i-${ic[k][0]}"/></svg><span class="red-txt">${ic[k][1]}</span></a>`).join('');
 }
 const icono = (id, cls) => `<svg class="${cls || 'ico'}" aria-hidden="true"><use href="#d-${esc(id)}"/></svg>`;
 function riel(items, id) {
@@ -328,6 +329,85 @@ function migas(items) {
   const html = '<nav class="migas" aria-label="Ruta"><ol>' + items.map((it, i) => i < items.length - 1 ? `<li><a href="${esc(it[1])}">${esc(it[0])}</a></li>` : `<li aria-current="page">${esc(it[0])}</li>`).join('') + '</ol></nav>';
   const schema = { '@type': 'BreadcrumbList', itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it[0], item: DOM + it[1] })) };
   return { html, schema };
+}
+
+/* ---------- Título de Google de una ficha ---------- */
+// Termina siempre en « | Almacén Metálicas Sincelejo» (la marca corta se confunde con artículos metálicos) y mide ≤ 70 caracteres reales.
+// Qué se sacrifica, en este orden, cuando el nombre no cabe: (1) «a crédito»; (2) palabras de relleno del nombre (de derecha a izquierda);
+// (3) la marca añadida al final; (4) la marca que ya viene dentro del nombre. NUNCA se quitan litros, kilos, pulgadas, medidas ni el modelo
+// (palabras con número, unidades que siguen a un número, siglas y códigos), porque son lo que distingue una ficha de otra.
+// Los títulos de todas las fichas son ÚNICOS (titulosProductos): si dos quedan iguales se protegen las palabras que las distinguen y, si aun así
+// coinciden, se añade al final el modelo que trae la dirección (slug) de la ficha.
+const TITULO_MAX = 70, TITULO_SUFIJO = ` | ${T.nombre}`;
+const T_CONECTOR = /^(de|del|con|y|e|para|a|en|por|x|sin|la|el|los|las|un|una|al)$/i;
+const T_UNIDAD = /^(l|lt|lts|litro|litros|kg|kilo|kilos|libra|libras|pulgada|pulgadas|btu|btus|puesto|puestos|puerta|puertas|cm|mm|m|mt|mts|metro|metros|botella|botellas|cubeta|cubetas|gaveta|gavetas|kw|w|v|hp|hz|gb|tb|pie|pies|bandeja|bandejas|nivel|niveles|cuerpo|cuerpos|hornilla|hornillas|quemador|quemadores|velocidad|velocidades|plaza|plazas|años|meses|cuotas)$/i;
+const T_ETIQUETA = /^(calibre|modelo|ref|referencia|serie|tipo|capacidad|no|nro)$/i;
+const SOLO_LETRAS = w => w.replace(/[^\p{L}\p{N}]/gu, '');
+const tPal = w => sinTilde(w).replace(/[^\p{L}\p{N}.]/gu, '').toLowerCase();
+const tTieneNum = w => /\d/.test(w);
+function tProtegida(w, i, ws, marcaN) {
+  if (i === 0) return true;                                   // el tipo de producto («Nevera», «Lavadora»)
+  if (i === 1 && SOLO_LETRAS(ws[0]).length <= 4 && !tTieneNum(w)) return true;   // «Aire Acondicionado», «Juego de…»: el tipo tiene dos palabras
+  if (tTieneNum(w)) return true;                              // 211, 700L, CH-100, 1.50, 200x90x27
+  const ant = ws[i - 1] || '', sig = ws[i + 1] || '', n = SOLO_LETRAS(w);
+  if (tTieneNum(ant) && T_UNIDAD.test(n)) return true;       // «litros» tras 211, «Puertas» tras 2
+  if (/^x$/i.test(n) && (tTieneNum(ant) || tTieneNum(sig) || T_UNIDAD.test(SOLO_LETRAS(ant)))) return true;   // «1 M x 1.50 CM»
+  if (T_ETIQUETA.test(n) && tTieneNum(sig)) return true;      // «Calibre 22», «Modelo 5»
+  if (/^[A-ZÁÉÍÓÚÜÑ0-9-]{2,6}$/.test(n) && tPal(n) !== marcaN) return true;   // siglas y modelos: NF, QLED, SCH, HD
+  return false;
+}
+function tituloNombre(nombre, marca, extra, cola) {
+  const cupo = TITULO_MAX - TITULO_SUFIJO.length;
+  const prot = extra || new Set();
+  const ws = String(nombre).trim().split(/\s+/);
+  const marcaN = tPal(marca || '');
+  const enNombre = marcaN && ws.some(w => { const q = tPal(w); return q === marcaN || (q.length >= 4 && marcaN.length >= 4 && q.slice(0, 4) === marcaN.slice(0, 4)); });   // «Hisense» y «Hisence» son la misma marca: no se repite
+  let add = marca && !enNombre ? marca : '';
+  const colaW = String(cola || '').split(/\s+/).filter(Boolean);
+  let cred = true;
+  const lista = ws.map((w, i) => ({ w, i, fija: tProtegida(w, i, ws, marcaN) || prot.has(tPal(w)), marca: !!marcaN && tPal(w) === marcaN, vivo: true }));
+  colaW.forEach((w, k) => lista.push({ w, i: ws.length + k, fija: true, marca: false, vivo: true }));   // lo que distingue esta ficha de otra igual: no se quita
+  const armar = () => lista.filter(x => x.vivo).map(x => x.w).join(' ') + (add ? ' ' + add : '') + (cred ? ' a crédito' : '');
+  if (armar().length > cupo) cred = false;
+  const ultimo = f => { for (let k = lista.length - 1; k >= 0; k--) if (lista[k].vivo && f(lista[k])) return lista[k]; return null; };
+  while (armar().length > cupo) {
+    const sal = ultimo(x => x.i > 0 && !x.fija && !x.marca);
+    if (sal) { sal.vivo = false; continue; }
+    if (add) { add = ''; continue; }
+    const mw = ultimo(x => x.i > 0 && x.marca);
+    if (mw) { mw.vivo = false; continue; }
+    const ult = ultimo(x => x.i > 0);   // último recurso (nombres con demasiados números): de derecha a izquierda, sin cortar palabras
+    if (!ult) break; ult.vivo = false;
+  }
+  let ult; while ((ult = ultimo(x => x.i > 0)) && T_CONECTOR.test(SOLO_LETRAS(ult.w)) && !ult.fija) ult.vivo = false;   // nunca termina en «de», «con», «y»…
+  return armar().replace(/[\s,;:.\-–]+$/, '');
+}
+// Títulos de TODAS las fichas, sin repetir ninguno. Devuelve Map slug → título (sin el sufijo de la marca).
+function titulosProductos(productos) {
+  const out = new Map(), clave = t => sinTilde(t).toLowerCase();
+  for (const p of productos) out.set(p.slug, tituloNombre(p.nombre, p.marca));
+  const grupos = () => { const g = new Map(); for (const p of productos) { const k = clave(out.get(p.slug)); if (!g.has(k)) g.set(k, []); g.get(k).push(p); } return [...g.values()].filter(x => x.length > 1); };
+  // 1) protege las palabras que distinguen cada ficha de las otras del grupo
+  for (const gr of grupos()) {
+    for (const p of gr) {
+      const otras = new Set(); for (const q of gr) if (q !== p) for (const w of q.nombre.split(/\s+/)) otras.add(tPal(w));
+      const dif = new Set(p.nombre.split(/\s+/).map(tPal).filter(w => w && !otras.has(w)));
+      if (dif.size) out.set(p.slug, tituloNombre(p.nombre, p.marca, dif));
+    }
+  }
+  // 2) si aun así coinciden, se añade al final lo que trae la dirección de la ficha y no está en el título (el modelo, en minúsculas y legible);
+  //    la ficha que no trae nada nuevo queda como está: basta con que las otras se distingan de ella
+  for (const gr of grupos()) {
+    for (const p of gr) {
+      const ya = new Set(p.nombre.split(/\s+/).map(tPal)); for (const w of out.get(p.slug).split(/\s+/)) ya.add(tPal(w)); if (p.marca) ya.add(tPal(p.marca));
+      const resto = p.slug.split('-').filter(x => x && !ya.has(tPal(x)));
+      if (resto.length) out.set(p.slug, tituloNombre(p.nombre, p.marca, null, resto.join(' ')));
+    }
+  }
+  // 3) último recurso (nombres iguales y direcciones sin nada nuevo): se numera
+  const vistos = new Map();
+  for (const p of productos) { let t = out.get(p.slug), k = clave(t); if (vistos.has(k)) { const n = vistos.get(k) + 1; vistos.set(k, n); t = `${t} (${n})`; out.set(p.slug, t); k = clave(t); } vistos.set(k, vistos.get(k) || 1); }
+  return out;
 }
 
 /* ---------- Página de producto ---------- */
@@ -586,12 +666,13 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
 
   /* --- Buscador --- */
   escribir('buscar/index.html', pagina({
-    titulo: `Buscar productos | ${T.nombreCorto}`, descripcion: `Busca electrodomésticos y muebles en ${T.nombre}.`, url: '/buscar/', noindex: true, schema: [negocio()],
+    titulo: `Buscar productos${TITULO_SUFIJO}`, descripcion: `Busca electrodomésticos y muebles en ${T.nombre}.`, url: '/buscar/', noindex: true, schema: [negocio()],
     cuerpo: `<div class="envoltura">${migas([['Inicio', '/'], ['Buscar', '/buscar/']]).html}</div>` + htmlListado({ h1: 'Buscar productos', intro: '', chips: '', items: [], actual: 1, base: '/buscar/', alcance: { buscar: true } }),
     bodyAttrs: 'data-pagina="buscar"'
   }));
 
   /* --- Productos --- */
+  const TITULOS = titulosProductos(productos);   // títulos de Google únicos entre todas las fichas
   for (const p of productos) {
     const d = arbol.find(x => x.slug === p.deptSlug);
     const rutas = [['Inicio', '/'], [p.dept, p.deptUrl]];
@@ -601,7 +682,7 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
     const mismos = d.items.filter(x => x !== p && x.subSlug === p.subSlug);
     const relacionados = [...mismos, ...d.items.filter(x => x !== p && x.subSlug !== p.subSlug)].slice(0, 10);
     const c = cuota(p);
-    const titulo = `${p.nombre}${p.marca && !sinTilde(p.nombre).includes(sinTilde(p.marca)) ? ' ' + p.marca : ''} a crédito en Sincelejo | ${T.nombreCorto}`;
+    const titulo = TITULOS.get(p.slug) + TITULO_SUFIJO;
     const desc = `${p.nombre} en ${T.direccion.ciudad}: ${pesos(precioVigente(p))} de contado${c ? ` o ${pesos(c)} al mes × ${p.meses}` : ''}. Crédito directo y domicilio en Sucre y Córdoba. Cotiza por WhatsApp.`;
     const cuerpo = `<div class="envoltura">${m.html}<div class="pagina-producto" data-detalle-producto data-slug="${esc(p.slug)}">${detalleHTML(p)}</div></div>` +
       (relacionados.length ? `<section class="seccion"><div class="envoltura"><div class="titulo-sec"><div><h2>También te puede interesar</h2></div><a class="btn btn-ver" href="${p.subUrl}">Ver todo en ${esc(conSubs(d) ? p.sub : p.dept)}</a></div>${riel(relacionados, 'riel-rel')}</div></section>` : '');
@@ -620,7 +701,7 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
 
   /* --- 404 --- */
   escribir('404.html', pagina({
-    titulo: `Página no encontrada | ${T.nombreCorto}`, descripcion: 'Esta página no existe.', url: '/404', schema: [negocio()], noindex: true,
+    titulo: `Página no encontrada${TITULO_SUFIJO}`, descripcion: 'Esta página no existe.', url: '/404', schema: [negocio()], noindex: true,
     cuerpo: `<section class="seccion"><div class="envoltura" style="text-align:center;max-width:640px"><h1 style="font-family:var(--f-disp);font-size:40px;letter-spacing:-.03em">No encontramos esta página</h1><p>Puede que el producto ya no esté publicado. Mira los departamentos o pregúntale a un asesor.</p><div class="deptos" style="margin:24px 0">${DEPTOS_HTML}</div><p style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn btn-azul" href="/">Ir al inicio</a><a class="btn btn-wa" href="https://wa.me/${(T.whatsapp || {}).ventas}" target="_blank" rel="noopener">Escribir por WhatsApp</a></p></div></section>`,
     bodyAttrs: 'data-pagina="404"'
   }));

@@ -84,6 +84,29 @@
     if (mosaico) new IntersectionObserver(function (es) { document.body.classList.toggle('mosaico-vista', es[es.length - 1].isIntersecting); }, { threshold: 0.05 }).observe(mosaico);
   }
 
+  /* ---------- Cabecera más baja al bajar (celular) ---------- */
+  // Al bajar se recoge el buscador (la barra fija queda con logo, «Mi pedido» y WhatsApp); al subir, o al enfocar el buscador, vuelve (body.cab-baja; ver styles.css).
+  // Solo cambia la opacidad y un poco de transformación: el alto de la cabecera en la página no cambia, así no hay saltos de layout.
+  function iniciarCabecera() {
+    var cab = $('.cabecera'), bus = $('.buscador', cab || document); if (!cab || !bus || !window.matchMedia) return;
+    var movil = window.matchMedia('(max-width: 760px)'), ult = window.scrollY || 0, esperando = false, enfocado = false;
+    function poner(baja) { document.body.classList.toggle('cab-baja', !!baja && movil.matches && !enfocado); }
+    function revisar() {
+      esperando = false;
+      var y = Math.max(0, window.scrollY || 0), d = y - ult;
+      if (!movil.matches || y < 90) poner(false);
+      else if (d > 8) poner(true);
+      else if (d < -8) poner(false);
+      if (Math.abs(d) > 8 || y < 90) ult = y;
+    }
+    window.addEventListener('scroll', function () { if (!esperando) { esperando = true; window.requestAnimationFrame(revisar); } }, { passive: true });
+    // Solo el buscador mantiene la cabecera abierta: si el foco vuelve a «Mi pedido» al cerrar el cajón, la cabecera sigue recogiéndose al bajar.
+    cab.addEventListener('focusin', function (e) { if (e.target.closest && e.target.closest('.buscador')) { enfocado = true; poner(false); } });
+    cab.addEventListener('focusout', function (e) { if (e.target.closest && e.target.closest('.buscador')) enfocado = false; });
+    var cambio = function () { if (!movil.matches) poner(false); };
+    if (movil.addEventListener) movil.addEventListener('change', cambio); else if (movil.addListener) movil.addListener(cambio);
+  }
+
   /* ---------- Menú de categorías ---------- */
   function iniciarMenu() {
     var b = $('[data-abrir-menu]'), m = $('[data-mega]'); if (!b || !m) return;
@@ -661,7 +684,7 @@
     var campanasListas = Promise.resolve(); try { campanasListas = iniciarCampana(); } catch (e) {}
     try { iniciarGuia(); } catch (e) {}
     try { iniciarLogo(); } catch (e) {}
-    iniciarConsentimiento(); ocultarFlotanteEnHero(); prepararCanales(); iniciarMenu(); iniciarSlider(); iniciarRieles(); iniciarCot(); iniciarListado(); iniciarFormResena(); cargarResenas();
+    iniciarConsentimiento(); try { iniciarCabecera(); } catch (e) {} ocultarFlotanteEnHero(); prepararCanales(); iniciarMenu(); iniciarSlider(); iniciarRieles(); iniciarCot(); iniciarListado(); iniciarFormResena(); cargarResenas();
     if (window.__PRODUCTO) { guardarVisto(window.__PRODUCTO.slug); enlazarGaleria($('[data-detalle-producto]')); medir('view_item', { item_id: window.__PRODUCTO.slug, item_name: window.__PRODUCTO.nombre, value: M.precioVigente(window.__PRODUCTO), currency: 'COP' }); }
     cargarCatalogo().then(function (lista) { var tarde = Date.now() - t0 > MOSAICO_ESPERA_MS; CATALOGO = lista; listadoConCatalogo(); try { iniciarVistos(lista); } catch (e) {} Promise.race([campanasListas, new Promise(function (r) { setTimeout(r, MOSAICO_ESPERA_MS); })]).then(function () { try { iniciarMosaico(lista, tarde); } catch (e) {} }); }).catch(function () {
       if (L && L.alcance.buscar) $('[data-rejilla]', L.raiz).innerHTML = '<div class="vacio"><p><strong>No pudimos cargar el catálogo.</strong></p><p>Recarga la página o pregunta a un asesor por WhatsApp.</p></div>';

@@ -623,7 +623,6 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
 .franja-cuotas{margin:0;background:var(--blanco);color:var(--ink-2);border-bottom:1px solid var(--linea);font-size:15px;line-height:1.45;padding:12px 0}
 .franja-cuotas .envoltura{display:block;max-width:var(--ancho)}
 .franja-cuotas b{font-family:var(--f-disp);font-weight:800;font-size:17px;letter-spacing:-.01em;color:var(--azul);margin:0 1px}
-  box-shadow:0 14px 30px -10px rgba(120,6,14,.65);transform:rotate(-10deg);animation:sellar .55s var(--ease-out) .5s both;pointer-events:none}
 
 .cinta{background:var(--azul-900);color:#fff;display:flex;align-items:center;gap:18px;padding:10px 0 10px 20px;overflow:hidden}
 .cinta-cab{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#C6C8EE;white-space:nowrap;flex:none;text-transform:uppercase;letter-spacing:.04em}
@@ -950,4 +949,96 @@ body.mosaico-vista .flotante,body.mosaico-vista .menu-canales{opacity:0;transfor
 @media (prefers-reduced-motion:reduce){
   .flotante{transition:none}
   .menu-canales{transition:none}
+}
+
+/* =====================================================================
+   Sprint 3 «Letra, contraste y títulos» (30/11/2026)
+   Para todo público, incluidos los mayores: precios de al menos 14 px con texto oscuro (--ink-2, 7:1 sobre el fondo de la etiqueta),
+   objetivos táctiles de 44 px en celular y cabecera más baja al bajar. Va al final para ganar a las reglas anteriores.
+   ===================================================================== */
+
+/* ---------- (2) Cuota y contado: más grandes y oscuros ---------- */
+.et-cuota span,.et-contado{font-size:14px;color:var(--ink-2)}
+.et-contado s{color:var(--ink-2)}
+.etiqueta.grande .et-cuota span,.etiqueta.grande .et-contado{font-size:14px}
+.caja-precio .credito small{font-size:14px;color:#E1E2F7}
+.paso-chip{font-size:14px}
+@media (max-width:760px){
+  .et-cuota span,.et-contado,
+  .etiqueta.grande .et-cuota span,.etiqueta.grande .et-contado{font-size:14px;line-height:1.25}
+  .depto-txt small{font-size:14px}
+}
+
+/* Cinta «Entregado hace poco en»: rótulo de al menos 13 px también en celular (era 11,5 px) */
+.cinta-cab{font-size:13px}
+@media (max-width:760px){.cinta-cab{font-size:13px}.cinta-pista li{font-size:14px}}
+
+/* ---------- (3) Objetivos táctiles de 44 px de alto: el área de clic crece con relleno, el aspecto casi no cambia ---------- */
+.migas a{display:inline-flex;align-items:center;min-height:44px}
+.migas{padding:0}
+.subcat{min-height:44px}
+.btn-ver{min-height:44px}
+.pie ul{gap:0}
+.pie ul a{display:flex;align-items:center;min-height:44px}
+.pie .redes{gap:10px;flex-wrap:wrap}
+.pie .redes a{width:auto;min-width:44px;height:44px;padding:0 14px 0 12px;gap:8px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14.5px;text-decoration:none}
+.pie .redes a:hover{background:#2E3166;text-decoration:none}
+.pie .redes .ico{width:20px;height:20px;flex:none}
+.enlace{display:inline-flex;align-items:center;min-height:44px}
+.cinta-fin a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+.cinta-fin{display:flex;align-items:center}
+@media (max-width:760px){
+  .franja .envoltura{min-height:44px}
+  .migas li:nth-last-child(2) a{padding-right:10px}
+  .mz-tienda{min-height:44px}
+  .franja a[href^="tel:"]{display:inline-flex;align-items:center;min-height:44px}   /* solo celular: en escritorio la franja no crece */
+}
+
+/* ---------- (1) Cabecera más baja al bajar (solo celular) ----------
+   La cabecera sigue ocupando el mismo alto en la página (no hay saltos); al bajar solo queda blanca y fija la fila del logo con «Mi pedido»
+   y WhatsApp, y el buscador se desvanece. Al subir (o al enfocar el buscador con el teclado) vuelve. app.js › iniciarCabecera pone body.cab-baja. */
+@media (max-width:760px){
+  .cabecera{background:transparent;box-shadow:none}
+  .cabecera::before{content:"";position:absolute;left:0;right:0;top:0;height:100%;background:var(--blanco);box-shadow:0 1px 0 var(--linea);z-index:-1;transition:height .22s var(--ease-out),box-shadow .22s}
+  .buscador{transition:opacity .18s ease,transform .22s var(--ease-out)}
+  body.cab-baja .cabecera{pointer-events:none}
+  body.cab-baja .cabecera .marca,body.cab-baja .cabecera .acciones{pointer-events:auto}
+  body.cab-baja .cabecera::before{height:calc(100% - 54px);box-shadow:0 1px 0 var(--linea),0 10px 14px -12px rgba(20,22,58,.35)}
+  body.cab-baja .buscador{opacity:0;transform:translateY(-14px)}
+}
+@media (max-width:380px){body.cab-baja .cabecera::before{height:calc(100% - 52px)}}
+/* El blanco visible de la barra recogida SÍ recibe el toque (antes lo atravesaba y abría el producto que estaba debajo sin verse); la zona transparente de abajo (hasta los 118 px) sigue dejando pasar el toque; logo, «Mi pedido» y WhatsApp siguen tocables. */
+@media (max-width:760px){body.cab-baja .cabecera::before{pointer-events:auto}}
+@media (prefers-reduced-motion:reduce){
+  .cabecera::before,.buscador{transition:none}
+}
+
+/* =====================================================================
+   Sprint 3b: correcciones de la auditoría (30/11/2026)
+   ===================================================================== */
+/* Anclas: el título de la sección no queda tapado por la cabecera (barra recogida de 64 px en celular; cabecera pegajosa de 72 px en escritorio). También ayuda al foco con teclado. */
+html{scroll-padding-top:88px}
+@media (max-width:760px){html{scroll-padding-top:76px}}
+
+/* Letra de lectura de 14 px o más: migas, marca, «-27%», nota de precios y conteo de subcategoría (la cinta del rótulo de entregas se queda en 13 px: decisión consciente) */
+.migas{font-size:14px}
+.meta{font-size:14px}
+.dto{font-size:14px}
+.nota{font-size:14px}
+.subcat small{font-size:14px}
+
+/* Objetivos táctiles de 44 px en celular sin cambiar lo que se ve */
+@media (max-width:760px){
+  /* lupa: el botón mide 44 x 44 y el círculo azul sigue de 38 px (borde transparente de 3 px), centrado igual que antes */
+  .buscador button{width:44px;height:44px;right:2px;top:2px;border:3px solid transparent;background-clip:padding-box}
+  .btn-menu{height:44px;min-height:44px}
+  .cats-movil a{display:inline-flex;align-items:center;min-height:44px}
+  .mini-subs{gap:0 14px}
+  .mini-subs a{display:inline-flex;align-items:center;min-height:44px}
+  .visita dd a,.texto-legal dd a{display:inline-flex;align-items:center;min-height:44px}
+  .legal-indice ol{line-height:1.3}
+  .legal-indice a{display:flex;align-items:center;min-height:44px}
+  .estrellas button{min-width:44px;min-height:44px}
+  /* enlaces dentro de una frase: el relleno vertical de un enlace en línea no cambia el alto de las líneas ni mueve el texto (sin márgenes negativos) (la franja de cookies no crece), pero sí cuenta para el toque */
+  .consent a,.form label a,.texto-legal p a{padding-top:14px;padding-bottom:14px}
 }
