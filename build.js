@@ -14,10 +14,12 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { huellaAssets, versionarAssets } = require('./scripts/versionar-assets.js');
+const { normalizarTexto } = require('./scripts/texto.js');
+const { validarDist } = require('./scripts/dist.js');
 
 const RAIZ = __dirname;
 const PUB = path.join(RAIZ, 'public');
-const DIST = path.join(RAIZ, 'dist');
+const DIST = process.env.DIST_DIR ? validarDist(process.env.DIST_DIR, RAIZ, require('os').tmpdir()) : path.join(RAIZ, 'dist');   // DIST_DIR solo para pruebas (tests/sprint1.test.js)
 
 /* ---------- Configuración + funciones compartidas ---------- */
 const ctx = { window: {} };
@@ -173,7 +175,7 @@ function normalizar(docs) {
       categoriaOriginal: d.categoria || '', dept: c.d.nombre, deptSlug: c.d.slug, icono: c.d.icono, sub: c.sub, subSlug: c.subSlug,
       marca: marca ? marca.charAt(0).toUpperCase() + marca.slice(1) : '', color: d.color || '',
       contado: num(d.contado) || 0, credito: num(d.credito), meses: num(d.mesesCredito),
-      estimado: !!d.creditoEstimado, promo: num(d.promoHoy), desc: d.desc || '', imgs, url: `/producto/${s}/`,
+      estimado: !!d.creditoEstimado, promo: num(d.promoHoy), desc: normalizarTexto(d.desc), imgs, url: `/producto/${s}/`,
       destacado: d.destacado === true   // «Destacado en la portada» del panel (Catálogo): la portada rotativa lo usa cuando no hay ofertas del 10 % o más
     };
   }).filter(p => p.contado > 0);
@@ -326,7 +328,7 @@ function detalleHTML(p) {
   const precio = `<div class="caja-precio">${c ? `<div class="credito"><small>Cuota a crédito${p.estimado ? ' (aproximada)' : ''}</small><strong>${pesos(c)}</strong> <span>al mes × ${p.meses} meses</span></div>` : ''}<div class="contado-l"><span>Precio de contado</span><span>${d ? `<s>${pesos(p.contado)}</s> ` : ''}<b>${pesos(precioVigente(p))}</b></span></div></div>`;
   const ft = [['Marca', p.marca], ['Color', p.color], ['Categoría', p.sub]].filter(x => x[1]);
   const msg = encodeURIComponent(`Hola, me interesa este producto:\n• ${p.nombre}${p.marca ? ' (' + p.marca + ')' : ''}\nContado: ${pesos(precioVigente(p))}${c ? `\nCuota: ${pesos(c)} x ${p.meses} meses` : ''}\n${DOM}${p.url}`);
-  return `${gal}<div class="detalle">${p.marca ? `<p class="meta">${esc(p.marca)}</p>` : ''}<h1>${esc(p.nombre)}</h1>${precio}${p.desc ? `<p class="desc">${esc(p.desc)}</p>` : ''}${ft.length ? '<dl class="ficha-tecnica">' + ft.map(x => `<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('') + '</dl>' : ''}<div class="botones"><a class="btn btn-wa" target="_blank" rel="noopener" data-wa-producto="${esc(p.slug)}" href="https://wa.me/${(T.whatsapp || {}).ventas}?text=${msg}"><svg class="ico"><use href="#i-wa"/></svg>¡Lo quiero! Escribir por WhatsApp</a><button class="btn btn-borde" type="button" data-agregar="${esc(p.slug)}">Agregar a mi pedido</button></div><ul class="garantias"><li><svg class="ico"><use href="#i-cuota"/></svg>Crédito directo con el almacén</li><li><svg class="ico"><use href="#i-camion"/></svg>Domicilio en Sucre y Córdoba (sujeto a cobertura)</li><li><svg class="ico"><use href="#i-tienda"/></svg>Míralo en la tienda: ${esc(T.direccion.calle)}</li></ul><p class="nota">Precios en COP. La cuota depende del estudio de crédito; un asesor la confirma.</p></div><div class="barra-compra">${MS.etiqueta(p, 'mini')}<a class="btn btn-wa" target="_blank" rel="noopener" data-wa-producto="${esc(p.slug)}" href="https://wa.me/${(T.whatsapp || {}).ventas}?text=${msg}"><svg class="ico"><use href="#i-wa"/></svg>Lo quiero</a></div>`;
+  return `${gal}<div class="detalle">${p.marca ? `<p class="meta">${esc(p.marca)}</p>` : ''}<h1>${esc(p.nombre)}</h1>${precio}${p.desc ? `<p class="desc">${esc(p.desc)}</p>` : ''}${ft.length ? '<dl class="ficha-tecnica">' + ft.map(x => `<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('') + '</dl>' : ''}<div class="botones"><a class="btn btn-wa" target="_blank" rel="noopener" data-wa-producto="${esc(p.slug)}" href="https://wa.me/${(T.whatsapp || {}).ventas}?text=${msg}"><svg class="ico"><use href="#i-wa"/></svg>¡Lo quiero!</a><button class="btn btn-sec" type="button" data-agregar="${esc(p.slug)}">Agregar a mi pedido</button></div><ul class="garantias"><li><svg class="ico"><use href="#i-cuota"/></svg>Crédito directo con el almacén</li><li><svg class="ico"><use href="#i-camion"/></svg>Domicilio en Sucre y Córdoba (sujeto a cobertura)</li><li><svg class="ico"><use href="#i-tienda"/></svg>Míralo en la tienda: ${esc(T.direccion.calle)}</li></ul><p class="nota">Precios en COP. La cuota depende del estudio de crédito; un asesor la confirma.</p></div><div class="barra-compra">${MS.etiqueta(p, 'mini')}<a class="btn btn-wa" target="_blank" rel="noopener" data-wa-producto="${esc(p.slug)}" href="https://wa.me/${(T.whatsapp || {}).ventas}?text=${msg}"><svg class="ico"><use href="#i-wa"/></svg>¡Lo quiero!</a></div>`;
 }
 
 /* ---------- Página de listado (departamento, categoría, búsqueda) ---------- */
@@ -438,7 +440,7 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
   const cuotaMin = Math.min(...productos.map(cuota).filter(Boolean)) || 0;
   const heroVisual = destacado
     ? `<a class="hero-prod" href="${destacado.url}" data-entrar="2" data-portada><span class="hero-foto"><img src="${esc(destacado.imgs[0])}" alt="${esc(destacado.nombre)}" width="560" height="560" fetchpriority="high"></span>
-      <span class="hero-info">${descuento(destacado) >= 10 ? `<span class="dto-tag">-${descuento(destacado)}% hoy</span>` : ''}<span class="hero-nombre">${esc(destacado.nombre)}</span>${etiqueta(destacado, 'grande')}<span class="hero-ver">Ver producto <svg class="ico"><use href="#i-flecha"/></svg></span></span></a>`
+      <span class="hero-info">${descuento(destacado) >= 10 ? `<span class="dto-tag">-${descuento(destacado)}% hoy</span>` : ''}<span class="hero-nombre">${esc(destacado.nombre)}</span>${etiqueta(destacado, 'grande')}${cuota(destacado) ? '<span class="sin-banco">Sin banco</span>' : ''}<span class="hero-ver">Ver producto <svg class="ico"><use href="#i-flecha"/></svg></span></span></a>`
     : `<div class="hero-prod hero-tienda" data-entrar="2"><img src="/img/fachada-recorte.jpg" alt="Fachada de {{NOMBRE}} en Sincelejo, Sucre" width="592" height="360" fetchpriority="high"></div>`;
   // Campaña vigente al compilar (lo que ve Google y quien no tiene JavaScript); el navegador la recalcula al cargar (app.js › iniciarCampana)
   const CAMP = PORTADA.campanaVigente(new Date(), PORTADA.desdeFirestore(docsCampanas, new Date(Date.now() - 5 * 3600000).getUTCFullYear()));
@@ -446,6 +448,7 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
   const SLIDER = `<div class="hero envoltura">
     <div class="hero-txt"><h1 data-entrar="0">${PORTADA.titularHtml(CAMP)}</h1>
     <p data-entrar="1">${esc(CAMP.subtitulo)}</p>
+    <p class="hero-vende" data-entrar="1">Electrodomésticos y muebles a crédito directo en Sincelejo</p>
     <div class="ctas" data-entrar="1"><a class="btn btn-rojo" href="#departamentos">Ver productos</a><a class="btn btn-borde-claro" href="https://wa.me/{{WA_VENTAS}}?text=Hola%2C%20quiero%20saber%20c%C3%B3mo%20sacar%20un%20cr%C3%A9dito" target="_blank" rel="noopener" data-wa="ventas" data-origen="portada" data-wa-portada>Pregunta por tu crédito</a></div>
     ${cuotaMin ? `<p class="hero-desde" data-entrar="2">Cuotas desde <b>${pesos(cuotaMin)}</b> al mes</p>` : ''}</div>
     <div class="hero-vis">${heroVisual}<span class="sello" aria-label="Más de {{ANIOS}} años en Sucre"><span class="sello-in"><small>Más de</small><b>{{ANIOS}}</b><small>años en Sucre</small></span></span></div></div>`;
@@ -528,7 +531,7 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
       const m = migas(k === 1 ? migasItems : [...migasItems, [`Página ${k}`, url]]);
       const ini = (k - 1) * POR_PAGINA;
       escribir(url.slice(1) + 'index.html', pagina({
-        titulo: k === 1 ? titulo : `${titulo.replace(/ \|.*$/, '')} – página ${k} | ${T.nombreCorto}`,
+        titulo: k === 1 ? titulo : `${titulo.replace(/ \|.*$/, '')} – página ${k} | ${T.nombre}`,
         descripcion, url, imagen: (items.find(p => p.imgs.length) || {}).imgs ? abs(items.find(p => p.imgs.length).imgs[0]) : null,
         schema: [negocio(), { '@type': 'CollectionPage', name: h1, url: DOM + url, mainEntity: { '@type': 'ItemList', itemListElement: items.slice(ini, ini + POR_PAGINA).map((p, x) => ({ '@type': 'ListItem', position: ini + x + 1, url: DOM + p.url, name: p.nombre })) } }, m.schema, ...(extraSchema || [])],
         cuerpo: `<div class="envoltura">${m.html}</div>` + htmlListado({ h1: k === 1 ? h1 : `${h1} – página ${k}`, intro: k === 1 ? intro : '', chips, items, actual: k, base, alcance }),
@@ -543,7 +546,7 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
     const chip = (s, activo) => `<a class="subcat${activo ? ' activa' : ''}" href="${urlSub(d, s)}"${activo ? ' aria-current="page"' : ''}>${esc(s.nombre)} <small>${s.items.length}</small></a>`;
     const chipsDept = conSubs(d) ? `<a class="subcat activa" href="${d.url}" aria-current="page">Todo <small>${d.items.length}</small></a>` + d.subs.map(s => chip(s, false)).join('') : '';
     generarListado({
-      base: d.url, titulo: `${d.nombre} a crédito en Sincelejo | ${T.nombreCorto}`,
+      base: d.url, titulo: `${d.nombre} a crédito en Sincelejo | ${T.nombre}`,
       descripcion: `${d.nombre} en ${T.direccion.ciudad} con crédito directo y entrega a domicilio. ${d.items.length} opciones${marcas.length ? ': ' + marcas.join(', ') : ''}.`,
       h1: `${d.nombre} en Sincelejo`,
       intro: `${d.descripcion ? esc(d.descripcion) + ' ' : ''}${d.items.length} ${d.items.length === 1 ? 'producto' : 'productos'}${cuotas.length ? `, cuotas desde ${pesos(Math.min(...cuotas))} al mes` : ''}. Crédito directo y domicilio en Sucre y Córdoba (sujeto a cobertura).`,
@@ -552,7 +555,7 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
     if (conSubs(d)) for (const s of d.subs) {
       const chipsSub = `<a class="subcat" href="${d.url}">Todo <small>${d.items.length}</small></a>` + d.subs.map(x => chip(x, x === s)).join('');
       generarListado({
-        base: urlSub(d, s), titulo: `${s.nombre} a crédito en Sincelejo | ${T.nombreCorto}`,
+        base: urlSub(d, s), titulo: `${s.nombre} a crédito en Sincelejo | ${T.nombre}`,
         descripcion: `Compra ${s.nombre.toLowerCase()} en ${T.direccion.ciudad} con crédito directo y entrega a domicilio. ${s.items.length} ${s.items.length === 1 ? 'opción' : 'opciones'} desde ${pesos(Math.min(...s.items.map(precioVigente)))}.`,
         h1: `${s.nombre} en Sincelejo`, intro: `${s.items.length} ${s.items.length === 1 ? 'producto' : 'productos'} con crédito directo y domicilio en Sucre y Córdoba (sujeto a cobertura).`,
         chips: chipsSub, items: s.items, alcance: { dept: d.slug, sub: s.slug }, migasItems: [['Inicio', '/'], [d.nombre, d.url], [s.nombre, urlSub(d, s)]]
