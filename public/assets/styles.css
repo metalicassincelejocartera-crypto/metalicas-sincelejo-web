@@ -812,8 +812,8 @@ body[data-tema="prima"]{--camp-fondo:#1B1D63;--camp-acento:#43F08A;--camp-acento
 /* ---------- Sprint 1 (30/11/2026): que se entienda y se pueda comprar ---------- */
 /* Línea fija de la portada: qué vende el almacén, sin depender del titular de la campaña */
 .hero-txt>p.hero-vende{font-size:18px;font-weight:700;color:#fff;max-width:30em;margin:-8px 0 22px;line-height:1.3}
-/* «Sin banco» junto a la cuota del producto de portada */
-.sin-banco{display:inline-flex;align-items:center;min-height:28px;padding:0 12px;border-radius:999px;background:var(--azul);color:#fff;font-size:14px;font-weight:700;letter-spacing:.01em}
+/* «Crédito directo del almacén» junto a la cuota del producto de portada */
+.sin-banco{display:inline-flex;align-items:center;max-width:100%;min-height:28px;padding:3px 12px;line-height:1.2;border-radius:999px;background:var(--azul);color:#fff;font-size:14px;font-weight:700;letter-spacing:.01em}
 /* Acción secundaria «Agregar a mi pedido»: contorno, más discreta que «¡Lo quiero!» */
 .btn-sec{background:#fff;color:var(--azul);box-shadow:inset 0 0 0 1.5px var(--azul-100);font-weight:700}
 .btn-sec:hover{background:var(--azul-50);box-shadow:inset 0 0 0 1.5px var(--azul)}
@@ -844,7 +844,7 @@ body[data-tema="prima"]{--camp-fondo:#1B1D63;--camp-acento:#43F08A;--camp-acento
 @media (max-width:760px){.cabecera .marca .logo-anim{width:150px;height:48px}.cabecera .envoltura{gap:8px}}
 @media (max-width:380px){.cabecera .marca .logo-anim{width:134px;height:43px}.logo-anim .logo-camp{font-size:14px}}
 
-/* Celular, primera pantalla con el aviso de cookies: el producto de portada (cuota y «Sin banco») sube justo después de la línea «qué vendemos»;
+/* Celular, primera pantalla con el aviso de cookies: el producto de portada (cuota y «Crédito directo del almacén») sube justo después de la línea «qué vendemos»;
    los botones y «Cuotas desde» quedan debajo. El titular y la línea hero-vende siguen igual (solo márgenes y tamaño). */
 @media (max-width:760px){
   .hero{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding-top:14px;padding-bottom:24px}
