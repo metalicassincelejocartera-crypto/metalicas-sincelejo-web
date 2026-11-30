@@ -456,13 +456,39 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
   // Campaña vigente al compilar (lo que ve Google y quien no tiene JavaScript); el navegador la recalcula al cargar (app.js › iniciarCampana)
   const CAMP = PORTADA.campanaVigente(new Date(), PORTADA.desdeFirestore(docsCampanas, new Date(Date.now() - 5 * 3600000).getUTCFullYear()));
   const CINTA_CAMPANA = `<div class="camp-cinta" data-camp-cinta>${PORTADA.cintaHtml(CAMP)}</div>`;
-  const SLIDER = `<div class="hero envoltura">
+  /* ===== PROTOTIPO (no se une): HERO_VARIANT=1|2|3 cambia solo la columna visual de la portada ===== */
+  const HV = ['1', '2', '3'].includes(process.env.HERO_VARIANT) ? process.env.HERO_VARIANT : '';
+  const altFachada = 'Fachada de {{NOMBRE}} en la Avenida Okola, Sincelejo: edificio de dos pisos con el letrero del almacén y marcas de electrodomésticos';
+  const blanca = f => { try { return +require('child_process').execFileSync('convert', [f, '-resize', '8x8!', '-format', '%[fx:(p{0,0}.intensity+p{7,0}.intensity)/2]', 'info:']).toString() > 0.93; } catch (e) { return false; } };   // foto con fondo blanco: el aparato se ve chico
+  const jpegSize = f => { try { const b = fs.readFileSync(f); let i = 2; while (i < b.length) { if (b[i] !== 0xFF) { i++; continue; } const m = b[i + 1]; if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) return { h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7) }; i += 2 + b.readUInt16BE(i + 2); } } catch (e) {} return null; };
+  // Mosaico: 1 foto vertical grande (una nevera) + 4 fotos de otros aparatos. Con foto, crédito confirmado, tamaño suficiente, de preferencia con oferta, máx. 2 por departamento.
+  const mosaicoProds = (() => {
+    const EXCL = /parlante|ventilador|cubetero|vitrina|congelador|enfriador|botellero/i;
+    const cand = conFoto.filter(p => cuota(p) && !['equipos-para-negocio', 'aires-acondicionados', 'muebles-metalicos'].includes(p.deptSlug) && !EXCL.test(p.nombre))
+      .map(p => { const sz = jpegSize(path.join(DIST, p.imgs[0])); return sz ? { p, asp: sz.w / sz.h, w: sz.w, h: sz.h, blanca: blanca(path.join(DIST, p.imgs[0])) } : null; }).filter(Boolean);
+    const bono = x => (enOferta(x.p) ? 1.5 : 0) + descuento(x.p) / 40;
+    const grande = cand.filter(x => x.asp >= 0.54 && x.asp <= 0.8 && x.w >= 330 && /nevera|nevec/i.test(x.p.nombre))
+      .sort((a, b) => (b.w * 2 + bono(b) * 100) - (a.w * 2 + bono(a) * 100))[0];
+    const ord = cand.filter(x => x.asp >= 0.8 && x.asp <= 1.8 && x.w >= 450 && x !== grande)
+      .map(x => ({ ...x, sc: Math.min(x.w, x.h) / 100 - Math.abs(Math.log(x.asp / 1.33)) * 2 + bono(x) - (x.blanca ? 3 : 0) })).sort((a, b) => b.sc - a.sc);
+    const vistos = new Set(grande ? [grande.p.deptSlug] : []), peq = [];   // primero la mejor de cada departamento; si faltan, se completa con las siguientes
+    for (const x of ord) if (!vistos.has(x.p.deptSlug)) { vistos.add(x.p.deptSlug); peq.push(x); }
+    for (const x of ord) if (!peq.includes(x) && peq.length < 4) peq.push(x);
+    peq.length = Math.min(peq.length, 4);
+    return [grande, ...peq].filter(Boolean).map(x => x.p);
+  })();
+  const nomCorto = n => n.replace(/\s+semiautom[aá]tica?/i, '');
+  const mosaicoHtml = () => `<div class="hero-mosaico" data-entrar="1"><ul class="mz-grid">${mosaicoProds.map((p, k) => `<li class="${k === 0 ? 'mz-grande' : 'mz-peq'}"><a class="mz-tile" href="${p.url}"><span class="mz-foto"><img src="${esc(p.imgs[0])}" alt="${esc(p.nombre)}" width="300" height="225" loading="eager">${descuento(p) >= 10 ? `<span class="mz-dto">-${descuento(p)}%</span>` : ''}</span><span class="mz-info"><span class="mz-nom">${esc(nomCorto(p.nombre))}</span>${etiqueta(p, 'mini')}</span></a></li>`).join('')}</ul>
+    <div class="mz-tienda"><img src="/img/fachada-nueva.jpg" alt="${altFachada}" width="120" height="75" loading="eager"><span><b>Visítanos en la Avenida Okola</b><small>Más de {{ANIOS}} años en Sucre · fotos reales de nuestra tienda</small></span></div></div>`;
+  const grupoHtml = `<figure class="hero-grupo" data-entrar="1"><img src="/img/grupo-electro.jpg" alt="Neveras, lavadoras, estufas y televisores: electrodomésticos para el hogar a crédito directo" width="760" height="500" fetchpriority="high"></figure>`;
+  const figVar = HV === '2' ? grupoHtml : HV === '3' ? mosaicoHtml() : heroFachada.replace('/img/fachada-recorte.jpg', '/img/fachada-nueva.jpg').replace(/alt="[^"]*"/, `alt="${altFachada}"`).replace('width="592" height="360"', 'width="1000" height="625"');
+  const SLIDER = `<div class="hero envoltura${HV ? ' hv' + HV : ''}">
     <div class="hero-txt"><h1 data-entrar="0">${PORTADA.titularHtml(CAMP)}</h1>
     <p data-entrar="1">${esc(CAMP.subtitulo)}</p>
     <p class="hero-vende" data-entrar="1">Electrodomésticos y muebles a crédito directo en Sincelejo</p>
-    <div class="ctas" data-entrar="1"><a class="btn btn-rojo" href="#departamentos">Ver productos</a><a class="btn btn-borde-claro" href="https://wa.me/{{WA_VENTAS}}?text=Hola%2C%20quiero%20saber%20c%C3%B3mo%20sacar%20un%20cr%C3%A9dito" target="_blank" rel="noopener" data-wa="ventas" data-origen="portada" data-wa-portada>Pregunta por tu crédito</a></div></div>
-    ${heroFachada}
-    ${heroProd}</div>`;
+    <div class="ctas" data-entrar="1"><a class="btn btn-rojo" href="#departamentos">Ver productos</a><a class="btn btn-borde-claro" href="https://wa.me/{{WA_VENTAS}}?text=Hola%2C%20quiero%20saber%20c%C3%B3mo%20sacar%20un%20cr%C3%A9dito" target="_blank" rel="noopener" data-wa="ventas" data-origen="portada" data-wa-portada>${HV === '3' ? '<span class="lq">¡Lo quiero!</span><small>Habla con un asesor por WhatsApp</small>' : 'Pregunta por tu crédito'}</a></div></div>
+    ${HV ? figVar : heroFachada}
+    ${HV === '3' ? '' : heroProd}</div>`;
 
   // Franja propia bajo el hero (fuera de .hero-txt y de la tarjeta del producto): así no se lee como si fuera del producto de la tarjeta
   const FRANJA_CUOTAS = cuotaMin ? `<p class="franja-cuotas"><span class="envoltura">Productos seleccionados con cuota confirmada desde <b>${pesos(cuotaMin)}</b> al mes. La cuota de cada producto puede variar: mírala antes de decidir.</span></p>` : '';
