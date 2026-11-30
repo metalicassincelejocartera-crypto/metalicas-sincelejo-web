@@ -3,7 +3,8 @@
    Un producto cuenta únicamente si cumple TODO a la vez:
    (a) tiene foto; (b) tiene crédito y meses > 0; (c) crédito confirmado (estimado no es true);
    (d) plazo coherente: si nombre o descripción dicen «N meses» o «N cuotas», N debe ser igual a meses;
-   (e) contado >= PISO_CONTADO_CUOTA_DESDE.
+   (e) contado >= PISO_CONTADO_CUOTA_DESDE; (f) crédito >= contado (un dedazo de crédito menor al contado no fija la cifra);
+   (g) la cuota redondeada es > 0.
    Sin válidos → null (la franja no se muestra). */
 'use strict';
 const PISO_CONTADO_CUOTA_DESDE = 100000;
@@ -21,7 +22,9 @@ function cuentaParaCuotaDesde(p) {
   if (!(p.credito > 0 && p.meses > 0)) return false;
   if (p.estimado === true) return false;
   if (!plazoCoherente(p)) return false;
-  return (p.contado || 0) >= PISO_CONTADO_CUOTA_DESDE;
+  if (!((p.contado || 0) >= PISO_CONTADO_CUOTA_DESDE)) return false;
+  if (!(p.credito >= p.contado)) return false;
+  return Math.round(p.credito / p.meses) > 0;
 }
 /* { producto, cuota } del que da hoy el mínimo, o null */
 function productoCuotaDesde(items) {

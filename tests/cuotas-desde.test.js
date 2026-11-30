@@ -6,7 +6,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { cuotaDesdeSegura, productoCuotaDesde, PISO_CONTADO_CUOTA_DESDE } = require('../scripts/cuota-desde.js');
+const { cuotaDesdeSegura, productoCuotaDesde, cuentaParaCuotaDesde, PISO_CONTADO_CUOTA_DESDE } = require('../scripts/cuota-desde.js');
 
 const ok = (o = {}) => ({ nombre: 'Nevera', desc: '', imgs: ['/img/a.jpg'], contado: 1000000, credito: 1500000, meses: 15, estimado: false, ...o }); // cuota 100000
 
@@ -31,12 +31,20 @@ test('contado 90000 no cuenta; 100000 sí', () => {
   assert.equal(cuotaDesdeSegura([ok({ contado: 90000, credito: 150000, meses: 15 })]), null);
   assert.equal(cuotaDesdeSegura([ok({ contado: 100000, credito: 150000, meses: 15 })]), 10000);
 });
+test('crédito menor al contado (dedazo) no cuenta; igual al contado sí', () => {
+  assert.equal(cuentaParaCuotaDesde(ok({ credito: 15000, contado: 500000, meses: 15 })), false);
+  assert.equal(cuotaDesdeSegura([ok({ credito: 15000, contado: 500000, meses: 15 })]), null);
+  assert.equal(cuentaParaCuotaDesde(ok({ credito: 500000, contado: 500000, meses: 10 })), true);
+});
+test('cuota redondeada 0 no cuenta', () => {
+  assert.equal(cuentaParaCuotaDesde(ok({ contado: 100000, credito: 100000, meses: 300000 })), false);
+});
 test('ninguno cumple → null; lista vacía o nula → null', () => {
   assert.equal(cuotaDesdeSegura([ok({ imgs: [] }), ok({ estimado: true })]), null);
   assert.equal(cuotaDesdeSegura([]), null); assert.equal(cuotaDesdeSegura(null), null);
 });
 test('catálogo mixto: devuelve el mínimo de los válidos', () => {
-  const lista = [ok({ nombre: 'A', credito: 1500000 }), ok({ nombre: 'B', credito: 900000 }), ok({ nombre: 'Barato sin foto', imgs: [], contado: 200000, credito: 150000 }), ok({ nombre: 'Estimado', estimado: true, credito: 300000 })];
+  const lista = [ok({ nombre: 'A', credito: 1500000 }), ok({ nombre: 'B', contado: 800000, credito: 900000 }), ok({ nombre: 'Barato sin foto', imgs: [], contado: 200000, credito: 150000 }), ok({ nombre: 'Estimado', estimado: true, credito: 300000 })];
   assert.equal(cuotaDesdeSegura(lista), 60000);
   assert.equal(productoCuotaDesde(lista).producto.nombre, 'B');
 });
@@ -58,7 +66,7 @@ function construir(docs, nombre) {
   return rel => fs.readFileSync(path.join(d, 'salida', rel), 'utf8');
 }
 const doc = (o) => ({ id: 'x', nombre: 'Nevera X', marca: 'mabe', categoria: 'Neveras', contado: 1000000, credito: 1500000, mesesCredito: 15, imagen: PNG, estado: 'activo', ...o });
-const TXT = 'Tenemos cuotas desde $ 100.000 al mes en productos seleccionados. Mira la cuota de cada producto antes de decidir.';
+const TXT = 'Productos seleccionados con cuota confirmada desde $ 100.000 al mes. La cuota de cada producto puede variar: mírala antes de decidir.';
 
 test('portada: franja propia debajo del hero, fuera de .hero-txt y de la tarjeta, con el texto exacto', () => {
   const s = construir([doc({ id: 'a' })], 'con');
@@ -81,17 +89,31 @@ test('portada: si ningún producto cumple, la franja NO se muestra', () => {
 test('mosaico de departamento e intro usan la misma regla; sin válidos → «Desde» por precio vigente / se omite', () => {
   const s = construir([doc({ id: 'a' }), doc({ id: 'b', nombre: 'Nevera barata', imagen: undefined, contado: 300000, credito: 300000, mesesCredito: 15 })], 'mos');
   const h = s('index.html');
-  assert.match(h, /<small>Cuotas desde <b>\$\s?100\.000<\/b><\/small>/);
+  assert.match(h, /<small>Cuota confirmada desde <b>\$\s?100\.000<\/b><\/small>/);
   const cat = fs.readdirSync(path.join(DIST, 'mos', 'salida', 'categoria'))[0];
-  assert.match(s(`categoria/${cat}/index.html`), /cuotas desde \$\s?100\.000 al mes/);
+  assert.match(s(`categoria/${cat}/index.html`), /cuotas confirmadas desde \$\s?100\.000 al mes/);
   const s2 = construir([doc({ id: 'a', creditoEstimado: true })], 'mos2');
   assert.match(s2('index.html'), /<small>Desde <b>/);
-  assert.ok(!/Cuotas desde <b>/.test(s2('index.html')));
+  assert.ok(!/Cuota confirmada desde <b>/.test(s2('index.html')));
   const cat2 = fs.readdirSync(path.join(DIST, 'mos2', 'salida', 'categoria'))[0];
-  assert.ok(!/cuotas desde/.test(s2(`categoria/${cat2}/index.html`)));
+  assert.ok(!/cuotas confirmadas desde/.test(s2(`categoria/${cat2}/index.html`)));
 });
 test('estilos: franja ≥ 14 px, sin animación y con reglas para celular', () => {
   const c = fs.readFileSync(path.join(__dirname, '..', 'public/assets/styles.css'), 'utf8');
   assert.match(c, /\.franja-cuotas\{[^}]*font-size:(1[4-9]|[2-9]\d)(\.\d+)?px/);
   assert.match(c, /@media \(max-width:760px\)\{[^}]*\.franja-cuotas/);
+});
+
+test('build: avisa en español si no hay cifra o hay menos de 3 productos válidos, sin fallar', () => {
+  const avisa = (docs, n) => { const d = path.join(DIST, n); fs.mkdirSync(d, { recursive: true }); const f = path.join(d, 'datos.json'); fs.writeFileSync(f, JSON.stringify(docs));
+    return spawnSync(process.execPath, [path.join(__dirname, '..', 'build.js'), '--local', f], { env: { ...process.env, DIST_DIR: path.join(d, 'salida') }, encoding: 'utf8' }); };
+  const r0 = avisa([doc({ id: 'a', imagen: undefined })], 'w0');
+  assert.equal(r0.status, 0);
+  assert.match(r0.stderr, /Cuotas desde: ningún producto válido/);
+  const r1 = avisa([doc({ id: 'a', nombre: 'Nevera Fija' })], 'w1');
+  assert.equal(r1.status, 0);
+  assert.match(r1.stderr, /Cuotas desde: solo 1 producto\(s\) válido\(s\)/);
+  assert.match(r1.stderr, /Nevera Fija/);
+  const tres = ['a', 'b', 'c'].map(id => doc({ id }));
+  assert.ok(!/Cuotas desde:/.test(avisa(tres, 'w3').stderr));
 });
