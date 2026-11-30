@@ -1,23 +1,25 @@
-/* Arregla textos de especificaciones mal escritos en el panel al construir la web (sin tocar Firestore):
-   «DobleTina-carga supeior» → «Doble tina, carga superior». Solo actúa si el texto trae palabras pegadas
-   (minúscula+Mayúscula) o guiones sin espacios entre palabras; el texto que ya está bien queda igual. */
+/* Arregla errores de tecleo conocidos en los textos de especificaciones del panel al construir la web (sin tocar Firestore).
+   Solo hay correcciones EXPLÍCITAS y exactas; todo texto que no coincida con una se devuelve IDÉNTICO
+   (sin tocar mayúsculas, guiones ni comas: «iPhone 15 Pro», «WiFi», «Bluetooth-USB» quedan como están). */
 'use strict';
 const MIN = 'a-záéíóúüñ', MAY = 'A-ZÁÉÍÓÚÜÑ';
-const ERRORES = { supeior: 'superior' };
+// Palabra mal tecleada → palabra correcta (palabra completa; se respeta la mayúscula inicial)
+const ERRORES = {
+  supeior: 'superior', gabetas: 'gavetas', gabeta: 'gaveta', comprensor: 'compresor',
+  exibidor: 'exhibidor', horinzontal: 'horizontal', renfrigerador: 'refrigerador'
+};
+const PALABRAS = new RegExp(`(^|[^${MIN}${MAY}])([${MIN}${MAY}]+)(?![${MIN}${MAY}])`, 'gi');
 
 function normalizarTexto(t) {
   let s = String(t == null ? '' : t).trim();
   if (!s) return '';
-  const pegadas = new RegExp(`[${MIN}][${MAY}]`).test(s);
-  const guion = new RegExp(`[${MIN}${MAY}]-[${MIN}${MAY}]`, 'i').test(s) && !/\b(wi-fi|no-frost|tv-led)\b/i.test(s) && /[a-záéíóúñ]{4,}-[a-záéíóúñ]{3,}/i.test(s);
-  if (pegadas) s = s.replace(new RegExp(`([${MIN}])([${MAY}])`, 'g'), '$1 $2');
-  if (guion) s = s.replace(new RegExp(`([${MIN}${MAY}]{4,})-(?=[${MIN}${MAY}]{3,})`, 'gi'), '$1, ');
-  if (pegadas || guion) {
-    // texto con mayúsculas desordenadas: las palabras con inicial mayúscula pasan a minúscula (salvo siglas y la primera)
-    s = s.replace(new RegExp(`(^|[^${MIN}${MAY}])([${MAY}])([${MIN}]+)`, 'g'), (m, pre, a, b, off) => pre + (off === 0 && pre === '' ? a : a.toLowerCase()) + b);
-    s = s.replace(/^./, c => c.toUpperCase());
-  }
-  s = s.replace(new RegExp(`\\b([${MIN}]+)\\b`, 'gi'), w => ERRORES[w.toLowerCase()] ? (w[0] === w[0].toUpperCase() ? ERRORES[w.toLowerCase()].replace(/^./, c => c.toUpperCase()) : ERRORES[w.toLowerCase()]) : w);
+  s = s.replace(/DobleTina-carga supeior/gi, 'Doble tina, carga superior');
+  s = s.replace(/DobleTina-carga/gi, 'Doble tina, carga');           // «DobleTina-carga» pegado por el guion
+  s = s.replace(PALABRAS, (m, pre, w) => {
+    const ok = ERRORES[w.toLowerCase()];
+    if (!ok) return m;
+    return pre + (w[0] === w[0].toUpperCase() ? ok.replace(/^./, c => c.toUpperCase()) : ok);
+  });
   return s;
 }
 module.exports = { normalizarTexto };

@@ -35,11 +35,20 @@
     if (v === 'si') activarMedicion();
     if (!c) return;
     // Con el aviso visible el body lleva «hay-consent» y --consent-h (alto real del aviso): el botón de WhatsApp y los avisos suben por encima
+    var ro = null;
+    function medir() { document.documentElement.style.setProperty('--consent-h', c.offsetHeight + 'px'); }
     function visible(si) {
       c.classList.toggle('ver', si); document.body.classList.toggle('hay-consent', si);
-      if (si) document.documentElement.style.setProperty('--consent-h', c.offsetHeight + 'px'); else document.documentElement.style.removeProperty('--consent-h');
+      if (si) {
+        medir();
+        // El alto cambia al girar el celular, cambiar el zoom del texto o partirse el texto en más líneas: se vuelve a medir mientras el aviso esté visible
+        if (!ro && window.ResizeObserver) { ro = new ResizeObserver(medir); ro.observe(c); }
+      } else {
+        if (ro) { ro.disconnect(); ro = null; }
+        document.documentElement.style.removeProperty('--consent-h');
+      }
     }
-    if (!v && (T.ga4 || T.metaPixel)) { visible(true); window.addEventListener('resize', function () { if (c.classList.contains('ver')) visible(true); }); }
+    if (!v && (T.ga4 || T.metaPixel)) { visible(true); if (!window.ResizeObserver) window.addEventListener('resize', function () { if (c.classList.contains('ver')) medir(); }); }
     $('[data-consent-si]', c).addEventListener('click', function () { try { localStorage.setItem('ms_consent', 'si'); } catch (e) {} visible(false); activarMedicion(); });
     $('[data-consent-no]', c).addEventListener('click', function () { try { localStorage.setItem('ms_consent', 'no'); } catch (e) {} visible(false); });
   }

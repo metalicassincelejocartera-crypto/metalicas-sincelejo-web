@@ -15,10 +15,11 @@ const path = require('path');
 const vm = require('vm');
 const { huellaAssets, versionarAssets } = require('./scripts/versionar-assets.js');
 const { normalizarTexto } = require('./scripts/texto.js');
+const { validarDist } = require('./scripts/dist.js');
 
 const RAIZ = __dirname;
 const PUB = path.join(RAIZ, 'public');
-const DIST = process.env.DIST_DIR ? path.resolve(process.env.DIST_DIR) : path.join(RAIZ, 'dist');   // DIST_DIR solo para pruebas (tests/sprint1.test.js)
+const DIST = process.env.DIST_DIR ? validarDist(process.env.DIST_DIR, RAIZ, require('os').tmpdir()) : path.join(RAIZ, 'dist');   // DIST_DIR solo para pruebas (tests/sprint1.test.js)
 
 /* ---------- Configuración + funciones compartidas ---------- */
 const ctx = { window: {} };

@@ -303,6 +303,7 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
 .consent a{color:#fff}
 .consent .b{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .consent .btn{min-height:44px;font-size:14.5px;padding:0 22px}
+.consent .enlace-sec:focus-visible{outline:3px solid var(--sol);outline-offset:-3px;border-radius:8px}
 .enlace-sec{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;border:0;background:none;color:#fff;font:inherit;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .enlace-sec:hover{text-decoration-thickness:2px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:100;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
@@ -821,20 +822,43 @@ body[data-tema]:not([data-tema="normal"]) .hero-desde b{color:var(--camp-acento)
 @media (max-width:760px){
   .hero-txt>p.hero-vende{font-size:16px;margin:-4px 0 16px}
   .sin-banco{min-height:26px;padding:0 10px}
-  .consent{left:0;right:0;bottom:0;max-width:none;border-radius:14px 14px 0 0;padding:8px 16px calc(8px + env(safe-area-inset-bottom));grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:0 12px}
+  .consent{left:0;right:0;bottom:0;max-width:none;border-radius:14px 14px 0 0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));grid-template-columns:1fr auto auto;grid-template-rows:auto;gap:0 6px;line-height:1.25}
   .consent>span{grid-column:1;grid-row:1}
   .consent .b{display:contents}
-  .consent .btn{grid-column:2;grid-row:1/3;align-self:center;padding:0 24px}
-  .consent .enlace-sec{grid-column:1;grid-row:2;justify-self:start;margin:-8px 0 -6px -6px}
+  .consent .enlace-sec{grid-column:2;grid-row:1;justify-self:end;font-size:13px;line-height:1.15;padding:0 8px;max-width:88px;text-align:center;justify-content:center}
+  .consent .btn{grid-column:3;grid-row:1;align-self:center;padding:0 18px}
   body[data-pagina="producto"] .consent{bottom:calc(68px + env(safe-area-inset-bottom));border-radius:14px}
   body[data-pagina="producto"] .consent{left:8px;right:8px}
   body.hay-consent .flotante{bottom:calc(var(--consent-h,84px) + 12px)}
   body.hay-consent .menu-canales{bottom:calc(var(--consent-h,84px) + 76px)}
   body.hay-consent .toast{bottom:calc(var(--consent-h,84px) + 12px)}
   body.hay-consent{padding-bottom:var(--consent-h,84px)}
+  /* Ficha: el aviso va sobre la barra de compra (68 px); el toast sube sobre ambos y el espacio inferior se cuenta una sola vez, en main */
+  body[data-pagina="producto"].hay-consent .toast{bottom:calc(68px + env(safe-area-inset-bottom) + var(--consent-h,60px) + 12px)}
+  body[data-pagina="producto"].hay-consent{padding-bottom:0}
+  body[data-pagina="producto"].hay-consent main{padding-bottom:calc(84px + var(--consent-h,60px))}
 }
 @media (min-width:761px){
   .consent{grid-template-columns:1fr auto}
 }
 @media (max-width:760px){.cabecera .marca .logo-anim{width:150px;height:48px}.cabecera .envoltura{gap:8px}}
 @media (max-width:380px){.cabecera .marca .logo-anim{width:134px;height:43px}.logo-anim .logo-camp{font-size:14px}}
+
+/* Celular, primera pantalla con el aviso de cookies: el producto de portada (cuota y «Sin banco») sube justo después de la línea «qué vendemos»;
+   los botones y «Cuotas desde» quedan debajo. El titular y la línea hero-vende siguen igual (solo márgenes y tamaño). */
+@media (max-width:760px){
+  .hero{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding-top:14px;padding-bottom:24px}
+  .hero-txt{display:contents}
+  .hero-txt>*{margin:0!important}
+  .hero-txt h1{order:1;font-size:clamp(32px,9vw,38px);line-height:1}
+  .hero-txt>p:not(.hero-vende):not(.hero-desde){order:2;font-size:15px}
+  .hero-txt>p.hero-vende{order:3;font-size:15px;line-height:1.25}
+  .hero-vis{order:4;margin-top:22px}
+  .hero-txt>.ctas{order:5;margin-top:6px!important}
+  .hero-txt>.hero-desde{order:6}
+  .sello{top:-24px}
+  .hero-prod{grid-template-columns:104px 1fr;gap:10px}
+  .hero-nombre{font-size:16px}
+  /* Con el aviso visible el WhatsApp flotante se oculta en la portada (en la cabecera y en los botones sigue el WhatsApp): así no tapa la cuota ni el sello */
+  body[data-pagina="inicio"].hay-consent .flotante,body[data-pagina="inicio"].hay-consent .menu-canales{display:none}
+}
