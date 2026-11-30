@@ -196,7 +196,67 @@ test('el mosaico tiene 2 tarjetas grandes y el resto pequeñas, con foto de encu
     assert.ok(chicas.length >= 2);
     const alturas = new Set(chicas.map(x => Math.round(x.fh)));
     assert.equal(alturas.size, 1, 'todas las fotos pequeñas con el mismo alto: ' + [...alturas]);
-    for (const x of m.filter(x => !x.sinImg)) assert.equal(x.fit, 'cover');
+    for (const x of m.filter(x => !x.sinImg)) assert.equal(x.fit, 'contain');
     await ctx.close();
+  });
+});
+
+/* ---- Correcciones de la revisión (30/11/2026) ---- */
+test('A1/A2 CSS: las fotos del mosaico se ven completas (contain, fondo blanco, relleno) y las 2 grandes no dejan media tarjeta vacía', () => {
+  const c = leer('public/assets/styles.css');
+  const bloque = c.slice(c.indexOf('Sprint 2 (30/11/2026)'));
+  assert.match(bloque, /\.depto-foto img\{[^}]*object-fit:contain/);
+  assert.ok(!/\.depto-foto img\{[^}]*object-fit:cover/.test(bloque), 'ninguna foto del mosaico usa cover');
+  assert.match(bloque, /\.depto-foto\{[^}]*background:#fff/);
+  assert.match(bloque, /\.depto-foto\{[^}]*padding:1[0-4]px/);
+  assert.ok(!/min-height:320px/.test(bloque), 'las grandes ya no reservan 320 px');
+  assert.match(bloque, /\.depto:nth-child\(-n\+2\) \.depto-txt\{[^}]*align-content:center/);
+});
+test('M1 CSS: el sello no sobresale del borde derecho de la fachada', () => {
+  const c = leer('public/assets/styles.css');
+  const bloque = c.slice(c.indexOf('Sprint 2 (30/11/2026)'));
+  assert.ok(!/\.hero-fachada \.sello\{[^}]*right:-/.test(bloque.replace(/@media \(min-width:1360px\)\{[^}]*\{[^}]*\}\s*\}/g, '')), 'sin right negativo fuera de ≥1200 px');
+});
+test('M6: la fachada no compite por LCP (sin fetchpriority, carga diferida) y la foto del producto sí tiene prioridad', () => {
+  const h = salida('index.html');
+  const fig = /<figure class="hero-fachada"[\s\S]*?<\/figure>/.exec(h)[0];
+  assert.ok(!/fetchpriority/.test(fig));
+  assert.match(fig, /loading="lazy"/);
+  assert.match(/<a class="hero-prod"[\s\S]*?<\/a>/.exec(h)[0], /fetchpriority="high"/);
+});
+test('Flotante: se oculta mientras los botones del hero están visibles (script presente y regla que respeta reducir movimiento)', () => {
+  const j = leer('public/assets/app.js'), c = leer('public/assets/styles.css');
+  assert.match(j, /IntersectionObserver[\s\S]{0,400}\.hero \.ctas|\.hero \.ctas[\s\S]{0,400}IntersectionObserver/);
+  assert.match(c, /body\.hero-btns \.flotante[^{]*\{[^}]*opacity:0/);
+  assert.match(c, /prefers-reduced-motion:reduce\)\{[\s\S]*?\.flotante\{transition:none/);
+});
+test('navegador: mosaico sin recortes, sello dentro de la ventana de 981 a 1440 px y flotante oculto sobre los botones del hero', async (t) => {
+  await conNavegador(t, async (b, base) => {
+    for (const w of [981, 1024, 1100, 1200, 1280, 1359, 1360, 1440]) {
+      const ctx = await b.newContext({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce' });
+      await ctx.addInitScript(() => { try { localStorage.setItem('ms_consent', 'no'); } catch (e) {} });
+      const pg = await ctx.newPage();
+      await pg.route(/^https?:\/\/(?!localhost)/, rt => rt.abort());
+      await pg.goto(base, { waitUntil: 'load' }); await pg.waitForTimeout(900);
+      const m = await pg.evaluate(() => { const s = document.querySelector('.hero-fachada .sello').getBoundingClientRect(); return { r: s.right, l: s.left, cw: document.documentElement.clientWidth, sw: document.documentElement.scrollWidth }; });
+      assert.ok(m.r <= m.cw && m.sw <= m.cw, `sello dentro de la ventana a ${w}px: ${JSON.stringify(m)}`);
+      await ctx.close();
+    }
+    for (const [w, h] of [[390, 844], [1440, 900]]) {
+      const ctx = await b.newContext({ viewport: { width: w, height: h } });
+      await ctx.addInitScript(() => { try { localStorage.setItem('ms_consent', 'no'); } catch (e) {} });
+      const pg = await ctx.newPage();
+      await pg.route(/^https?:\/\/(?!localhost)/, rt => rt.abort());
+      await pg.goto(base, { waitUntil: 'load' }); await pg.waitForTimeout(900);
+      const d = await pg.evaluate(() => [...document.querySelectorAll('.deptos .depto-foto img')].map(i => getComputedStyle(i).objectFit));
+      assert.ok(d.length && d.every(x => x === 'contain'), 'fotos con contain ' + d);
+      if (w <= 760) {
+        const vis = () => pg.evaluate(() => getComputedStyle(document.querySelector('.flotante')).opacity);
+        assert.equal(await vis(), '0', 'flotante oculto con los botones del hero a la vista');
+        await pg.evaluate(() => window.scrollTo(0, document.querySelector('#departamentos').offsetTop)); await pg.waitForTimeout(700);
+        assert.equal(await vis(), '1', 'flotante visible fuera de los botones del hero');
+      }
+      await ctx.close();
+    }
   });
 });

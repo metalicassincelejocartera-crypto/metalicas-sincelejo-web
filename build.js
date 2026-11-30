@@ -450,7 +450,7 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
       <span class="hero-info">${descuento(destacado) >= 10 ? `<span class="dto-tag">-${descuento(destacado)}% hoy</span>` : ''}<span class="hero-nombre">${esc(destacado.nombre)}</span>${etiqueta(destacado, 'grande')}${cuota(destacado) ? '<span class="sin-banco">Crédito directo del almacén</span>' : ''}<span class="hero-ver">Ver producto <svg class="ico"><use href="#i-flecha"/></svg></span></span></a>`
     : '';
   // Fachada real de la tienda: imagen protagonista de confianza. El archivo es /img/fachada-recorte.jpg: si Julio sube una foto más grande con ese mismo nombre, el CSS no cambia (el marco usa object-fit y su ancho lo da la columna).
-  const heroFachada = `<figure class="hero-fachada" data-entrar="1"><img src="/img/fachada-recorte.jpg" alt="Fachada de {{NOMBRE}} en la Avenida Okola, Sincelejo: edificio de dos pisos con el letrero del almacén y marcas de electrodomésticos" width="592" height="360" fetchpriority="high">
+  const heroFachada = `<figure class="hero-fachada" data-entrar="1"><img src="/img/fachada-recorte.jpg" alt="Fachada de {{NOMBRE}} en la Avenida Okola, Sincelejo: edificio de dos pisos con el letrero del almacén y marcas de electrodomésticos" width="592" height="360" loading="lazy" decoding="async">
     <span class="sello" role="img" aria-label="Más de {{ANIOS}} años en Sucre"><span class="sello-in" aria-hidden="true"><small>Más de</small><b>{{ANIOS}}</b><small>años en Sucre</small></span></span>
     <figcaption>Nuestra tienda en la Avenida Okola, Sincelejo</figcaption></figure>`;
   // Campaña vigente al compilar (lo que ve Google y quien no tiene JavaScript); el navegador la recalcula al cargar (app.js › iniciarCampana)

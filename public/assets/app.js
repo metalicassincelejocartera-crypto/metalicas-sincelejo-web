@@ -74,6 +74,16 @@
     $$('[data-evento]').forEach(function (a) { a.addEventListener('click', function () { medir(a.getAttribute('data-evento')); }); });
   }
 
+  /* ---------- WhatsApp flotante: se oculta mientras los botones del hero están a la vista ---------- */
+  function ocultarFlotanteEnHero() {
+    var botones = $('.hero .ctas'); if (!botones || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (es) { document.body.classList.toggle('hero-btns', es[es.length - 1].isIntersecting); }, { threshold: 0.1 });
+    io.observe(botones);
+    // Hasta 1240 px el botón cae sobre la cuota/etiqueta del producto de portada (celular de 360 px y tarjeta horizontal de 981-1240 px): también se oculta mientras esa tarjeta está a la vista
+    var prod = $('.hero-prod');
+    if (prod) new IntersectionObserver(function (es) { document.body.classList.toggle('hero-prod-vista', es[es.length - 1].isIntersecting); }, { threshold: 0.05 }).observe(prod);
+  }
+
   /* ---------- Menú de categorías ---------- */
   function iniciarMenu() {
     var b = $('[data-abrir-menu]'), m = $('[data-mega]'); if (!b || !m) return;
@@ -650,7 +660,7 @@
     var campanasListas = Promise.resolve(); try { campanasListas = iniciarCampana(); } catch (e) {}
     try { iniciarGuia(); } catch (e) {}
     try { iniciarLogo(); } catch (e) {}
-    iniciarConsentimiento(); prepararCanales(); iniciarMenu(); iniciarSlider(); iniciarRieles(); iniciarCot(); iniciarListado(); iniciarFormResena(); cargarResenas();
+    iniciarConsentimiento(); ocultarFlotanteEnHero(); prepararCanales(); iniciarMenu(); iniciarSlider(); iniciarRieles(); iniciarCot(); iniciarListado(); iniciarFormResena(); cargarResenas();
     if (window.__PRODUCTO) { guardarVisto(window.__PRODUCTO.slug); enlazarGaleria($('[data-detalle-producto]')); medir('view_item', { item_id: window.__PRODUCTO.slug, item_name: window.__PRODUCTO.nombre, value: M.precioVigente(window.__PRODUCTO), currency: 'COP' }); }
     cargarCatalogo().then(function (lista) { CATALOGO = lista; listadoConCatalogo(); try { iniciarVistos(lista); } catch (e) {} Promise.race([campanasListas, new Promise(function (r) { setTimeout(r, 1200); })]).then(function () { try { iniciarPortada(lista); } catch (e) {} }); }).catch(function () {
       if (L && L.alcance.buscar) $('[data-rejilla]', L.raiz).innerHTML = '<div class="vacio"><p><strong>No pudimos cargar el catálogo.</strong></p><p>Recarga la página o pregunta a un asesor por WhatsApp.</p></div>';
