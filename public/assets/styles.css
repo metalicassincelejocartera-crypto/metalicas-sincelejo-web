@@ -653,7 +653,6 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
 }
 
 /* ---------- Impacto al entrar (nov 2026): sello 30 años, cuota desde y cinta de entregas ---------- */
-.hero-vis{position:relative;min-width:0}
 .franja-cuotas{margin:0;background:var(--blanco);color:var(--ink-2);border-bottom:1px solid var(--linea);font-size:15px;line-height:1.45;padding:12px 0}
 .franja-cuotas .envoltura{display:block;max-width:var(--ancho)}
 .franja-cuotas b{font-family:var(--f-disp);font-weight:800;font-size:17px;letter-spacing:-.01em;color:var(--azul);margin:0 1px}
@@ -702,9 +701,7 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
 @keyframes flota{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-10px) rotate(.6deg)}}
 @keyframes respira{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.07);opacity:.5}}
 @keyframes pulso-wa{0%,100%{box-shadow:0 8px 22px rgba(31,175,85,.4)}50%{box-shadow:0 8px 34px rgba(31,175,85,.85)}}
-.hero-vis::before{content:"";position:absolute;left:50%;top:50%;width:min(540px,100%);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.34),rgba(255,255,255,.06) 60%,transparent 70%);animation:respira 5s ease-in-out infinite;pointer-events:none;z-index:0}
 .hero-prod{position:relative;z-index:1}
-.hero-foto{animation:flota 6s ease-in-out infinite}
 .portada [data-wa-portada]{background:var(--wa);color:#fff;box-shadow:0 8px 22px rgba(31,175,85,.4);animation:pulso-wa 2.6s ease-in-out infinite}
 .portada [data-wa-portada]:hover{background:#18a04d}
 
@@ -732,7 +729,7 @@ body[data-tema="prima"]{--camp-fondo:#1B1D63;--camp-acento:#43F08A;--camp-acento
 
 /* "Reducir movimiento": la regla global de arriba usa `*`, que no alcanza a ::before/::after. Estos tres sí se apagan aquí. */
 @media (prefers-reduced-motion:reduce){
-  .hero-vis::before,.camp-cinta::after{animation:none!important}
+  .camp-cinta::after{animation:none!important}
 }
 
 /* Celular: los botones de la portada ocupan el ancho y el texto puede partirse (el de WhatsApp con el producto es largo) */
@@ -853,11 +850,103 @@ body[data-tema="prima"]{--camp-fondo:#1B1D63;--camp-acento:#43F08A;--camp-acento
   .hero-txt h1{order:1;font-size:clamp(32px,9vw,38px);line-height:1}
   .hero-txt>p:not(.hero-vende){order:2;font-size:15px}
   .hero-txt>p.hero-vende{order:3;font-size:15px;line-height:1.25}
-  .hero-vis{order:4;margin-top:22px}
+  .hero-prod{order:4;margin-top:8px}
+  .hero-fachada{order:6;margin-top:16px}
   .hero-txt>.ctas{order:5;margin-top:6px!important}
-  .sello{top:-24px}
   .hero-prod{grid-template-columns:104px 1fr;gap:10px}
   .hero-nombre{font-size:16px}
   /* Con el aviso visible el WhatsApp flotante se oculta en la portada (en la cabecera y en los botones sigue el WhatsApp): así no tapa la cuota ni el sello */
   body[data-pagina="inicio"].hay-consent .flotante,body[data-pagina="inicio"].hay-consent .menu-canales{display:none}
 }
+
+
+/* =====================================================================
+   Sprint 2 (30/11/2026): fachada real en la portada y mosaico con fotos
+   Orden visual: fachada → producto destacado → departamentos con fotos → ofertas.
+   La fachada es /img/fachada-recorte.jpg. Para ponerla más nítida se reemplaza SOLO ese archivo (mismo nombre):
+   el marco usa object-fit y su ancho lo da la columna, no la foto.
+   ===================================================================== */
+.hero-fachada{position:relative;margin:0;min-width:0;background:#fff;color:var(--ink);padding:8px 8px 0;border-radius:var(--r-m);box-shadow:0 30px 50px -28px rgba(8,10,40,.7)}
+.hero-fachada img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:50% 40%;border-radius:8px;background:var(--fondo)}
+.hero-fachada figcaption{padding:11px 8px 13px;font-size:15px;font-weight:600;line-height:1.3;color:var(--ink-2)}
+/* El sello va sobre la esquina de la fachada, nunca sobre el producto */
+.hero-fachada .sello{top:-30px;right:-22px;width:108px;height:108px}
+.hero-fachada .sello b{font-size:40px}
+.hero-fachada .sello small{font-size:11px}
+.hero-prod .hero-nombre{position:relative}
+@media (min-width:981px){
+  .hero{grid-template-columns:minmax(0,1fr) minmax(0,540px);grid-template-areas:"txt fach" "prod prod";gap:26px 52px;padding-top:44px;padding-bottom:48px;align-items:center}
+  .hero-txt{grid-area:txt}
+  .hero-fachada{grid-area:fach}
+  .hero-prod{grid-area:prod;grid-template-columns:176px minmax(0,1fr);gap:28px;padding:14px 28px 14px 14px;margin-top:6px}
+  .hero-info{grid-template-columns:minmax(0,1fr) minmax(250px,310px);column-gap:36px;row-gap:8px;align-items:center;padding:0}
+  .hero-info>.etiqueta{grid-column:2;grid-row:1/span 4}
+  .hero-info>:not(.etiqueta){grid-column:1}
+  .hero-info .hero-nombre{font-size:clamp(22px,2.1vw,28px)}
+}
+@media (min-width:761px) and (max-width:980px){
+  .hero-fachada,.hero-prod{max-width:620px}
+}
+@media (max-width:760px){
+  .hero-fachada{padding:6px 6px 0}
+  .hero-fachada img{aspect-ratio:2/1}
+  .hero-fachada figcaption{font-size:14px;padding:9px 6px 11px}
+  .hero-fachada .sello{width:80px;height:80px;top:6px;right:10px}
+  .hero-fachada .sello b{font-size:28px}
+  .hero-fachada .sello small{font-size:8.5px}
+}
+
+/* ---------- Mosaico «Compra por departamento»: foto real con encuadre uniforme ---------- */
+.depto{display:flex;flex-direction:column;justify-content:flex-start;gap:0;min-height:0;padding:0;background:#fff;border:1px solid var(--linea);border-radius:var(--r-m)}
+.depto:nth-child(1),.depto:nth-child(2){background:#fff}
+.depto-foto{display:block;position:relative;height:clamp(190px,17vw,250px);overflow:hidden;background:var(--fondo)}
+.depto-foto img{width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 45%;mix-blend-mode:normal;transition:transform .45s var(--ease-out)}
+.depto-foto .depto-ico{position:absolute;inset:0;margin:auto;width:64px;height:64px;color:var(--azul);opacity:.4}
+.depto-txt{padding:14px 16px 16px;gap:3px}
+.depto-txt strong{font-size:20px}
+.depto-txt small{font-size:14px;color:var(--ink-2)}
+.depto-txt small b{white-space:nowrap}
+.depto:nth-child(1) .depto-txt strong,.depto:nth-child(2) .depto-txt strong{color:inherit}
+.depto:nth-child(2) .depto-txt small b{color:inherit}
+@media (min-width:761px){
+  .depto:nth-child(-n+2){flex-direction:row;align-items:stretch;min-height:320px;padding:0}
+  .depto:nth-child(2){flex-direction:row-reverse}
+  .depto:nth-child(-n+2) .depto-foto{flex:0 0 48%;height:auto}
+  .depto:nth-child(-n+2) .depto-txt{align-content:end;flex:1;padding:28px;max-width:none;gap:8px}
+  .depto:nth-child(-n+2) .depto-txt strong{font-size:clamp(28px,2.8vw,38px);line-height:1}
+  .depto:nth-child(-n+2) .depto-txt small{font-size:16px}
+  .depto:nth-child(1){background:var(--azul);border-color:var(--azul);color:#fff}
+  .depto:nth-child(1) .depto-txt small,.depto:nth-child(1) .depto-txt small b{color:#fff}
+  .depto:nth-child(2){background:var(--azul-50);border-color:var(--azul-100);color:var(--azul)}
+  .depto:nth-child(2) .depto-txt small{color:var(--ink-2)}
+  .depto:nth-child(2) .depto-txt small b{color:var(--azul)}
+}
+@media (hover:hover) and (pointer:fine){
+  .depto:hover .depto-foto img{transform:scale(1.04)}
+}
+@media (max-width:760px){
+  .depto{min-height:0;padding:0}
+  .depto-foto{height:auto;aspect-ratio:1/1}
+  .depto-txt{padding:10px 12px 12px}
+  .depto-txt strong{font-size:16px}
+  .depto-txt small{font-size:14px}
+  .depto:nth-child(-n+2){grid-column:span 2;flex-direction:row;min-height:0;padding:0}
+  .depto:nth-child(2){flex-direction:row-reverse}
+  .depto:nth-child(-n+2) .depto-foto{flex:0 0 46%;aspect-ratio:auto;min-height:170px}
+  .depto:nth-child(odd):last-child:not(:nth-child(-n+2)) .depto-foto{aspect-ratio:2/1}
+  .depto:nth-child(-n+2) .depto-txt{max-width:none;flex:1;align-content:end;padding:14px}
+  .depto:nth-child(-n+2) .depto-txt strong{font-size:22px}
+  .depto:nth-child(1){background:var(--azul);border-color:var(--azul);color:#fff}
+  .depto:nth-child(1) .depto-txt small,.depto:nth-child(1) .depto-txt small b{color:#fff}
+  .depto:nth-child(2){background:var(--azul-50);border-color:var(--azul-100);color:var(--azul)}
+  .depto:nth-child(2) .depto-txt small b{color:var(--azul)}
+  .depto:nth-child(odd):last-child:not(:nth-child(-n+2)){grid-column:span 2}
+}
+
+/* Marcos de foto limpios: sin las franjas grises difuminadas (la foto del producto sobre blanco, encuadre contain) */
+.conf::before{display:none}
+.conf{background:#fff}
+.bn-fotos .conf img{object-fit:contain}
+
+/* Sección «Más de 30 años en Sucre»: la fachada ya está en la portada; aquí quedan los datos y el mapa */
+.visita{grid-template-rows:none;align-items:stretch}

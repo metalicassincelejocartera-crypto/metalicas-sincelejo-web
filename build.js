@@ -444,10 +444,15 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
     if (!cuotaMin) console.warn('⚠ Cuotas desde: ningún producto válido (con foto, crédito confirmado, plazo coherente y contado ≥ piso); la franja de portada no se muestra.');
     else if (validos < 3) { const f = productoCuotaDesde(productos).producto; console.warn(`⚠ Cuotas desde: solo ${validos} producto(s) válido(s); la cifra (${pesos(cuotaMin)}) la fija «${f.nombre}». Revisa que su crédito sea correcto.`); }
   }
-  const heroVisual = destacado
+  // Producto destacado: tarjeta horizontal DEBAJO de la fachada (Sprint 2). app.js › htmlPortada la reescribe al rotar el producto, con el mismo contenido.
+  const heroProd = destacado
     ? `<a class="hero-prod" href="${destacado.url}" data-entrar="2" data-portada><span class="hero-foto"><img src="${esc(destacado.imgs[0])}" alt="${esc(destacado.nombre)}" width="560" height="560" fetchpriority="high"></span>
       <span class="hero-info">${descuento(destacado) >= 10 ? `<span class="dto-tag">-${descuento(destacado)}% hoy</span>` : ''}<span class="hero-nombre">${esc(destacado.nombre)}</span>${etiqueta(destacado, 'grande')}${cuota(destacado) ? '<span class="sin-banco">Crédito directo del almacén</span>' : ''}<span class="hero-ver">Ver producto <svg class="ico"><use href="#i-flecha"/></svg></span></span></a>`
-    : `<div class="hero-prod hero-tienda" data-entrar="2"><img src="/img/fachada-recorte.jpg" alt="Fachada de {{NOMBRE}} en Sincelejo, Sucre" width="592" height="360" fetchpriority="high"></div>`;
+    : '';
+  // Fachada real de la tienda: imagen protagonista de confianza. El archivo es /img/fachada-recorte.jpg: si Julio sube una foto más grande con ese mismo nombre, el CSS no cambia (el marco usa object-fit y su ancho lo da la columna).
+  const heroFachada = `<figure class="hero-fachada" data-entrar="1"><img src="/img/fachada-recorte.jpg" alt="Fachada de {{NOMBRE}} en la Avenida Okola, Sincelejo: edificio de dos pisos con el letrero del almacén y marcas de electrodomésticos" width="592" height="360" fetchpriority="high">
+    <span class="sello" role="img" aria-label="Más de {{ANIOS}} años en Sucre"><span class="sello-in" aria-hidden="true"><small>Más de</small><b>{{ANIOS}}</b><small>años en Sucre</small></span></span>
+    <figcaption>Nuestra tienda en la Avenida Okola, Sincelejo</figcaption></figure>`;
   // Campaña vigente al compilar (lo que ve Google y quien no tiene JavaScript); el navegador la recalcula al cargar (app.js › iniciarCampana)
   const CAMP = PORTADA.campanaVigente(new Date(), PORTADA.desdeFirestore(docsCampanas, new Date(Date.now() - 5 * 3600000).getUTCFullYear()));
   const CINTA_CAMPANA = `<div class="camp-cinta" data-camp-cinta>${PORTADA.cintaHtml(CAMP)}</div>`;
@@ -456,7 +461,8 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
     <p data-entrar="1">${esc(CAMP.subtitulo)}</p>
     <p class="hero-vende" data-entrar="1">Electrodomésticos y muebles a crédito directo en Sincelejo</p>
     <div class="ctas" data-entrar="1"><a class="btn btn-rojo" href="#departamentos">Ver productos</a><a class="btn btn-borde-claro" href="https://wa.me/{{WA_VENTAS}}?text=Hola%2C%20quiero%20saber%20c%C3%B3mo%20sacar%20un%20cr%C3%A9dito" target="_blank" rel="noopener" data-wa="ventas" data-origen="portada" data-wa-portada>Pregunta por tu crédito</a></div></div>
-    <div class="hero-vis">${heroVisual}<span class="sello" aria-label="Más de {{ANIOS}} años en Sucre"><span class="sello-in"><small>Más de</small><b>{{ANIOS}}</b><small>años en Sucre</small></span></span></div></div>`;
+    ${heroFachada}
+    ${heroProd}</div>`;
 
   // Franja propia bajo el hero (fuera de .hero-txt y de la tarjeta del producto): así no se lee como si fuera del producto de la tarjeta
   const FRANJA_CUOTAS = cuotaMin ? `<p class="franja-cuotas"><span class="envoltura">Productos seleccionados con cuota confirmada desde <b>${pesos(cuotaMin)}</b> al mes. La cuota de cada producto puede variar: mírala antes de decidir.</span></p>` : '';
@@ -472,7 +478,8 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
     const conImg = d.items.find(p => p.imgs.length);
     const cuotaD = cuotaDesdeSegura(d.items);
     const desde = cuotaD ? `Cuota confirmada desde <b>${pesos(cuotaD)}</b>` : `Desde <b>${pesos(Math.min(...d.items.map(precioVigente)))}</b>`;
-    return `<a class="depto${conImg ? '' : ' sin-img'}" href="${d.url}"><span class="depto-txt"><strong>${esc(d.nombre)}</strong><small>${desde}</small></span><span class="depto-img">${conImg ? `<img src="${esc(conImg.imgs[0])}" alt="" width="320" height="320" loading="lazy">` : icono(d.icono, 'depto-ico')}</span></a>`;
+    // Foto real del primer producto del departamento (encuadre uniforme por CSS); sin foto, un panel neutro con el icono del departamento
+    return `<a class="depto${conImg ? '' : ' sin-img'}" href="${d.url}"><span class="depto-foto">${conImg ? `<img src="${esc(conImg.imgs[0])}" alt="" width="320" height="320" loading="lazy">` : icono(d.icono, 'depto-ico')}</span><span class="depto-txt"><strong>${esc(d.nombre)}</strong><small>${desde}</small></span></a>`;
   }).join('');
 
   const OFERTAS = ofertas.length ? `<section class="seccion ofertas" id="ofertas" aria-labelledby="t-ofertas"><div class="envoltura"><div class="titulo-sec"><div><h2 id="t-ofertas">Ofertas de hoy</h2><p>Precios especiales mientras haya existencias.</p></div>${ofertas.length > 5 ? `<a class="btn btn-blanco" href="/buscar/?ofertas=1">Ver todas (${ofertas.length})</a>` : ''}</div>${riel(ofertas.slice(0, 12), 'riel-ofertas')}</div></section>` : '';
