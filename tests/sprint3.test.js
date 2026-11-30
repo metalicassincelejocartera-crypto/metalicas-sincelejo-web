@@ -21,6 +21,11 @@ fs.writeFileSync(datos, JSON.stringify([
   prod('nevera-prueba', 'Nevera de prueba', 'Neveras', 1500000, 2400000, { marca: 'haceb' }),
   prod('nevera-larga', 'Nevera Samsung No Frost Side by Side 600 litros con dispensador de agua', 'Neveras', 4500000, 6200000, { marca: 'samsung' }),
   prod('congelador-prueba', 'Congelador horizontal de prueba', 'Congeladores', 1200000, 1900000),
+  prod('nevera-riel-1', 'Nevera de riel uno', 'Neveras', 1100000, 1700000),
+  prod('nevera-riel-2', 'Nevera de riel dos', 'Neveras', 1300000, 2000000),
+  prod('congelador-riel-1', 'Congelador de riel uno', 'Congeladores', 1000000, 1600000),
+  prod('congelador-riel-2', 'Congelador de riel dos', 'Congeladores', 1050000, 1650000),
+  prod('nevera-riel-3', 'Nevera de riel tres', 'Neveras', 1150000, 1750000),
   prod('estufa-prueba', 'Estufa de prueba', 'Estufas', 700000, 1100000),
   prod('tv-prueba', 'Televisor de prueba', 'Televisores', 900000, 1500000),
   { id: 'sin-foto', nombre: 'Colchón sin foto', marca: 'x', categoria: 'Colchones', contado: 600000, credito: 900000, mesesCredito: 15, estado: 'activo' }
@@ -42,16 +47,16 @@ test('(4) producto, búsqueda y 404 terminan en «Almacén Metálicas Sincelejo�
   assert.ok(todas.length > 8);
   for (const p of todas) { const t = titulo(fs.readFileSync(p, 'utf8')); assert.ok(!/(^|[^é] )Metálicas Sincelejo\s*$/.test(t) || t.endsWith('Almacén Metálicas Sincelejo'), p + ' → ' + t); assert.ok(!/\| Metálicas Sincelejo\s*$/.test(t), p + ' → ' + t); }
 });
-test('(4) el título del producto cabe (≤ 65 caracteres), no corta palabras y og:title es el mismo', () => {
+test('(4) el título del producto cabe (≤ 70 caracteres reales), no corta palabras y og:title es el mismo', () => {
   for (const slug of ['nevera-prueba', 'nevera-larga', 'lavadora-prueba', 'tv-prueba']) {
     const h = salida(`producto/${slug}/index.html`), t = titulo(h);
-    assert.ok(t.length <= 65, `${slug}: ${t.length} → ${t}`);
+    assert.ok(t.length <= 70, `${slug}: ${t.length} → ${t}`);
     const nombre = t.slice(0, -SUFIJO.length).replace(/ a crédito$/, '');
     const completo = /<h1>([^<]*)<\/h1>/.exec(h)[1];
     const util = (completo + ' ' + 'x').toLowerCase();
     assert.ok(nombre.length > 8, 'queda algo del nombre: ' + t);
     // cada palabra del título es una palabra completa del nombre (o de la marca/«a crédito»)
-    for (const w of nombre.split(' ')) assert.ok(util.includes(w.toLowerCase()) || /^(mabe|haceb|samsung)$/i.test(w), `${slug}: palabra cortada «${w}» en ${t}`);
+    for (const w of nombre.split(' ')) assert.ok(util.includes(w.toLowerCase()) || /^(mabe|haceb|samsung|a|crédito)$/i.test(w), `${slug}: palabra cortada «${w}» en ${t}`);
     assert.equal(/property="og:title" content="([^"]*)"/.exec(h)[1].replace(/&amp;/g, '&'), t);
   }
   assert.match(titulo(salida('producto/nevera-prueba/index.html')), /^Nevera de prueba/);
@@ -60,6 +65,54 @@ test('(4) las fichas de producto no pierden el nombre en el JSON-LD ni en la pá
   const h = salida('producto/nevera-larga/index.html');
   assert.match(h, /<h1>Nevera Samsung No Frost Side by Side 600 litros con dispensador de agua<\/h1>/);
   assert.match(h, /"name":"Nevera Samsung No Frost Side by Side 600 litros con dispensador de agua"/);
+});
+
+
+/* ---- Sprint 3b (auditoría 30/11/2026): títulos con el catálogo REAL (113 fichas) ---- */
+const REAL = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'catalogo-real-nombres.json'), 'utf8'));
+const DIST_REAL = path.join(DIST, 'salida-real');
+const rReal = spawnSync(process.execPath, [path.join(__dirname, '..', 'build.js'), '--local', path.join(__dirname, 'fixtures', 'catalogo-real-nombres.json')], { env: { ...process.env, DIST_DIR: DIST_REAL }, encoding: 'utf8' });
+const decod = h => h.replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&#39;/g, "'");
+const fichasReales = () => fs.readdirSync(path.join(DIST_REAL, 'producto')).map(slug => { const h = fs.readFileSync(path.join(DIST_REAL, 'producto', slug, 'index.html'), 'utf8'); return { slug, t: decod(/<title>([^<]*)<\/title>/.exec(h)[1]), og: decod(/property="og:title" content="([^"]*)"/.exec(h)[1]), h1: decod(/<h1>([^<]*)<\/h1>/.exec(h)[1]) }; });
+test('(4b) el build con el catálogo real termina bien y trae las 113 fichas', () => { assert.equal(rReal.status, 0, rReal.stderr); assert.equal(fichasReales().length, REAL.length); });
+test('(4b) los títulos de las 113 fichas son ÚNICOS (antes había 4 pares iguales)', () => {
+  const f = fichasReales(), vistos = new Map();
+  for (const x of f) { assert.ok(!vistos.has(x.t), `duplicado: «${x.t}» → ${vistos.get(x.t)} y ${x.slug}`); vistos.set(x.t, x.slug); }
+  assert.equal(vistos.size, f.length);
+});
+test('(4b) los 4 pares antes iguales conservan litros / modelo / medidas y se distinguen', () => {
+  const t = Object.fromEntries(fichasReales().map(x => [x.slug, x.t]));
+  const sin = s => s.replace(SUFIJO, '');
+  assert.match(sin(t['congelador-horizontal-exhibidor-inducol-700l']), /700\s?L/i);
+  assert.match(sin(t['congelador-horizontal-exhibidor-star-700-sch']), /SCH|Star/i);
+  assert.match(sin(t['nevera-mabe-210-litros']), /211/);
+  assert.match(sin(t['nevera-mabe-235-litros']), /235/);
+  assert.match(sin(t['vitrina-kalley-211l-kszh211b']), /211/);
+  assert.match(sin(t['vitrina-kalley-309l-ksc-309lb']), /309/);
+  assert.match(sin(t['closeth-ram-1-m-x-1-50-cm-2-puertas-sencillo-ram']), /Sencillo/i);
+  assert.notEqual(t['closeth-ram-1-m-x-1-50-cm-2-puertas-ram'], t['closeth-ram-1-m-x-1-50-cm-2-puertas-sencillo-ram']);
+});
+test('(4b) títulos reales: ≤ 70 caracteres reales (&quot; cuenta 1), terminan en la marca, no cortan palabras ni acaban en «de/con/y», og:title igual', () => {
+  const larg = [];
+  for (const x of fichasReales()) {
+    assert.ok(x.t.endsWith(SUFIJO), x.t);
+    assert.equal(x.og, x.t);
+    const nombre = x.t.slice(0, -SUFIJO.length);
+    if (x.t.length > 70) larg.push(`${x.t.length}: ${x.t}`);
+    assert.ok(!/(^|\s)(de|del|con|y|e|para|a|en|por|x|sin|la|el|los|las|un|una)$/i.test(nombre), 'termina en conector: ' + x.t);
+    // todas las palabras son del nombre completo (o «a crédito», o la señal añadida para distinguir)
+    const util = (x.h1 + ' a crédito ' + (REAL.find(r => r.id === x.slug) || {}).marca + ' ' + x.slug.replace(/-/g, ' ')).toLowerCase();
+    for (const w of nombre.split(' ')) assert.ok(util.includes(w.toLowerCase()), `palabra cortada «${w}» en ${x.t}`);
+  }
+  assert.deepEqual(larg, [], 'títulos de más de 70 caracteres');
+});
+test('(4b) litros, modelos y medidas tienen prioridad sobre «a crédito» y la marca: cada número del nombre sigue en el título', () => {
+  const faltan = [];
+  for (const x of fichasReales()) {
+    const nombre = x.t.slice(0, -SUFIJO.length);
+    for (const n of (x.h1.match(/\d[\d.,]*/g) || [])) if (!nombre.includes(n)) faltan.push(`${x.h1} → ${nombre} (falta ${n})`);
+  }
+  assert.ok(faltan.length <= 3, 'se perdieron números: ' + faltan.join(' | '));
 });
 
 /* ---- (5) Texto alternativo ---- */
@@ -250,6 +303,163 @@ test('la cinta «Entregado hace poco en» tiene su fondo azul oscuro y su texto 
       assert.ok(m.bg[3] === undefined || m.bg[3] > 0.99, 'la cinta tiene fondo');
       assert.ok(contraste(m.col.slice(0, 3), m.bg.slice(0, 3)) >= 4.5, 'contraste del rótulo ' + contraste(m.col.slice(0, 3), m.bg.slice(0, 3)));
       assert.ok(m.px >= 13, 'rótulo de la cinta ≥ 13 px: ' + m.px);
+      await ctx.close();
+    }
+  });
+});
+
+
+/* =====================================================================
+   Sprint 3b: correcciones de la auditoría (30/11/2026)
+   ===================================================================== */
+const abrirCon = async (b, base, ruta, w, h, init) => {
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700 });
+  if (init !== false) await ctx.addInitScript(() => { try { localStorage.setItem('ms_consent', 'no'); } catch (e) {} });
+  await ctx.route(/fonts\.(googleapis|gstatic)/, rt => rt.abort());
+  const pg = await ctx.newPage();
+  await pg.goto(base + ruta, { waitUntil: 'load' });
+  await pg.waitForTimeout(1500);
+  return { pg, ctx };
+};
+/* área de toque real: alto y ancho del fragmento más ancho del elemento (un enlace que se parte en dos líneas tiene uno por línea; el relleno vertical de un enlace en línea SÍ cuenta para tocar) y sondeo con elementFromPoint 21 px arriba y abajo de su centro */
+const medirToque = (pg, s) => pg.evaluate(s => [...document.querySelectorAll(s)].filter(e => e.getClientRects().length && !e.closest('[aria-hidden="true"]')).map(e => {
+  e.scrollIntoView({ block: 'center' });
+  const r = [...e.getClientRects()].sort((x, y) => y.width * y.height - x.width * x.height)[0];
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2; let ok = true;
+  for (const dy of [-21, 21]) { const y = cy + dy; if (y < 0 || y >= innerHeight) continue; const q = document.elementFromPoint(cx, y); if (!q || !(q === e || e.contains(q))) ok = false; }
+  return { txt: (e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 24), alto: Math.round(r.height * 10) / 10, ancho: Math.round(r.width * 10) / 10, ok };
+}), s);
+
+/* (1) toque fantasma */
+test('(1b) celular con la cabecera recogida: tocar el blanco vacío NO abre el producto de abajo; «Mi pedido» abre el cajón; bajo la barra el toque llega al contenido', async (t) => {
+  await conNavegador(t, async (b, base) => {
+    for (const [w, h] of [[360, 740], [390, 844]]) {
+      const { pg, ctx } = await abrirCon(b, base, '/', w, h);
+      // pone un enlace de producto justo debajo de la zona blanca de la barra recogida
+      const y0 = await pg.evaluate(() => { const a = [...document.querySelectorAll('main a[href^="/producto/"]')].find(x => x.getBoundingClientRect().width > 150 && x.getBoundingClientRect().height > 120); return a ? a.getBoundingClientRect().top + window.scrollY : null; });
+      assert.ok(y0 !== null, 'hay un enlace de producto grande');
+      await pg.evaluate(y => window.scrollTo(0, Math.max(0, y - 160)), y0); await pg.waitForTimeout(300);
+      await pg.evaluate(y => window.scrollTo(0, y - 12), y0); await pg.waitForTimeout(700);
+      assert.ok(await pg.evaluate(() => document.body.classList.contains('cab-baja')), 'cabecera recogida');
+      const punto = await pg.evaluate(() => {
+        const vis = parseFloat(getComputedStyle(document.querySelector('.cabecera'), '::before').height), y = Math.round(vis / 2);
+        const dentro = (el, s) => el && el.closest(s);
+        for (let x = 10; x < innerWidth - 10; x += 4) { const q = document.elementFromPoint(x, y); if (!dentro(q, '.marca') && !dentro(q, '.acciones')) { const a = document.elementFromPoint(x, y); return { x, y, vis, enCab: !!dentro(a, '.cabecera') }; } }
+        return null;
+      });
+      assert.ok(punto, 'hay un punto blanco vacío en la barra');
+      assert.ok(punto.enCab, `${w}: el blanco de la barra recibe el toque (no el producto de abajo)`);
+      const antes = pg.url();
+      await pg.touchscreen.tap(punto.x, punto.y); await pg.waitForTimeout(700);
+      assert.equal(pg.url(), antes, `${w}: el toque en el blanco no navega`);
+      // la zona transparente (bajo la barra blanca, dentro de los 118 px de la cabecera) deja pasar el toque al contenido
+      const pasa = await pg.evaluate(vis => { const y = vis + 14, h = document.querySelector('.cabecera').getBoundingClientRect().bottom; const q = document.elementFromPoint(40, y); return { y, h, fuera: !q || !q.closest('.cabecera') }; }, punto.vis);
+      assert.ok(pasa.y < pasa.h, 'el punto está dentro del alto de la cabecera');
+      assert.ok(pasa.fuera, `${w}: bajo la barra el toque llega al contenido`);
+      // «Mi pedido» y el logo siguen tocables
+      assert.ok(await pg.evaluate(() => { const r = document.querySelector('.acciones .btn-cot').getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2).closest('.btn-cot') !== null; }));
+      assert.ok(await pg.evaluate(() => { const r = document.querySelector('.cabecera .marca').getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2).closest('.marca') !== null; }));
+      const bt = await pg.evaluate(() => { const r = document.querySelector('.acciones .btn-cot').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      await pg.touchscreen.tap(bt.x, bt.y); await pg.waitForTimeout(500);
+      assert.ok(await pg.evaluate(() => document.querySelector('[data-panel]').classList.contains('abierto')), `${w}: «Mi pedido» abre el cajón`);
+      await ctx.close();
+    }
+  });
+});
+
+/* (2) anclas */
+test('(2b) las anclas no quedan tapadas por la cabecera: «Ofertas de hoy» y «Compra por departamento» se ven completos al ir a su ancla (390 y 1440)', async (t) => {
+  await conNavegador(t, async (b, base) => {
+    const css = leer('public/assets/styles.css');
+    assert.match(css, /scroll-padding-top:\s*76px/);
+    for (const [w, h] of [[390, 844], [1440, 900]]) for (const [ancla, h2] of [['ofertas', '#t-ofertas'], ['departamentos', '#t-deptos']]) {
+      const { pg, ctx } = await abrirCon(b, base, '/', w, h);   // con la portada ya acomodada (su mosaico cambia de alto justo después de cargar)
+      await pg.evaluate(a => { location.hash = a; }, ancla);
+      await pg.waitForTimeout(1500);
+      const m = await pg.evaluate(h2 => { const cab = document.querySelector('.cabecera'), baja = document.body.classList.contains('cab-baja'); const tapa = baja ? parseFloat(getComputedStyle(cab, '::before').height) : cab.getBoundingClientRect().bottom; const r = document.querySelector(h2).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, tapa, baja }; }, h2);
+      assert.ok(m.top >= m.tapa - 1, `${w} #${ancla}: el título queda tapado (título ${m.top} < barra ${m.tapa}) ${JSON.stringify(m)}`);
+      assert.ok(m.bottom <= h, `${w} #${ancla}: el título se ve`);
+      await ctx.close();
+    }
+    // tocar «Ofertas» en el celular
+    const { pg, ctx } = await abrirCon(b, base, '/', 390, 844);
+    await pg.tap('.cats-movil a[href="/#ofertas"]'); await pg.waitForTimeout(1500);
+    const m = await pg.evaluate(() => { const cab = document.querySelector('.cabecera'), tapa = document.body.classList.contains('cab-baja') ? parseFloat(getComputedStyle(cab, '::before').height) : cab.getBoundingClientRect().bottom; return { top: document.querySelector('#t-ofertas').getBoundingClientRect().top, tapa }; });
+    assert.ok(m.top >= m.tapa - 1, 'tocar «Ofertas»: el título se ve ' + JSON.stringify(m));
+    await ctx.close();
+  });
+});
+
+/* (4) foco */
+test('(4c) tras abrir y cerrar «Mi pedido» el foco vuelve al botón y la cabecera SIGUE recogiéndose al bajar; solo el buscador la mantiene abierta', async (t) => {
+  await conNavegador(t, async (b, base) => {
+    const { pg, ctx } = await abrirCon(b, base, '/', 390, 844);
+    await pg.tap('.acciones .btn-cot'); await pg.waitForTimeout(400);
+    await pg.click('[data-panel] [data-cerrar]'); await pg.waitForTimeout(400);
+    assert.ok(await pg.evaluate(() => document.activeElement && document.activeElement.closest('.btn-cot') !== null), 'el foco volvió a «Mi pedido»');
+    await pg.evaluate(() => window.scrollTo(0, 900)); await pg.waitForTimeout(200); await pg.evaluate(() => window.scrollTo(0, 1200)); await pg.waitForTimeout(600);
+    assert.ok(await pg.evaluate(() => document.body.classList.contains('cab-baja')), 'la cabecera se recoge tras cerrar «Mi pedido»');
+    // el buscador sí la mantiene abierta, y al soltarlo se vuelve a recoger
+    await pg.evaluate(() => window.scrollTo(0, 0)); await pg.waitForTimeout(300);
+    await pg.focus('#q'); await pg.evaluate(() => window.scrollTo(0, 1200)); await pg.waitForTimeout(500);
+    assert.ok(!(await pg.evaluate(() => document.body.classList.contains('cab-baja'))), 'con el buscador enfocado no se recoge');
+    await pg.evaluate(() => document.activeElement.blur()); await pg.evaluate(() => window.scrollTo(0, 900)); await pg.waitForTimeout(200); await pg.evaluate(() => window.scrollTo(0, 1300)); await pg.waitForTimeout(600);
+    assert.ok(await pg.evaluate(() => document.body.classList.contains('cab-baja')), 'al soltar el buscador vuelve a recogerse');
+    await ctx.close();
+  });
+});
+
+/* (5) objetivos táctiles */
+test('(5b) celular 390: lupa, «Categorías», «Ofertas», «Tienda», subcategorías de los rieles, teléfono de «Visítanos», «política de privacidad» y estrellas miden al menos 44 px de área de toque', async (t) => {
+  await conNavegador(t, async (b, base) => {
+    const { pg, ctx } = await abrirCon(b, base, '/', 390, 844);
+    for (const s of ['.buscador button', '.btn-menu', '.cats-movil a', '.mini-subs a', '#tienda a[href^="tel:"]', '#opiniones label a[href*="politica"]', '[data-estrellas] button']) {
+      const hs = await medirToque(pg, s);
+      assert.ok(hs.length > 0, 'no hay ' + s);
+      for (const x of hs) { assert.ok(x.alto >= 43.9, `«${s}» «${x.txt}» área de ${x.alto}px de alto`); assert.ok(x.ok, `«${s}» «${x.txt}» el sondeo a ±21 px no cae en el elemento`); if (s.includes('estrellas')) assert.ok(x.ancho >= 43.9, 'estrella ' + x.ancho); }
+    }
+    await ctx.close();
+    const c = await abrirCon(b, base, '/politica-de-privacidad/', 390, 844);
+    for (const s of ['.legal-indice a', 'main a[href^="mailto:"]']) {
+      const hs = await medirToque(c.pg, s); assert.ok(hs.length > 0, 'no hay ' + s);
+      for (const x of hs) { assert.ok(x.alto >= 43.9, `política «${s}» «${x.txt}» ${x.alto}px`); assert.ok(x.ok, `política «${s}» «${x.txt}» sondeo`); }
+    }
+    await c.ctx.close();
+  });
+});
+test('(5b) celular 390 con el aviso de cookies: «Más información» tiene 44 px de área y la franja no crece (la cuota del primer recuadro sigue sobre el aviso)', async (t) => {
+  await conNavegador(t, async (b, base) => {
+    for (const [w, h] of [[360, 740], [390, 844]]) {
+      const { pg, ctx } = await abrirCon(b, base, '/', w, h, false);
+      await pg.waitForSelector('.consent.ver', { timeout: 5000 });
+      const hs = await medirToque(pg, '.consent a'); assert.equal(hs.length, 1);
+      assert.ok(hs[0].alto >= 43.9, `«Más información» ${hs[0].alto}px`); assert.ok(hs[0].ok, 'sondeo');
+      await pg.evaluate(() => window.scrollTo(0, 0)); await pg.waitForTimeout(300);
+      const m = await pg.evaluate(() => { const c = document.querySelector('.consent').getBoundingClientRect(), q = document.querySelector('.mz-tile .et-cuota b').getBoundingClientRect(); return { consentH: c.height, consentT: c.top, cuotaB: q.bottom }; });
+      assert.ok(m.consentH <= 76, 'franja compacta ' + m.consentH);
+      if (m.cuotaB > m.consentT) { await pg.evaluate(() => window.scrollBy(0, 160)); await pg.waitForTimeout(300); }
+      const m2 = await pg.evaluate(() => ({ consentT: document.querySelector('.consent').getBoundingClientRect().top, cuotaB: document.querySelector('.mz-tile .et-cuota b').getBoundingClientRect().bottom }));
+      assert.ok(m2.cuotaB <= m2.consentT, `la cuota queda sobre el aviso ${w}x${h} ${JSON.stringify(m2)}`);
+      await ctx.close();
+    }
+  });
+});
+test('(5b) escritorio 1440: la franja del teléfono no crece (el min-height de 44 px es solo del celular)', async (t) => {
+  await conNavegador(t, async (b, base) => {
+    const { pg, ctx } = await abrirCon(b, base, '/', 1440, 900);
+    const hs = await pg.evaluate(() => [...document.querySelectorAll('.franja a[href^="tel:"]')].map(e => e.getBoundingClientRect().height));
+    for (const x of hs) assert.ok(x < 40, 'teléfono de la franja mide ' + x + ' px en escritorio');
+    await ctx.close();
+  });
+});
+
+/* (7) letra mínima */
+test('(7) letra de lectura de 14 px o más (migas, marca, «-27%», nota de precios, conteo de subcategoría) en celular y escritorio', async (t) => {
+  await conNavegador(t, async (b, base) => {
+    for (const [w, h] of [[390, 844], [1440, 900]]) for (const ruta of ['/', '/categoria/neveras-y-congeladores/', '/producto/nevera-prueba/', '/producto/lavadora-prueba/']) {
+      const { pg, ctx } = await abrirCon(b, base, ruta, w, h);
+      const m = await pg.evaluate(() => [...document.querySelectorAll('.migas, .migas a, .meta, .dto, .nota, .subcat small')].filter(e => e.getClientRects().length && e.textContent.trim()).map(e => [e.className || e.tagName, e.textContent.trim().slice(0, 20), parseFloat(getComputedStyle(e).fontSize)]));
+      for (const [c, txt, px] of m) assert.ok(px >= 14, `${ruta} ${w}: «${txt}» (${c}) ${px}px`);
       await ctx.close();
     }
   });

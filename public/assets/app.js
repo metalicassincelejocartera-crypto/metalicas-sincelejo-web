@@ -100,8 +100,9 @@
       if (Math.abs(d) > 8 || y < 90) ult = y;
     }
     window.addEventListener('scroll', function () { if (!esperando) { esperando = true; window.requestAnimationFrame(revisar); } }, { passive: true });
-    cab.addEventListener('focusin', function () { enfocado = true; poner(false); });
-    cab.addEventListener('focusout', function () { enfocado = false; });
+    // Solo el buscador mantiene la cabecera abierta: si el foco vuelve a «Mi pedido» al cerrar el cajón, la cabecera sigue recogiéndose al bajar.
+    cab.addEventListener('focusin', function (e) { if (e.target.closest && e.target.closest('.buscador')) { enfocado = true; poner(false); } });
+    cab.addEventListener('focusout', function (e) { if (e.target.closest && e.target.closest('.buscador')) enfocado = false; });
     var cambio = function () { if (!movil.matches) poner(false); };
     if (movil.addEventListener) movil.addEventListener('change', cambio); else if (movil.addListener) movil.addListener(cambio);
   }
