@@ -197,8 +197,9 @@ function marcaHTML() {
   return `<span class="marca-txt"><strong>${esc(T.nombreCorto)}</strong><span>${esc(T.lema)}</span></span>`;
 }
 function redesHTML() {
-  const r = T.redes || {}, ic = { facebook: 'fb', instagram: 'ig', tiktok: 'tt', youtube: 'yt' };
-  return Object.keys(ic).filter(k => r[k]).map(k => `<a href="${esc(r[k])}" target="_blank" rel="noopener" aria-label="${k}"><svg class="ico"><use href="#i-${ic[k]}"/></svg></a>`).join('');
+  const r = T.redes || {}, ic = { facebook: ['fb', 'Facebook'], instagram: ['ig', 'Instagram'], tiktok: ['tt', 'TikTok'], youtube: ['yt', 'YouTube'] };
+  // Icono + nombre visible (antes era solo el icono, sin nombre para quien no lo reconoce ni para el lector de pantalla)
+  return Object.keys(ic).filter(k => r[k]).map(k => `<a href="${esc(r[k])}" target="_blank" rel="noopener" aria-label="${ic[k][1]} de ${esc(T.nombre)}"><svg class="ico" aria-hidden="true"><use href="#i-${ic[k][0]}"/></svg><span class="red-txt">${ic[k][1]}</span></a>`).join('');
 }
 const icono = (id, cls) => `<svg class="${cls || 'ico'}" aria-hidden="true"><use href="#d-${esc(id)}"/></svg>`;
 function riel(items, id) {
@@ -328,6 +329,20 @@ function migas(items) {
   const html = '<nav class="migas" aria-label="Ruta"><ol>' + items.map((it, i) => i < items.length - 1 ? `<li><a href="${esc(it[1])}">${esc(it[0])}</a></li>` : `<li aria-current="page">${esc(it[0])}</li>`).join('') + '</ol></nav>';
   const schema = { '@type': 'BreadcrumbList', itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it[0], item: DOM + it[1] })) };
   return { html, schema };
+}
+
+/* ---------- Título de Google de una ficha ---------- */
+// Termina siempre en « | Almacén Metálicas Sincelejo» (la marca corta se confunde con artículos metálicos) y cabe en ≈65 caracteres:
+// si el nombre no cabe se acorta SIN cortar palabras (y se quita «a crédito» antes que parte del nombre).
+const TITULO_MAX = 65, TITULO_SUFIJO = ` | ${T.nombre}`;
+function tituloProducto(nombre, marca) {
+  const cupo = TITULO_MAX - TITULO_SUFIJO.length;
+  const conMarca = marca && !sinTilde(nombre).includes(sinTilde(marca)) ? `${nombre} ${marca}` : nombre;
+  for (const t of [`${conMarca} a crédito`, conMarca, `${nombre} a crédito`, nombre]) if (t.length <= cupo) return t + TITULO_SUFIJO;
+  let t = nombre.slice(0, cupo + 1);
+  t = t.slice(0, t.lastIndexOf(' ') > 0 ? t.lastIndexOf(' ') : cupo);
+  t = t.replace(/[\s,;:.\-–]+$/, '').replace(/(\s+(de|del|con|y|e|para|a|en|por|x|sin|la|el|los|las|un|una))+$/i, '');
+  return t + TITULO_SUFIJO;
 }
 
 /* ---------- Página de producto ---------- */
@@ -586,7 +601,7 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
 
   /* --- Buscador --- */
   escribir('buscar/index.html', pagina({
-    titulo: `Buscar productos | ${T.nombreCorto}`, descripcion: `Busca electrodomésticos y muebles en ${T.nombre}.`, url: '/buscar/', noindex: true, schema: [negocio()],
+    titulo: `Buscar productos${TITULO_SUFIJO}`, descripcion: `Busca electrodomésticos y muebles en ${T.nombre}.`, url: '/buscar/', noindex: true, schema: [negocio()],
     cuerpo: `<div class="envoltura">${migas([['Inicio', '/'], ['Buscar', '/buscar/']]).html}</div>` + htmlListado({ h1: 'Buscar productos', intro: '', chips: '', items: [], actual: 1, base: '/buscar/', alcance: { buscar: true } }),
     bodyAttrs: 'data-pagina="buscar"'
   }));
@@ -601,7 +616,7 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
     const mismos = d.items.filter(x => x !== p && x.subSlug === p.subSlug);
     const relacionados = [...mismos, ...d.items.filter(x => x !== p && x.subSlug !== p.subSlug)].slice(0, 10);
     const c = cuota(p);
-    const titulo = `${p.nombre}${p.marca && !sinTilde(p.nombre).includes(sinTilde(p.marca)) ? ' ' + p.marca : ''} a crédito en Sincelejo | ${T.nombreCorto}`;
+    const titulo = tituloProducto(p.nombre, p.marca);
     const desc = `${p.nombre} en ${T.direccion.ciudad}: ${pesos(precioVigente(p))} de contado${c ? ` o ${pesos(c)} al mes × ${p.meses}` : ''}. Crédito directo y domicilio en Sucre y Córdoba. Cotiza por WhatsApp.`;
     const cuerpo = `<div class="envoltura">${m.html}<div class="pagina-producto" data-detalle-producto data-slug="${esc(p.slug)}">${detalleHTML(p)}</div></div>` +
       (relacionados.length ? `<section class="seccion"><div class="envoltura"><div class="titulo-sec"><div><h2>También te puede interesar</h2></div><a class="btn btn-ver" href="${p.subUrl}">Ver todo en ${esc(conSubs(d) ? p.sub : p.dept)}</a></div>${riel(relacionados, 'riel-rel')}</div></section>` : '');
@@ -620,7 +635,7 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
 
   /* --- 404 --- */
   escribir('404.html', pagina({
-    titulo: `Página no encontrada | ${T.nombreCorto}`, descripcion: 'Esta página no existe.', url: '/404', schema: [negocio()], noindex: true,
+    titulo: `Página no encontrada${TITULO_SUFIJO}`, descripcion: 'Esta página no existe.', url: '/404', schema: [negocio()], noindex: true,
     cuerpo: `<section class="seccion"><div class="envoltura" style="text-align:center;max-width:640px"><h1 style="font-family:var(--f-disp);font-size:40px;letter-spacing:-.03em">No encontramos esta página</h1><p>Puede que el producto ya no esté publicado. Mira los departamentos o pregúntale a un asesor.</p><div class="deptos" style="margin:24px 0">${DEPTOS_HTML}</div><p style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn btn-azul" href="/">Ir al inicio</a><a class="btn btn-wa" href="https://wa.me/${(T.whatsapp || {}).ventas}" target="_blank" rel="noopener">Escribir por WhatsApp</a></p></div></section>`,
     bodyAttrs: 'data-pagina="404"'
   }));
