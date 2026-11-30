@@ -30,6 +30,7 @@ vm.runInContext(fs.readFileSync(path.join(PUB, 'assets/portada.js'), 'utf8'), ct
 const T = ctx.window.TIENDA;
 const MS = ctx.window.MS;
 const PORTADA = ctx.window.PORTADA;
+const { cuotaDesdeSegura, productoCuotaDesde, cuentaParaCuotaDesde } = require('./scripts/cuota-desde.js');   // regla única de «Cuotas desde» (franja, mosaicos e intros)
 const { esc, pesos, sinTilde, slug, enOferta, precioVigente, cuota, descuento, tarjeta, ORDENES, fondo } = MS;
 const DOM = (process.env.DOMINIO || T.dominio).replace(/\/$/, '');
 const POR_PAGINA = T.productosPorPagina || 24;
@@ -437,7 +438,12 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
   // Portada: una sola, con el producto destacado en grande (sin carrusel)
   const destacado = ofertas.find(p => p.imgs.length) || conFoto[0];
   const etiqueta = MS.etiqueta;
-  const cuotaMin = Math.min(...productos.map(cuota).filter(Boolean)) || 0;
+  const cuotaMin = cuotaDesdeSegura(productos);   // null → la franja no se muestra
+  { // Aviso (no falla el build): una cifra con pocos productos válidos es frágil
+    const validos = productos.filter(cuentaParaCuotaDesde).length;
+    if (!cuotaMin) console.warn('⚠ Cuotas desde: ningún producto válido (con foto, crédito confirmado, plazo coherente y contado ≥ piso); la franja de portada no se muestra.');
+    else if (validos < 3) { const f = productoCuotaDesde(productos).producto; console.warn(`⚠ Cuotas desde: solo ${validos} producto(s) válido(s); la cifra (${pesos(cuotaMin)}) la fija «${f.nombre}». Revisa que su crédito sea correcto.`); }
+  }
   const heroVisual = destacado
     ? `<a class="hero-prod" href="${destacado.url}" data-entrar="2" data-portada><span class="hero-foto"><img src="${esc(destacado.imgs[0])}" alt="${esc(destacado.nombre)}" width="560" height="560" fetchpriority="high"></span>
       <span class="hero-info">${descuento(destacado) >= 10 ? `<span class="dto-tag">-${descuento(destacado)}% hoy</span>` : ''}<span class="hero-nombre">${esc(destacado.nombre)}</span>${etiqueta(destacado, 'grande')}${cuota(destacado) ? '<span class="sin-banco">Sin banco</span>' : ''}<span class="hero-ver">Ver producto <svg class="ico"><use href="#i-flecha"/></svg></span></span></a>`
@@ -449,9 +455,11 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
     <div class="hero-txt"><h1 data-entrar="0">${PORTADA.titularHtml(CAMP)}</h1>
     <p data-entrar="1">${esc(CAMP.subtitulo)}</p>
     <p class="hero-vende" data-entrar="1">Electrodomésticos y muebles a crédito directo en Sincelejo</p>
-    <div class="ctas" data-entrar="1"><a class="btn btn-rojo" href="#departamentos">Ver productos</a><a class="btn btn-borde-claro" href="https://wa.me/{{WA_VENTAS}}?text=Hola%2C%20quiero%20saber%20c%C3%B3mo%20sacar%20un%20cr%C3%A9dito" target="_blank" rel="noopener" data-wa="ventas" data-origen="portada" data-wa-portada>Pregunta por tu crédito</a></div>
-    ${cuotaMin ? `<p class="hero-desde" data-entrar="2">Cuotas desde <b>${pesos(cuotaMin)}</b> al mes</p>` : ''}</div>
+    <div class="ctas" data-entrar="1"><a class="btn btn-rojo" href="#departamentos">Ver productos</a><a class="btn btn-borde-claro" href="https://wa.me/{{WA_VENTAS}}?text=Hola%2C%20quiero%20saber%20c%C3%B3mo%20sacar%20un%20cr%C3%A9dito" target="_blank" rel="noopener" data-wa="ventas" data-origen="portada" data-wa-portada>Pregunta por tu crédito</a></div></div>
     <div class="hero-vis">${heroVisual}<span class="sello" aria-label="Más de {{ANIOS}} años en Sucre"><span class="sello-in"><small>Más de</small><b>{{ANIOS}}</b><small>años en Sucre</small></span></span></div></div>`;
+
+  // Franja propia bajo el hero (fuera de .hero-txt y de la tarjeta del producto): así no se lee como si fuera del producto de la tarjeta
+  const FRANJA_CUOTAS = cuotaMin ? `<p class="franja-cuotas"><span class="envoltura">Productos seleccionados con cuota confirmada desde <b>${pesos(cuotaMin)}</b> al mes. La cuota de cada producto puede variar: mírala antes de decidir.</span></p>` : '';
 
   // Cinta de entregas reales bajo la portada: prueba social apenas entra el cliente
   const TICKER = entregas.length >= 3 ? (() => {
@@ -462,8 +470,8 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
 
   const DEPTOS_HTML = arbol.map(d => {
     const conImg = d.items.find(p => p.imgs.length);
-    const cuotas = d.items.map(cuota).filter(Boolean);
-    const desde = cuotas.length ? `Cuotas desde <b>${pesos(Math.min(...cuotas))}</b>` : `Desde <b>${pesos(Math.min(...d.items.map(precioVigente)))}</b>`;
+    const cuotaD = cuotaDesdeSegura(d.items);
+    const desde = cuotaD ? `Cuota confirmada desde <b>${pesos(cuotaD)}</b>` : `Desde <b>${pesos(Math.min(...d.items.map(precioVigente)))}</b>`;
     return `<a class="depto${conImg ? '' : ' sin-img'}" href="${d.url}"><span class="depto-txt"><strong>${esc(d.nombre)}</strong><small>${desde}</small></span><span class="depto-img">${conImg ? `<img src="${esc(conImg.imgs[0])}" alt="" width="320" height="320" loading="lazy">` : icono(d.icono, 'depto-ico')}</span></a>`;
   }).join('');
 
@@ -520,7 +528,7 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
       { '@type': 'ItemList', name: 'Departamentos', itemListElement: arbol.map((d, n) => ({ '@type': 'ListItem', position: n + 1, url: DOM + d.url, name: d.nombre })) }
     ]
   };
-  escribir('index.html', fichas(PLANTILLA, { SCHEMA_ORG: ld(schemaInicio), SLIDER, CAMPANA_CINTA: CINTA_CAMPANA, CAMPANA_ID: CAMP.id, CAMPANA_TEMA: CAMP.tema, DEPTOS: DEPTOS_HTML, OFERTAS, NEGOCIO, RIELES, PASOS, ENTREGAS, FAQ_HTML: faqHTML, TICKER }));
+  escribir('index.html', fichas(PLANTILLA, { SCHEMA_ORG: ld(schemaInicio), SLIDER, FRANJA_CUOTAS, CAMPANA_CINTA: CINTA_CAMPANA, CAMPANA_ID: CAMP.id, CAMPANA_TEMA: CAMP.tema, DEPTOS: DEPTOS_HTML, OFERTAS, NEGOCIO, RIELES, PASOS, ENTREGAS, FAQ_HTML: faqHTML, TICKER }));
 
   /* --- Departamentos y categorías (con paginación) --- */
   const urlsListado = [];
@@ -542,14 +550,14 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
   }
   for (const d of arbol) {
     const marcas = [...new Set(d.items.map(p => p.marca).filter(Boolean))].slice(0, 5);
-    const cuotas = d.items.map(cuota).filter(Boolean);
+    const cuotaD = cuotaDesdeSegura(d.items);
     const chip = (s, activo) => `<a class="subcat${activo ? ' activa' : ''}" href="${urlSub(d, s)}"${activo ? ' aria-current="page"' : ''}>${esc(s.nombre)} <small>${s.items.length}</small></a>`;
     const chipsDept = conSubs(d) ? `<a class="subcat activa" href="${d.url}" aria-current="page">Todo <small>${d.items.length}</small></a>` + d.subs.map(s => chip(s, false)).join('') : '';
     generarListado({
       base: d.url, titulo: `${d.nombre} a crédito en Sincelejo | ${T.nombre}`,
       descripcion: `${d.nombre} en ${T.direccion.ciudad} con crédito directo y entrega a domicilio. ${d.items.length} opciones${marcas.length ? ': ' + marcas.join(', ') : ''}.`,
       h1: `${d.nombre} en Sincelejo`,
-      intro: `${d.descripcion ? esc(d.descripcion) + ' ' : ''}${d.items.length} ${d.items.length === 1 ? 'producto' : 'productos'}${cuotas.length ? `, cuotas desde ${pesos(Math.min(...cuotas))} al mes` : ''}. Crédito directo y domicilio en Sucre y Córdoba (sujeto a cobertura).`,
+      intro: `${d.descripcion ? esc(d.descripcion) + ' ' : ''}${d.items.length} ${d.items.length === 1 ? 'producto' : 'productos'}${cuotaD ? `, cuotas confirmadas desde ${pesos(cuotaD)} al mes` : ''}. Crédito directo y domicilio en Sucre y Córdoba (sujeto a cobertura).`,
       chips: chipsDept, items: d.items, alcance: { dept: d.slug }, migasItems: [['Inicio', '/'], [d.nombre, d.url]]
     });
     if (conSubs(d)) for (const s of d.subs) {

@@ -654,8 +654,9 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
 
 /* ---------- Impacto al entrar (nov 2026): sello 30 años, cuota desde y cinta de entregas ---------- */
 .hero-vis{position:relative;min-width:0}
-.hero-desde{margin-top:20px;font-size:16px;color:#DCDDF6}
-.hero-desde b{font-family:var(--f-disp);font-weight:800;font-size:24px;letter-spacing:-.02em;color:var(--sol);margin:0 2px}
+.franja-cuotas{margin:0;background:var(--blanco);color:var(--ink-2);border-bottom:1px solid var(--linea);font-size:15px;line-height:1.45;padding:12px 0}
+.franja-cuotas .envoltura{display:block;max-width:var(--ancho)}
+.franja-cuotas b{font-family:var(--f-disp);font-weight:800;font-size:17px;letter-spacing:-.01em;color:var(--azul);margin:0 1px}
 .sello{position:absolute;top:-34px;right:-18px;z-index:2;width:124px;height:124px;border-radius:50%;background:var(--rojo);color:#fff;display:grid;place-items:center;
   box-shadow:0 14px 30px -10px rgba(120,6,14,.65);transform:rotate(-10deg);animation:sellar .55s var(--ease-out) .5s both;pointer-events:none}
 .sello-in{width:calc(100% - 12px);height:calc(100% - 12px);border-radius:50%;border:2px dashed rgba(255,255,255,.7);display:grid;place-content:center;justify-items:center;text-align:center;line-height:1}
@@ -683,8 +684,8 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
 }
 @media (max-width:980px){ .sello{top:-26px;right:-6px} }
 @media (max-width:760px){
-  .hero-desde{margin-top:14px;font-size:14.5px}
-  .hero-desde b{font-size:20px}
+  .franja-cuotas{font-size:14px;line-height:1.4;padding:10px 0}
+  .franja-cuotas b{font-size:16px}
   .sello{width:84px;height:84px;top:-30px;right:-4px}
   .sello b{font-size:30px}
   .sello small{font-size:8.5px}
@@ -718,7 +719,6 @@ body[data-tema="padre"]{--camp-fondo:#0F3A6B;--camp-acento:#7CC4FF;--camp-acento
 body[data-tema="amistad"]{--camp-fondo:#5B21B6;--camp-acento:#FFD21F;--camp-acento-txt:#111}
 body[data-tema="prima"]{--camp-fondo:#1B1D63;--camp-acento:#43F08A;--camp-acento-txt:#04301A}
 .portada{background:var(--camp-fondo)}
-body[data-tema]:not([data-tema="normal"]) .hero-desde b{color:var(--camp-acento)}
 @keyframes latido-camp{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 @keyframes barrido-camp{to{transform:translateX(100%)}}
 .camp-cinta{position:relative;overflow:hidden;background:var(--azul-900);color:#fff;display:flex;gap:8px 14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:9px 16px;font-size:14px}
@@ -851,11 +851,10 @@ body[data-tema]:not([data-tema="normal"]) .hero-desde b{color:var(--camp-acento)
   .hero-txt{display:contents}
   .hero-txt>*{margin:0!important}
   .hero-txt h1{order:1;font-size:clamp(32px,9vw,38px);line-height:1}
-  .hero-txt>p:not(.hero-vende):not(.hero-desde){order:2;font-size:15px}
+  .hero-txt>p:not(.hero-vende){order:2;font-size:15px}
   .hero-txt>p.hero-vende{order:3;font-size:15px;line-height:1.25}
   .hero-vis{order:4;margin-top:22px}
   .hero-txt>.ctas{order:5;margin-top:6px!important}
-  .hero-txt>.hero-desde{order:6}
   .sello{top:-24px}
   .hero-prod{grid-template-columns:104px 1fr;gap:10px}
   .hero-nombre{font-size:16px}
