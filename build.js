@@ -446,7 +446,7 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
   }
   const heroVisual = destacado
     ? `<a class="hero-prod" href="${destacado.url}" data-entrar="2" data-portada><span class="hero-foto"><img src="${esc(destacado.imgs[0])}" alt="${esc(destacado.nombre)}" width="560" height="560" fetchpriority="high"></span>
-      <span class="hero-info">${descuento(destacado) >= 10 ? `<span class="dto-tag">-${descuento(destacado)}% hoy</span>` : ''}<span class="hero-nombre">${esc(destacado.nombre)}</span>${etiqueta(destacado, 'grande')}${cuota(destacado) ? '<span class="sin-banco">Sin banco</span>' : ''}<span class="hero-ver">Ver producto <svg class="ico"><use href="#i-flecha"/></svg></span></span></a>`
+      <span class="hero-info">${descuento(destacado) >= 10 ? `<span class="dto-tag">-${descuento(destacado)}% hoy</span>` : ''}<span class="hero-nombre">${esc(destacado.nombre)}</span>${etiqueta(destacado, 'grande')}${cuota(destacado) ? '<span class="sin-banco">Crédito directo del almacén</span>' : ''}<span class="hero-ver">Ver producto <svg class="ico"><use href="#i-flecha"/></svg></span></span></a>`
     : `<div class="hero-prod hero-tienda" data-entrar="2"><img src="/img/fachada-recorte.jpg" alt="Fachada de {{NOMBRE}} en Sincelejo, Sucre" width="592" height="360" fetchpriority="high"></div>`;
   // Campaña vigente al compilar (lo que ve Google y quien no tiene JavaScript); el navegador la recalcula al cargar (app.js › iniciarCampana)
   const CAMP = PORTADA.campanaVigente(new Date(), PORTADA.desdeFirestore(docsCampanas, new Date(Date.now() - 5 * 3600000).getUTCFullYear()));

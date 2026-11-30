@@ -632,7 +632,7 @@
   function htmlPortada(p) {
     var d = M.descuento(p);
     return '<span class="hero-foto"><img src="' + esc(p.imgs[0]) + '" alt="' + esc(p.nombre) + '" width="560" height="560"></span>' +
-      '<span class="hero-info">' + (d >= 10 ? '<span class="dto-tag">-' + d + '% hoy</span>' : '') + '<span class="hero-nombre">' + esc(p.nombre) + '</span>' + M.etiqueta(p, 'grande') + (M.cuota(p) ? '<span class="sin-banco">Sin banco</span>' : '') + '<span class="hero-ver">Ver producto <svg class="ico"><use href="#i-flecha"/></svg></span></span>';
+      '<span class="hero-info">' + (d >= 10 ? '<span class="dto-tag">-' + d + '% hoy</span>' : '') + '<span class="hero-nombre">' + esc(p.nombre) + '</span>' + M.etiqueta(p, 'grande') + (M.cuota(p) ? '<span class="sin-banco">Crédito directo del almacén</span>' : '') + '<span class="hero-ver">Ver producto <svg class="ico"><use href="#i-flecha"/></svg></span></span>';
   }
   function iniciarPortada(catalogo) {
     var a = $('[data-portada]'); if (!a || !window.PORTADA) return;

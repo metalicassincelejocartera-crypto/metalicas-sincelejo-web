@@ -77,12 +77,12 @@ test('(5) el título de departamentos y categorías termina en «Almacén Metál
   assert.ok(n >= 2);
 });
 
-test('(1) la portada dice qué se vende, fuera del titular de la campaña, y pone «Sin banco» junto a la cuota', () => {
+test('(1) la portada dice qué se vende, fuera del titular de la campaña, y pone «Crédito directo del almacén» junto a la cuota', () => {
   const h = salida('index.html');
   const hero = h.slice(h.indexOf('class="hero envoltura"'));
   assert.match(hero, /<p class="hero-vende"[^>]*>Electrodomésticos y muebles a crédito directo en Sincelejo<\/p>/);
   assert.ok(!/<h1[^>]*>[^<]*Electrodomésticos y muebles/.test(h), 'el H1 es de la campaña');
-  assert.match(hero, /class="sin-banco"[^>]*>Sin banco</);
+  assert.match(hero, /class="sin-banco"[^>]*>Crédito directo del almacén</);
 });
 
 test('(4) «¡Lo quiero!» es la acción principal igual en la barra fija y en el botón grande; «Agregar a mi pedido» es secundaria', () => {
@@ -144,7 +144,7 @@ test('app.js mide el aviso con ResizeObserver mientras está visible', () => {
   assert.match(a, /\.observe\(c\)/);
   assert.match(a, /\.disconnect\(\)/, 'deja de observar al ocultarse');
 });
-test('portada en celular con el aviso visible: la cuota y «Sin banco» se ven y el WhatsApp flotante no las tapa (390x844 y 360x740)', async (t) => {
+test('portada en celular con el aviso visible: la cuota y «Crédito directo del almacén» se ven y el WhatsApp flotante no las tapa (390x844 y 360x740)', async (t) => {
   let chromium; try { ({ chromium } = require('playwright')); } catch (e) { return t.skip('playwright no disponible'); }
   const exe = process.env.CHROME_PATH || undefined;
   let b; try { b = await chromium.launch({ executablePath: exe, args: ['--no-sandbox'] }); } catch (e) { return t.skip('sin navegador'); }
@@ -162,11 +162,11 @@ test('portada en celular con el aviso visible: la cuota y «Sin banco» se ven y
       const dentro = `${w}x${h} ${JSON.stringify(m)}`;
       assert.ok(m.consent, 'aviso visible ' + dentro);
       assert.ok(m.cuota.b <= m.consent.t, 'cuota sobre el aviso ' + dentro);
-      assert.ok(m.sb.b <= m.consent.t, '«Sin banco» sobre el aviso ' + dentro);
+      assert.ok(m.sb.b <= m.consent.t, '«Crédito directo del almacén» sobre el aviso ' + dentro);
       assert.ok(m.consent.b - m.consent.t <= 76, 'aviso compacto ' + dentro);
       assert.ok(m.solo.b - m.solo.t >= 44 && m.si.b - m.si.t >= 44, 'objetivos de 44 px ' + dentro);
       const cruza = (a, c) => a && c && a.l < c.r && a.r > c.l && a.t < c.b && a.b > c.t;
-      assert.ok(!cruza(m.flot, m.cuota) && !cruza(m.flot, m.sb) && !cruza(m.flot, m.sello), 'el flotante no se monta sobre la cuota, el sello ni «Sin banco» ' + dentro);
+      assert.ok(!cruza(m.flot, m.cuota) && !cruza(m.flot, m.sb) && !cruza(m.flot, m.sello), 'el flotante no se monta sobre la cuota, el sello ni «Crédito directo del almacén» ' + dentro);
       await ctx.close();
     }
   } finally { await b.close(); srv.close(); }
