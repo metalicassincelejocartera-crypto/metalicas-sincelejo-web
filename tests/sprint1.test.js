@@ -77,12 +77,11 @@ test('(5) el título de departamentos y categorías termina en «Almacén Metál
   assert.ok(n >= 2);
 });
 
-test('(1) la portada dice qué se vende, fuera del titular de la campaña, y pone «Crédito directo del almacén» junto a la cuota', () => {
+test('(1) la portada dice qué se vende, fuera del titular de la campaña (la pastilla «Crédito directo del almacén» de cada recuadro con cuota la prueba tests/mosaico-pagina.test.js)', () => {
   const h = salida('index.html');
   const hero = h.slice(h.indexOf('class="hero envoltura"'));
   assert.match(hero, /<p class="hero-vende"[^>]*>Electrodomésticos y muebles a crédito directo en Sincelejo<\/p>/);
   assert.ok(!/<h1[^>]*>[^<]*Electrodomésticos y muebles/.test(h), 'el H1 es de la campaña');
-  assert.match(hero, /class="sin-banco"[^>]*>Crédito directo del almacén</);
 });
 
 test('(4) «¡Lo quiero!» es la acción principal igual en la barra fija y en el botón grande; «Agregar a mi pedido» es secundaria', () => {
@@ -144,30 +143,4 @@ test('app.js mide el aviso con ResizeObserver mientras está visible', () => {
   assert.match(a, /\.observe\(c\)/);
   assert.match(a, /\.disconnect\(\)/, 'deja de observar al ocultarse');
 });
-test('portada en celular con el aviso visible: la cuota y «Crédito directo del almacén» se ven y el WhatsApp flotante no las tapa (390x844 y 360x740)', async (t) => {
-  let chromium; try { ({ chromium } = require('playwright')); } catch (e) { return t.skip('playwright no disponible'); }
-  const exe = process.env.CHROME_PATH || undefined;
-  let b; try { b = await chromium.launch({ executablePath: exe, args: ['--no-sandbox'] }); } catch (e) { return t.skip('sin navegador'); }
-  const http = require('http');
-  const raiz = path.join(DIST, 'salida');
-  const srv = http.createServer((q, r) => { let f = path.join(raiz, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html'); if (!fs.existsSync(f)) { r.statusCode = 404; return r.end(); } const ext = path.extname(f); r.setHeader('content-type', { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' }[ext] || 'application/octet-stream'); r.end(fs.readFileSync(f)); });
-  await new Promise(ok => srv.listen(0, ok));
-  try {
-    for (const [w, h] of [[390, 844], [360, 740]]) {
-      const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
-      const pg = await ctx.newPage();
-      await pg.goto(`http://localhost:${srv.address().port}/`, { waitUntil: 'load' });
-      await pg.waitForTimeout(1200);
-      const m = await pg.evaluate(() => { const R = q => { const x = document.querySelector(q); if (!x) return null; const r = x.getBoundingClientRect(); return { t: r.top, b: r.bottom, l: r.left, r: r.right }; }; return { vh: innerHeight, consent: R('.consent'), cuota: R('.hero .et-cuota'), sb: R('.hero .sin-banco'), flot: R('.flotante'), sello: R('.sello'), solo: R('[data-consent-no]'), si: R('[data-consent-si]') }; });
-      const dentro = `${w}x${h} ${JSON.stringify(m)}`;
-      assert.ok(m.consent, 'aviso visible ' + dentro);
-      assert.ok(m.cuota.b <= m.consent.t, 'cuota sobre el aviso ' + dentro);
-      assert.ok(m.sb.b <= m.consent.t, '«Crédito directo del almacén» sobre el aviso ' + dentro);
-      assert.ok(m.consent.b - m.consent.t <= 76, 'aviso compacto ' + dentro);
-      assert.ok(m.solo.b - m.solo.t >= 44 && m.si.b - m.si.t >= 44, 'objetivos de 44 px ' + dentro);
-      const cruza = (a, c) => a && c && a.l < c.r && a.r > c.l && a.t < c.b && a.b > c.t;
-      assert.ok(!cruza(m.flot, m.cuota) && !cruza(m.flot, m.sb) && !cruza(m.flot, m.sello), 'el flotante no se monta sobre la cuota, el sello ni «Crédito directo del almacén» ' + dentro);
-      await ctx.close();
-    }
-  } finally { await b.close(); srv.close(); }
-});
+// La prueba «portada en celular con el aviso de cookies» pasó a tests/mosaico-pagina.test.js (ahora la cuota que debe verse es la del primer producto del mosaico).

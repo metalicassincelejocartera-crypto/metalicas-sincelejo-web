@@ -73,31 +73,96 @@ window.PORTADA = (function () {
 
   function descuento(p) { return (p.promo != null && p.promo > 0 && p.promo < p.contado) ? Math.round((1 - p.promo / p.contado) * 100) : 0; }
 
-  // Nivel 1: con foto y oferta >= umbral; nivel 2: con foto y destacado; nivel 3: todo lo que tenga foto
-  function candidatosPortada(productos) {
-    var conFoto = (productos || []).filter(function (p) { return p.imgs && p.imgs.length; });
-    var ofertas = conFoto.filter(function (p) { return descuento(p) >= UMBRAL_OFERTA; });
-    if (ofertas.length) return ofertas;
-    var destacados = conFoto.filter(function (p) { return p.destacado === true; });
-    return destacados.length ? destacados : conFoto;
+  /* ── Mosaico de la portada: los productos reales con mejores fotos ──
+     Una sola regla, pura, que usan build.js (HTML prerenderizado), el navegador (rotación en cada visita) y tests/mosaico.test.js.
+     Julio la controla desde el panel (Catálogo): «Destacado» fija un producto, «Orden en portada» ordena los fijados y «No mostrar en portada» lo excluye.
+     Sin eso, entran solas las mejores fotos del catálogo. Todos los umbrales están aquí, en un solo lugar. */
+  var MOSAICO = {
+    N: 5,               // productos que se muestran
+    GRUPO: 12,          // candidatos que el navegador conserva para rotar entre visitas
+    LADO_MIN: 300,      // px: el lado menor de la foto no puede ser menor (se vería borrosa). El panel guarda las fotos con 600 px en el lado largo, así que una nevera vertical mide ~340 de ancho: con 400 saldrían todas
+    LADO_MAYOR_MIN: 500,// px: el lado mayor debe estar cerca de los 600 px que guarda el panel; una foto más chica se ve pixelada en el recuadro grande
+    ASPECTO_MAX: 2,     // proporción máxima ancho:alto o alto:ancho (más extrema deja el producto diminuto dentro del recuadro)
+    PRECIO_REF: 400000, // contado vigente desde el cual el producto suma como «artículo de crédito» (un parlante o un ventilador no representan lo que vende el almacén)
+    BYTES_MIN: 5000,    // peso ínfimo: foto casi vacía o rota
+    BYTES_MAX: 400000,  // peso excesivo: tarda demasiado en llegar al celular
+    VARIACION: 1.5      // azar en la clasificación para que las visitas no repitan siempre los mismos
+  };
+  function idDe(p) { return p.id != null ? String(p.id) : String(p.slug); }
+  function tieneFoto(p) { return !!(p && p.imgs && p.imgs.length && p.imgs[0]); }
+  function entero1a99(n) { return typeof n === 'number' && n % 1 === 0 && n >= 1 && n <= 99; }
+  function medidas(p) { var a = Number(p.ancho), h = Number(p.alto), b = Number(p.bytes); return { ancho: a > 0 ? a : 0, alto: h > 0 ? h : 0, bytes: b > 0 ? b : 0 }; }
+  // 'buena' | 'mala' (se descarta) | 'desconocida' (falta ancho, alto o peso: no se descarta, pero baja de prioridad)
+  function calidadFoto(p) {
+    var m = medidas(p), mala = false;
+    if (m.ancho && m.alto && (Math.min(m.ancho, m.alto) < MOSAICO.LADO_MIN || Math.max(m.ancho, m.alto) < MOSAICO.LADO_MAYOR_MIN || Math.max(m.ancho, m.alto) / Math.min(m.ancho, m.alto) > MOSAICO.ASPECTO_MAX)) mala = true;
+    if (m.bytes && (m.bytes < MOSAICO.BYTES_MIN || m.bytes > MOSAICO.BYTES_MAX)) mala = true;
+    return mala ? 'mala' : (m.ancho && m.alto && m.bytes ? 'buena' : 'desconocida');
   }
-
-  function sacar(lista, azar) { return lista[Math.min(lista.length - 1, Math.floor(azar() * lista.length))]; }
-
-  // departamento (opcional): protagonista de la campaña; si tiene productos con foto, salen de ahí (con los mismos niveles); si no, rota como siempre
-  function elegirProducto(productos, ultimo, azar, departamento) {
-    var cand = departamento ? candidatosPortada((productos || []).filter(function (p) { return p.dept === departamento; })) : [];
-    if (!cand.length) cand = candidatosPortada(productos);
-    if (!cand.length) return null;
-    var ud = ultimo && ultimo.dept, ui = ultimo && ultimo.id;
-    var otros = cand.filter(function (p) { return p.dept !== ud; });
-    if (otros.length) {
-      var depts = otros.map(function (p) { return p.dept; }).filter(function (d, i, a) { return a.indexOf(d) === i; });
-      var d = sacar(depts, azar);
-      return sacar(otros.filter(function (p) { return p.dept === d; }), azar);
+  // Más puntos = mejor: oferta ≥ umbral, crédito confirmado con cuota real, más de una foto y foto más grande
+  function puntaje(p) {
+    var s = 0, d = descuento(p), m = medidas(p);
+    if (d >= UMBRAL_OFERTA) s += 3 + Math.min(d, 40) / 40;
+    if (!p.estimado && p.credito > 0 && p.meses > 0) s += 2;
+    if (p.imgs && p.imgs.length > 1) s += 1;
+    if ((p.promo > 0 && p.promo < p.contado ? p.promo : p.contado) >= MOSAICO.PRECIO_REF) s += 1;
+    s += m.ancho && m.alto ? Math.min(Math.min(m.ancho, m.alto), 1200) / 1200 * 1.5 : -1.5;
+    return s;
+  }
+  function barajar(lista, azar) { var a = lista.slice(), i, j, t; for (i = a.length - 1; i > 0; i--) { j = Math.floor(azar() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function porPuntaje(lista, azar) {
+    return lista.map(function (p) { return { p: p, s: puntaje(p) + (azar() - 0.5) * MOSAICO.VARIACION }; })
+      .sort(function (a, b) { return (b.s - a.s) || (idDe(a.p) < idDe(b.p) ? -1 : 1); }).map(function (x) { return x.p; });
+  }
+  // Fijados (destacado con foto, sin «no mostrar»): primero los numerados (menor primero), luego por la regla automática
+  function ordenFijados(fijados) {
+    return fijados.slice().sort(function (a, b) {
+      var oa = entero1a99(a.portadaOrden) ? a.portadaOrden : 100, ob = entero1a99(b.portadaOrden) ? b.portadaOrden : 100;
+      return (oa - ob) || (puntaje(b) - puntaje(a)) || (idDe(a) < idDe(b) ? -1 : 1);
+    });
+  }
+  // Completa con automáticos: un producto por departamento hasta donde alcancen los departamentos y luego los mejores que queden; sin repetir los de la visita anterior si hay otros
+  function elegirAutomaticos(base, fijados, k, ultimo, azar) {
+    if (k <= 0) return [];
+    var cand = base.filter(function (p) { return p.destacado !== true && calidadFoto(p) !== 'mala'; }), rk = porPuntaje(cand, azar);
+    var nuevos = rk.filter(function (p) { return !ultimo[idDe(p)]; });
+    var pool = nuevos.length >= k ? nuevos : nuevos.concat(rk.filter(function (p) { return ultimo[idDe(p)]; }));
+    var deptos = {}, out = [], i;
+    fijados.forEach(function (p) { deptos[p.dept] = true; });
+    for (i = 0; i < pool.length && out.length < k; i++) if (!deptos[pool[i].dept]) { deptos[pool[i].dept] = true; out.push(pool[i]); }
+    for (i = 0; i < pool.length && out.length < k; i++) if (out.indexOf(pool[i]) < 0) out.push(pool[i]);
+    return out;
+  }
+  function idsDe(ultimo) { var o = {}; (ultimo || []).forEach(function (x) { o[String(x)] = true; }); return o; }
+  function baseMosaico(productos) { return (productos || []).filter(function (p) { return p && tieneFoto(p) && p.sinPortada !== true; }); }
+  // → productos del mosaico (hasta opc.n). opc.ultimo: ids de la visita anterior; opc.azar: función 0..1 (en build.js fija, para que el HTML sea estable)
+  function seleccionarMosaico(productos, opc) {
+    opc = opc || {};
+    var n = opc.n || MOSAICO.N, azar = opc.azar || Math.random, ultimo = idsDe(opc.ultimo);
+    var base = baseMosaico(productos), fijados = ordenFijados(base.filter(function (p) { return p.destacado === true; }));
+    if (fijados.length === n) return fijados;
+    if (fijados.length > n) { // más fijados que lugares: rotan entre ellos y no entra nada automático
+      var frescos = fijados.filter(function (p) { return !ultimo[idDe(p)]; });
+      if (frescos.length >= n) return frescos.slice(0, n);
+      return frescos.concat(barajar(fijados.filter(function (p) { return ultimo[idDe(p)]; }), azar).slice(0, n - frescos.length));
     }
-    var sinMismo = cand.filter(function (p) { return p.id !== ui; });
-    return sacar(sinMismo.length ? sinMismo : cand, azar);
+    return fijados.concat(elegirAutomaticos(base, fijados, n - fijados.length, ultimo, azar));
+  }
+  // Grupo amplio (los fijados y hasta MOSAICO.GRUPO candidatos) que el navegador usa para rotar sin depender de las fotos mediocres
+  function grupoMosaico(productos, opc) {
+    opc = opc || {};
+    var base = baseMosaico(productos), fijados = ordenFijados(base.filter(function (p) { return p.destacado === true; }));
+    return fijados.concat(elegirAutomaticos(base, fijados, (opc.grupo || MOSAICO.GRUPO) - fijados.length, {}, opc.azar || function () { return 0.5; }));
+  }
+  // HTML de los recuadros (build.js y app.js lo comparten; M = window.MS). Cada recuadro es un enlace a la ficha del producto.
+  function mosaicoHtml(items, M) {
+    if (!items || !items.length) return '';
+    return '<ul class="mz-grid" data-n="' + items.length + '">' + items.map(function (p, k) {
+      var d = M.descuento(p), w = p.ancho > 0 ? p.ancho : 600, h = p.alto > 0 ? p.alto : 450;
+      return '<li class="' + (k === 0 ? 'mz-grande' : 'mz-peq') + '"><a class="mz-tile" href="' + M.esc(p.url) + '" data-mosaico-item="' + M.esc(p.slug) + '">' +
+        '<span class="mz-foto"><img src="' + M.esc(p.imgs[0]) + '" alt="' + M.esc(p.nombre) + '" width="' + w + '" height="' + h + '"' + (k === 0 ? ' fetchpriority="high"' : ' decoding="async"') + '>' + (d >= 10 ? '<span class="mz-dto">-' + d + '%</span>' : '') + '</span>' +
+        '<span class="mz-info"><span class="mz-nom">' + M.esc(p.nombre) + '</span>' + M.etiqueta(p, 'mini') + (M.cuota(p) ? '<span class="sin-banco">Crédito directo del almacén</span>' : '') + '</span></a></li>';
+    }).join('') + '</ul>';
   }
 
   function cuentaRegresiva(finC, ahora) {
@@ -160,5 +225,5 @@ window.PORTADA = (function () {
   }
 
   return { UMBRAL_OFERTA: UMBRAL_OFERTA, docsDeFirestore: docsDeFirestore, desdeFirestore: desdeFirestore, cintaHtml: cintaHtml, TEMAS: TEMAS, campanasPorDefecto: campanasPorDefecto, campanaVigente: campanaVigente,
-    candidatosPortada: candidatosPortada, elegirProducto: elegirProducto, cuentaRegresiva: cuentaRegresiva, titularHtml: titularHtml, estiloLogo: estiloLogo, FORMAS: FORMAS };
+    MOSAICO: MOSAICO, calidadFoto: calidadFoto, seleccionarMosaico: seleccionarMosaico, grupoMosaico: grupoMosaico, mosaicoHtml: mosaicoHtml, cuentaRegresiva: cuentaRegresiva, titularHtml: titularHtml, estiloLogo: estiloLogo, FORMAS: FORMAS };
 })();
