@@ -73,3 +73,23 @@ test('MS.mensajeCotizacion lo reconoce el bot como «cotización», una línea p
 test('el texto «cotizar este producto» (singular) NO lo reconocería el bot: no debe usarse', () => {
   assert.doesNotMatch(norm(MS.mensajeProducto(p, 'https://x.co')), /quiero cotizar este producto/);
 });
+
+/* ---- «¡Lo quiero!» del hero (auditoría 30/11/2026): el botón abre el mensaje genérico de crédito, no el de un producto ---- */
+test('el botón «¡Lo quiero!» de la portada abre EXACTAMENTE «Hola, quiero saber cómo sacar un crédito» y el bot lo reconoce como «credito»', () => {
+  // El mensaje vive en build.js (hero), no en comun.js: si cambia aquí, cambia primero el bot (lib/cotizacionWeb.js › detectar).
+  const fuente = fs.readFileSync(path.join(__dirname, '../build.js'), 'utf8');
+  const m = /<a class="btn btn-borde-claro" href="https:\/\/wa\.me\/\{\{WA_VENTAS\}\}\?text=([^"]+)"[^>]*data-wa-portada>/.exec(fuente);
+  assert.ok(m, 'el enlace data-wa-portada existe en build.js');
+  const texto = decodeURIComponent(m[1]);
+  assert.equal(texto, 'Hola, quiero saber cómo sacar un crédito');
+  // Misma regla que lib/cotizacionWeb.js › detectar (copia): quita signos, minúsculas y tildes
+  const corto = norm(texto).replace(/[¿?¡!.,]/g, '').trim();
+  assert.match(corto, /^(hola )?quiero saber como sacar un credito$/);
+  // Y, si el repositorio del bot está en esta máquina, con su código real
+  const botRuta = process.env.BOT_COTIZACION_WEB || '/home/user/metalicas-bot/lib/cotizacionWeb.js';
+  if (fs.existsSync(botRuta)) assert.equal(require(botRuta).detectar(texto).tipo, 'credito', 'el bot real lo reconoce');
+});
+test('el texto visible del botón sigue siendo «¡Lo quiero!» con «Habla con un asesor por WhatsApp»', () => {
+  const fuente = fs.readFileSync(path.join(__dirname, '../build.js'), 'utf8');
+  assert.match(fuente, /data-wa-portada><span class="lq">¡Lo quiero!<\/span><small>Habla con un asesor por WhatsApp<\/small><\/a>/);
+});

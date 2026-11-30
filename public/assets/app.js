@@ -640,8 +640,15 @@
   // El HTML prerenderizado trae los 5 mejores (build.js). Aquí se rota con el grupo amplio de catalogo.json (portada.js › grupoMosaico), manteniendo la variedad por departamento.
   function leerMosaico() { try { var u = JSON.parse(localStorage.getItem('ms_mosaico')); return Array.isArray(u) ? u.map(String) : []; } catch (e) { return []; } }
   function guardarMosaico(items) { try { localStorage.setItem('ms_mosaico', JSON.stringify(items.map(function (p) { return p.id != null ? p.id : p.slug; }))); } catch (e) {} }
-  function iniciarMosaico(catalogo) {
+  // Si el visitante ya tocó el mosaico (puntero, dedo, foco o teclado) o el catálogo llegó tarde, NO se reemplazan los recuadros: un toque justo en la rotación no debe abrir otro producto.
+  var MOSAICO_ESPERA_MS = 1200, mosaicoTocado = false;
+  function vigilarMosaico() {
+    var cont = $('[data-mosaico]'); if (!cont) return;
+    ['pointerdown', 'touchstart', 'focusin', 'keydown'].forEach(function (ev) { cont.addEventListener(ev, function () { mosaicoTocado = true; }, true); });
+  }
+  function iniciarMosaico(catalogo, tarde) {
     var cont = $('[data-mosaico]'); if (!cont || !window.PORTADA || !window.PORTADA.seleccionarMosaico) return;
+    if (tarde || mosaicoTocado || cont.contains(document.activeElement)) return;   // queda el HTML prerenderizado (o lo ya mostrado)
     var sel = window.PORTADA.seleccionarMosaico(window.PORTADA.grupoMosaico(catalogo), { ultimo: leerMosaico(), azar: Math.random });
     if (!sel.length) return;   // sin candidatos: se deja el HTML prerenderizado tal cual
     cont.innerHTML = window.PORTADA.mosaicoHtml(sel, M);
@@ -650,12 +657,13 @@
   }
 
   function arrancar() {
+    var t0 = Date.now(); try { vigilarMosaico(); } catch (e) {}
     var campanasListas = Promise.resolve(); try { campanasListas = iniciarCampana(); } catch (e) {}
     try { iniciarGuia(); } catch (e) {}
     try { iniciarLogo(); } catch (e) {}
     iniciarConsentimiento(); ocultarFlotanteEnHero(); prepararCanales(); iniciarMenu(); iniciarSlider(); iniciarRieles(); iniciarCot(); iniciarListado(); iniciarFormResena(); cargarResenas();
     if (window.__PRODUCTO) { guardarVisto(window.__PRODUCTO.slug); enlazarGaleria($('[data-detalle-producto]')); medir('view_item', { item_id: window.__PRODUCTO.slug, item_name: window.__PRODUCTO.nombre, value: M.precioVigente(window.__PRODUCTO), currency: 'COP' }); }
-    cargarCatalogo().then(function (lista) { CATALOGO = lista; listadoConCatalogo(); try { iniciarVistos(lista); } catch (e) {} Promise.race([campanasListas, new Promise(function (r) { setTimeout(r, 1200); })]).then(function () { try { iniciarMosaico(lista); } catch (e) {} }); }).catch(function () {
+    cargarCatalogo().then(function (lista) { var tarde = Date.now() - t0 > MOSAICO_ESPERA_MS; CATALOGO = lista; listadoConCatalogo(); try { iniciarVistos(lista); } catch (e) {} Promise.race([campanasListas, new Promise(function (r) { setTimeout(r, MOSAICO_ESPERA_MS); })]).then(function () { try { iniciarMosaico(lista, tarde); } catch (e) {} }); }).catch(function () {
       if (L && L.alcance.buscar) $('[data-rejilla]', L.raiz).innerHTML = '<div class="vacio"><p><strong>No pudimos cargar el catálogo.</strong></p><p>Recarga la página o pregunta a un asesor por WhatsApp.</p></div>';
     });
   }

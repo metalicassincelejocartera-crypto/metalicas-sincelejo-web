@@ -86,6 +86,7 @@ window.PORTADA = (function () {
     PRECIO_REF: 400000, // contado vigente desde el cual el producto suma como «artículo de crédito» (un parlante o un ventilador no representan lo que vende el almacén)
     BYTES_MIN: 5000,    // peso ínfimo: foto casi vacía o rota
     BYTES_MAX: 400000,  // peso excesivo: tarda demasiado en llegar al celular
+    DEPTOS_FUERA_AUTO: ['Equipos para tu negocio'],   // equipo industrial: no entra en la selección AUTOMÁTICA (el hero dice «Electrodomésticos y muebles»); un producto FIJADO («Destacado») de aquí sí puede entrar
     VARIACION: 1.5      // azar en la clasificación para que las visitas no repitan siempre los mismos
   };
   function idDe(p) { return p.id != null ? String(p.id) : String(p.slug); }
@@ -124,7 +125,7 @@ window.PORTADA = (function () {
   // Completa con automáticos: un producto por departamento hasta donde alcancen los departamentos y luego los mejores que queden; sin repetir los de la visita anterior si hay otros
   function elegirAutomaticos(base, fijados, k, ultimo, azar) {
     if (k <= 0) return [];
-    var cand = base.filter(function (p) { return p.destacado !== true && calidadFoto(p) !== 'mala'; }), rk = porPuntaje(cand, azar);
+    var cand = base.filter(function (p) { return p.destacado !== true && calidadFoto(p) !== 'mala' && MOSAICO.DEPTOS_FUERA_AUTO.indexOf(p.dept) < 0; }), rk = porPuntaje(cand, azar);
     var nuevos = rk.filter(function (p) { return !ultimo[idDe(p)]; });
     var pool = nuevos.length >= k ? nuevos : nuevos.concat(rk.filter(function (p) { return ultimo[idDe(p)]; }));
     var deptos = {}, out = [], i;

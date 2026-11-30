@@ -13,7 +13,7 @@ const leer = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 /* ---- build con datos locales (no toca dist/ real ni Firestore) ---- */
 const DIST = fs.mkdtempSync(path.join(os.tmpdir(), 's2-dist-'));
 const datos = path.join(DIST, 'datos.json');
-const JPG = fs.readFileSync(path.join(__dirname, '..', 'public', 'img', 'fachada-sello.jpg'));   // 1152 × 864, 118 KB: cuenta como foto de calidad
+const JPG = fs.readFileSync(path.join(__dirname, '..', 'tests', 'fixtures', 'foto-1152x864.jpg'));   // 1152 × 864, 118 KB: cuenta como foto de calidad
 // El catálogo de prueba usa fotos como archivos reales (data:) para que el mosaico las muestre
 const foto = 'data:image/jpeg;base64,' + JPG.toString('base64');
 const prod = (id, nombre, categoria, contado, credito, extra = {}) => ({ id, nombre, marca: 'mabe', categoria, contado, credito, mesesCredito: 15, imagen: foto, estado: 'activo', ...extra });

@@ -11,7 +11,7 @@ const { spawnSync } = require('child_process');
 const RAIZ = path.join(__dirname, '..');
 const leer = f => fs.readFileSync(path.join(RAIZ, f), 'utf8');
 
-const FOTO_BUENA = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(RAIZ, 'public/img/fachada-sello.jpg')).toString('base64');       // 1152 × 864, 118 KB
+const FOTO_BUENA = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(RAIZ, 'tests/fixtures/foto-1152x864.jpg')).toString('base64');       // 1152 × 864, 118 KB
 const FOTO_CHICA = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(RAIZ, 'public/img/fachada-sello-480.jpg')).toString('base64');    // 480 × 360: lado mayor < 500 → baja calidad
 
 function construir(docs) {
@@ -75,9 +75,11 @@ test('«Crédito directo del almacén» sale en cada recuadro con cuota real (y 
   const t = tiles(hero());
   for (const m of t) assert.equal((m[0].match(/Crédito directo del almacén/g) || []).length, /al mes ×/.test(m[0]) ? 1 : 0);
 });
-test('la fachada nueva va como sello de confianza al pie con «Visítanos en la Avenida Okola · Más de 30 años en Sucre», alt descriptivo y dimensiones', () => {
+test('la fachada nueva va como sello de confianza al pie, ENLACE a #tienda, con «Visítanos en la Avenida Okola · Más de 30 años en Sucre», alt descriptivo y dimensiones', () => {
   const h = hero();
-  const sello = /<div class="mz-tienda">[\s\S]*?<\/div>/.exec(h)[0];
+  const sello = /<a class="mz-tienda"[^>]*>[\s\S]*?<\/a>/.exec(h)[0];
+  assert.match(sello, /href="#tienda"/);
+  assert.ok(/id="tienda"/.test(salida('index.html')), 'el ancla #tienda existe en la portada');
   assert.match(sello, /Visítanos en la Avenida Okola/);
   assert.match(sello, /Más de \d+ años en Sucre/);
   const img = /<img src="([^"]+)"[^>]*alt="([^"]+)" width="(\d+)" height="(\d+)" loading="lazy"/.exec(sello);
@@ -86,9 +88,16 @@ test('la fachada nueva va como sello de confianza al pie con «Visítanos en la 
   assert.match(img[2], /Avenida Okola/);
   assert.ok(img[2].length > 40);
   assert.equal(+img[3] / +img[4], 4 / 3);
+  assert.ok(!/srcset/.test(sello), 'sin variante de 1152 px que nunca se elegía');
   assert.ok(h.indexOf('mz-grid') < h.indexOf('mz-tienda'), 'el sello va al pie, después de los productos');
-  for (const f of ['img/fachada-sello.jpg', 'img/fachada-sello-480.jpg']) assert.ok(fs.statSync(path.join(B.raiz, f)).size <= 120 * 1024, f + ' pesa ≤ 120 KB');
+  assert.ok(fs.statSync(path.join(B.raiz, 'img/fachada-sello-480.jpg')).size <= 120 * 1024, 'pesa ≤ 120 KB');
+  assert.ok(!fs.existsSync(path.join(B.raiz, 'img/fachada-sello.jpg')) && !fs.existsSync(path.join(RAIZ, 'public/img/fachada-sello.jpg')), 'la variante de 1152 px ya no se publica');
   assert.ok(!fs.existsSync(path.join(RAIZ, 'public/img/fachada-recorte.jpg')), 'la fachada vieja ya no está');
+});
+test('CSS sin restos de la franja «confianza» ni de «.visita .fachada» (nada los usa)', () => {
+  const css = leer('public/assets/styles.css'), html = leer('public/index.html') + leer('build.js') + leer('public/assets/app.js');
+  assert.ok(!/\.confianza|\.visita \.fachada/.test(css));
+  assert.ok(!/class="confianza"|class="fachada"/.test(html));
 });
 test('siguen en la portada: titular de campaña, línea «qué vendemos», «Ver productos», «¡Lo quiero!» (mismo mensaje de WhatsApp) y la franja «Cuotas desde»', () => {
   const h = salida('index.html');
@@ -326,4 +335,116 @@ test('panel: un producto fijado con orden aparece primero en la portada prerende
     await ctx.close();
   });
   fs.rmSync(x.tmp, { recursive: true, force: true });
+});
+
+/* ---- auditoría 30/11/2026: toque justo en la rotación, tarjeta centrada y recuadros uniformes ---- */
+async function paginaConCatalogoLento(b, base, ms, { previos } = {}) {
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  await ctx.addInitScript(ids => { try { localStorage.setItem('ms_consent', 'no'); if (ids) localStorage.setItem('ms_mosaico', JSON.stringify(ids)); } catch (e) {} }, previos || null);
+  const pg = await ctx.newPage();
+  await pg.route(/^https?:\/\/(?!localhost)/, rt => rt.abort());
+  await pg.route('**/catalogo.json', async rt => { await new Promise(ok => setTimeout(ok, ms)); rt.continue(); });
+  await pg.goto(base, { waitUntil: 'domcontentloaded' });
+  const items = () => pg.evaluate(() => [...document.querySelectorAll('.mz-tile')].map(a => a.getAttribute('data-mosaico-item')));
+  return { ctx, pg, items };
+}
+const PRERENDER = () => [...hero().matchAll(/data-mosaico-item="([^"]+)"/g)].map(m => m[1]);
+
+test('rotación: SIN interacción y con el catálogo a tiempo, el mosaico sí rota (control de las pruebas siguientes)', async (t) => {
+  await conNavegador(t, B.raiz, async (b, base) => {
+    const previos = PRERENDER();
+    const { ctx, pg, items } = await paginaConCatalogoLento(b, base, 200, { previos });
+    await pg.waitForTimeout(2500);
+    const v = await items();
+    assert.equal(v.length, 5);
+    assert.ok(!v.some(x => previos.includes(x)), 'todos distintos de los previos: ' + v);
+    await ctx.close();
+  });
+});
+test('rotación: si el visitante ya tocó el mosaico (pointerdown, touchstart, foco o teclado) NO se reemplaza; queda lo que veía', async (t) => {
+  await conNavegador(t, B.raiz, async (b, base) => {
+    const previos = PRERENDER();
+    const gestos = {
+      pointerdown: e => e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })),
+      touchstart: e => e.dispatchEvent(new Event('touchstart', { bubbles: true })),
+      foco: e => e.focus(),
+      teclado: e => e.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
+    };
+    for (const [nombre, gesto] of Object.entries(gestos)) {
+      const { ctx, pg, items } = await paginaConCatalogoLento(b, base, 600, { previos });
+      await pg.waitForSelector('.mz-tile');
+      await pg.evaluate(`(${gesto.toString()})(document.querySelector('.mz-tile'))`);
+      await pg.waitForTimeout(2800);
+      assert.deepEqual(await items(), previos, 'tras «' + nombre + '» el mosaico no cambia');
+      await ctx.close();
+    }
+  });
+});
+test('rotación: si el catálogo llega después de 1200 ms NO se reemplaza (queda el prerenderizado)', async (t) => {
+  await conNavegador(t, B.raiz, async (b, base) => {
+    const previos = PRERENDER();
+    const { ctx, pg, items } = await paginaConCatalogoLento(b, base, 1700, { previos });
+    await pg.waitForTimeout(4200);
+    assert.deepEqual(await items(), previos);
+    await ctx.close();
+  });
+});
+test('tarjeta del mosaico centrada entre 761 y 980 px (sin ~90 px vacíos a un lado) y sin desborde', async (t) => {
+  await conNavegador(t, B.raiz, async (b, base) => {
+    for (const w of [761, 768, 900, 980]) {
+      const ctx = await b.newContext({ viewport: { width: w, height: 900 } });
+      await ctx.addInitScript(() => { try { localStorage.setItem('ms_consent', 'no'); } catch (e) {} });
+      const pg = await ctx.newPage();
+      await pg.route(/^https?:\/\/(?!localhost)/, rt => rt.abort());
+      await pg.goto(base, { waitUntil: 'load' }); await pg.waitForTimeout(1200);
+      const m = await pg.evaluate(() => { const r = document.querySelector('.hero-mosaico').getBoundingClientRect(); return { l: r.left, r: document.documentElement.clientWidth - r.right, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }; });
+      assert.ok(Math.abs(m.l - m.r) <= 2, `centrada a ${w}: izquierda ${m.l}, derecha ${m.r}`);
+      assert.ok(m.sw <= m.cw, 'sin desborde a ' + w);
+      await ctx.close();
+    }
+  });
+});
+test('1440 × 900: recuadros de igual alto, fotos de igual marco, precios alineados abajo, sin huecos bajo el grande y fotos con espacio', async (t) => {
+  await conNavegador(t, B.raiz, async (b, base) => {
+    const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+    await ctx.addInitScript(() => { try { localStorage.setItem('ms_consent', 'no'); } catch (e) {} });
+    const pg = await ctx.newPage();
+    await pg.route(/^https?:\/\/(?!localhost)/, rt => rt.abort());
+    await pg.goto(base, { waitUntil: 'load' }); await pg.waitForTimeout(1500);
+    const m = await pg.evaluate(() => {
+      const R = e => e.getBoundingClientRect(), tiles = [...document.querySelectorAll('.mz-tile')];
+      return {
+        altos: tiles.map(a => Math.round(R(a).height)),
+        fotosPeq: tiles.slice(1).map(a => { const r = R(a.querySelector('.mz-foto')); return { w: Math.round(r.width), h: Math.round(r.height) }; }),
+        preciosB: tiles.slice(1).map(a => Math.round(R(a.querySelector('.etiqueta')).bottom - R(a).top)),
+        grande: (g => ({ foto: R(g.querySelector('.mz-foto')).height, tile: R(g).height, info: R(g.querySelector('.mz-info')).height }))(tiles[0]),
+        mosaicoAlto: R(document.querySelector('.hero-mosaico')).height,
+        fila2Precio: Math.max(...tiles.slice(2).map(a => R(a.querySelector('.etiqueta')).bottom))
+      };
+    });
+    assert.ok(Math.max(...m.altos) - Math.min(...m.altos) <= 1, 'mismo alto en los 5 recuadros: ' + m.altos);
+    assert.ok(Math.max(...m.fotosPeq.map(f => f.h)) - Math.min(...m.fotosPeq.map(f => f.h)) <= 1, 'mismo marco de foto: ' + JSON.stringify(m.fotosPeq));
+    assert.ok(m.fotosPeq.every(f => f.h >= 130 && f.w >= 180), 'la foto ocupa el recuadro: ' + JSON.stringify(m.fotosPeq));
+    assert.ok(Math.max(...m.preciosB.slice(-3)) - Math.min(...m.preciosB.slice(-3)) <= 1, 'precios alineados abajo en la segunda fila: ' + m.preciosB);
+    assert.ok(m.grande.tile - m.grande.info <= 70, 'sin hueco grande bajo el recuadro grande: ' + JSON.stringify(m.grande));
+    assert.ok(m.mosaicoAlto <= 790, 'el mosaico es compacto: ' + m.mosaicoAlto);
+    assert.ok(m.fila2Precio <= 900, 'los precios de la fila de abajo se ven en 1440 × 900: ' + m.fila2Precio);
+    await ctx.close();
+  });
+});
+test('la fachada-sello es un enlace con foco visible y lleva a la sección de la tienda', async (t) => {
+  await conNavegador(t, B.raiz, async (b, base) => {
+    const ctx = await b.newContext({ viewport: { width: 1100, height: 800 } });
+    await ctx.addInitScript(() => { try { localStorage.setItem('ms_consent', 'no'); } catch (e) {} });
+    const pg = await ctx.newPage();
+    await pg.route(/^https?:\/\/(?!localhost)/, rt => rt.abort());
+    await pg.goto(base, { waitUntil: 'load' }); await pg.waitForTimeout(1000);
+    await pg.focus('.mz-tienda'); await pg.keyboard.press('Shift+Tab'); await pg.keyboard.press('Tab');
+    const f = await pg.evaluate(() => { const e = document.querySelector('.mz-tienda'), c = getComputedStyle(e); const i = e.querySelector('img').getBoundingClientRect(); return { activo: document.activeElement === e, outline: c.outlineStyle, ancho: c.outlineWidth, w: i.width, h: i.height }; });
+    assert.ok(f.activo && f.outline !== 'none' && parseFloat(f.ancho) >= 2, 'foco visible: ' + JSON.stringify(f));
+    assert.ok(f.w >= 118 && f.h >= 88, 'la foto del sello mide ≈ 120 × 90: ' + f.w + '×' + f.h);
+    await pg.click('.mz-tienda'); await pg.waitForTimeout(700);
+    assert.match(pg.url(), /#tienda$/);
+    await ctx.close();
+  });
 });

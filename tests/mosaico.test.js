@@ -239,6 +239,41 @@ test('medirImagen: basura, vacío y archivos recortados devuelven null sin lanza
     assert.equal(medirImagen(x), null);
 });
 
+/* ---------- auditoría 30/11/2026: equipo industrial y fotos rotadas ---------- */
+test('la selección AUTOMÁTICA excluye los departamentos de DEPTOS_FUERA_AUTO («Equipos para tu negocio»); los FIJADOS de ahí sí entran', () => {
+  assert.deepEqual(Array.from(P.MOSAICO.DEPTOS_FUERA_AUTO), ['Equipos para tu negocio']);
+  const eq = [prod('eq1', 'Equipos para tu negocio', { promo: 500000, contado: 1000000 }), prod('eq2', 'Equipos para tu negocio', { promo: 400000, contado: 1000000 })];
+  const casa = ['L', 'N', 'E', 'T', 'C'].map((d, i) => prod('c' + i, 'Dept ' + d));
+  const auto = P.seleccionarMosaico(eq.concat(casa), { azar: fijo });
+  assert.deepEqual(ids(auto).sort(), ['c0', 'c1', 'c2', 'c3', 'c4'], 'con ofertas fuertes, el equipo de negocio no entra solo');
+  assert.ok(!ids(P.grupoMosaico(eq.concat(casa))).some(i => i.startsWith('eq')), 'ni en el grupo de rotación');
+  const pocos = P.seleccionarMosaico(eq.concat(casa.slice(0, 2)), { azar: fijo });
+  assert.deepEqual(ids(pocos).sort(), ['c0', 'c1'], 'aunque falten productos no se completa con equipo industrial');
+  const fijado = P.seleccionarMosaico(eq.map((p, i) => i ? p : Object.assign({}, p, { destacado: true })).concat(casa), { azar: fijo });
+  assert.equal(ids(fijado)[0], 'eq1', 'el fijado por Julio sí entra');
+  assert.equal(fijado.length, 5);
+  assert.ok(!ids(fijado).includes('eq2'));
+});
+test('medirImagen: JPEG con orientación EXIF 5-8 (rotado) intercambia ancho y alto; 1-4 y sin EXIF no', () => {
+  const jpegCon = (orient, an, al) => {
+    const partes = [Buffer.from([0xFF, 0xD8])];
+    if (orient) {
+      const t = Buffer.alloc(8 + 2 + 12 + 4); // «II*\0», offset 8, 1 entrada, tag 0x0112 SHORT
+      t.write('II', 0, 'latin1'); t.writeUInt16LE(42, 2); t.writeUInt32LE(8, 4); t.writeUInt16LE(1, 8);
+      t.writeUInt16LE(0x0112, 10); t.writeUInt16LE(3, 12); t.writeUInt32LE(1, 14); t.writeUInt16LE(orient, 18);
+      const cuerpo = Buffer.concat([Buffer.from('Exif\0\0', 'latin1'), t]);
+      const len = Buffer.alloc(2); len.writeUInt16BE(cuerpo.length + 2);
+      partes.push(Buffer.from([0xFF, 0xE1]), len, cuerpo);
+    }
+    const sof = Buffer.alloc(19); sof[0] = 0xFF; sof[1] = 0xC0; sof.writeUInt16BE(17, 2); sof[4] = 8; sof.writeUInt16BE(al, 5); sof.writeUInt16BE(an, 7); sof[9] = 3;
+    partes.push(sof, Buffer.alloc(40, 0));
+    return Buffer.concat(partes);
+  };
+  assert.deepEqual(medirImagen(jpegCon(0, 600, 338)), { ancho: 600, alto: 338, bytes: jpegCon(0, 600, 338).length });
+  for (const o of [1, 2, 3, 4]) assert.equal(medirImagen(jpegCon(o, 600, 338)).ancho, 600, 'orientación ' + o);
+  for (const o of [5, 6, 7, 8]) { const r = medirImagen(jpegCon(o, 600, 338)); assert.deepEqual([r.ancho, r.alto], [338, 600], 'orientación ' + o); }
+});
+
 /* ---------- huella: el mosaico republica la web cuando Julio cambia algo ---------- */
 const { itemCatalogo, huellaDe } = require('../scripts/huella-catalogo.js');
 test('huella: destacado, portadaOrden y sinPortada entran en el elemento del producto y cambian la huella', () => {
