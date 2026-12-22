@@ -27,6 +27,9 @@ window.PORTADA = (function () {
     return c.id === 'normal' ? 'Llévalo hoy,<br><span class="linea-roja">págalo en cuotas.</span>' : escHtml(c.titular);
   }
 
+  // Subtítulo de la portada: solo el que Julio escribe en el panel. El de fábrica repite la línea fija «Electrodomésticos y muebles a crédito directo en Sincelejo»
+  function subtituloPortada(c) { var s = String(c.subtitulo || ''); return /^Electrodomésticos y muebles/i.test(s) ? '' : s; }
+
   function campanasPorDefecto(anio) {
     var madre = nDia(anio, 4, 0, 2), padre = nDia(anio, 5, 0, 3), amistad = nDia(anio, 8, 6, 3), bf = nDia(anio, 10, 4, 4) + 1;
     return [
@@ -43,18 +46,28 @@ window.PORTADA = (function () {
   // Orden: mayor prioridad; a igual prioridad, la que empezó más tarde
   function mejor(arr) { return arr.slice().sort(function (a, b) { return (b.prioridad - a.prioridad) || (b.inicio.getTime() - a.inicio.getTime()); })[0]; }
 
-  // Estilo del logo animado por temporada (colores RGB de las cintas de luz y de las chispas, y forma de la chispa)
-  var FORMAS = ['punto', 'corazon', 'estrella', 'copo', 'moneda'];
-  var ESTILOS = {
-    normal:  { cintas: ['255,214,120', '170,200,255'], chispas: ['255,235,170', '255,255,255'], forma: 'punto' },
-    black:   { cintas: ['255,214,120', '150,200,255'], chispas: ['255,235,170', '255,255,255'], forma: 'estrella' },
-    navidad: { cintas: ['255,90,90', '255,214,120'], chispas: ['255,255,255', '200,255,220'], forma: 'copo' },
-    madre:   { cintas: ['255,150,200', '255,214,170'], chispas: ['255,200,225', '255,255,255'], forma: 'corazon' },
-    padre:   { cintas: ['124,196,255', '220,230,255'], chispas: ['200,225,255', '255,255,255'], forma: 'estrella' },
-    amistad: { cintas: ['190,140,255', '255,210,90'], chispas: ['255,170,220', '255,230,120'], forma: 'corazon' },
-    prima:   { cintas: ['90,240,150', '255,214,120'], chispas: ['255,225,130', '160,255,200'], forma: 'moneda' }
+  /* Logo vivo: dibujo que va encima del logo (mismas medidas del archivo, 805 × 260). Una luz recorre el marco rojo y cada temporada
+     cuelga su adorno en la esquina de arriba a la derecha, donde el logo no tiene letras. El movimiento está en styles.css › «Logo vivo». */
+  var MARCO = 'M98 4H770Q809 4 797 40L738 212Q722 256 680 256H36Q-3 256 7 220L58 46Q71 4 98 4Z';
+  function guirnalda(color, n) { return '<path class="lv-bombillo lv-b' + n + '" d="' + MARCO + '" pathLength="120" stroke="' + color + '" stroke-dasharray="0 12" stroke-dashoffset="' + (-4 * n) + '"/>'; }
+  var CORAZON = 'M0 40C-52 6-46-38-20-38-8-38-2-30 0-22 2-30 8-38 20-38 46-38 52 6 0 40Z';
+  var PETALO = '<path d="M0 2C-34-12-30-54 0-52 30-54 34-12 0 2Z" fill="#D7263D" stroke="#9E1328" stroke-width="3"/>';
+  var ADORNOS = {
+    normal: '',
+    navidad: '<g class="lv-mueve lv-mono"><path d="M-8 6-34 52-16 46-8 60 4 14ZM8 6 34 52 16 46 8 60-4 14Z" fill="#B00D1E"/><path d="M0 0C-22-34-58-36-56-4-56 28-22 26 0 0ZM0 0C22-34 58-36 56-4 56 28 22 26 0 0Z" fill="#E4131F" stroke="#8E0A17" stroke-width="3"/><circle r="13" fill="#FFD21F" stroke="#8E0A17" stroke-width="3"/></g>',
+    prima: '<g class="lv-chica lv-c1"><circle r="20" fill="#FFC928" stroke="#B87A00" stroke-width="5"/></g><g class="lv-chica lv-c2"><circle r="15" fill="#FFC928" stroke="#B87A00" stroke-width="5"/></g><g class="lv-mueve lv-moneda"><circle r="50" fill="#FFC928" stroke="#B87A00" stroke-width="6"/><circle r="37" fill="none" stroke="#E39F00" stroke-width="4"/><path d="M15-14C10-24-16-24-16-10-16 4 17-4 17 11 17 25-12 25-17 14M0-30V31" fill="none" stroke="#7A4E00" stroke-width="8" stroke-linecap="round"/></g>',
+    black: '<g class="lv-mueve lv-rayo"><path d="M12-60-36 10H-6L-14 60 38-14H6Z" fill="#FFD21F" stroke="#14163A" stroke-width="7" stroke-linejoin="round"/></g>',
+    madre: '<g class="lv-mueve lv-cayena">' + [0, 72, 144, 216, 288].map(function (g) { return '<g transform="rotate(' + g + ')">' + PETALO + '</g>'; }).join('') + '<circle r="11" fill="#7D0B1E"/><path d="M0 0 26-30" stroke="#FFD21F" stroke-width="7" stroke-linecap="round"/><circle cx="28" cy="-32" r="7" fill="#FFD21F"/></g><g class="lv-vuela"><g class="lv-alas"><path d="M0 0C-10-32-42-28-34-4-40 20-12 24 0 4 12 24 40 20 34-4 42-28 10-32 0 0Z" fill="#FFC928" stroke="#8A5A00" stroke-width="4"/></g><path d="M0-14V16" stroke="#3B2600" stroke-width="6" stroke-linecap="round"/></g>',
+    padre: '<g class="lv-mueve lv-sombrero"><ellipse cy="20" rx="70" ry="21" fill="#F3E3BC" stroke="#2A1A0C" stroke-width="5"/><ellipse cy="18" rx="54" ry="13" fill="none" stroke="#2A1A0C" stroke-width="5" stroke-dasharray="12 7"/><path d="M-35 18C-34-38-20-42 0-34 20-42 34-38 35 18 20 28-20 28-35 18Z" fill="#F3E3BC" stroke="#2A1A0C" stroke-width="5"/><path d="M-35 6C-18 15 18 15 35 6M-33-10C-16-2 16-2 33-10" fill="none" stroke="#2A1A0C" stroke-width="8"/></g>',
+    amistad: '<g class="lv-mueve lv-globo lv-g2"><path d="M0 40Q-8 62 4 84" fill="none" stroke="#5B21B6" stroke-width="4"/><path d="' + CORAZON + '" fill="#8B4DE8" stroke="#5B21B6" stroke-width="4"/></g><g class="lv-mueve lv-globo lv-g1"><path d="M0 40Q9 62-2 88" fill="none" stroke="#9E1328" stroke-width="4"/><path d="' + CORAZON + '" fill="#F0384F" stroke="#9E1328" stroke-width="4"/><path d="M-27-14Q-26-25-17-27" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>'
   };
-  function estiloLogo(tema) { return ESTILOS[tema] || ESTILOS.normal; }
+  function logoVivoHtml(tema) {
+    var t = Object.prototype.hasOwnProperty.call(ADORNOS, tema) ? tema : 'normal';
+    return '<svg class="logo-marco lv-' + t + '" viewBox="0 0 805 260" focusable="false">' +
+      (t === 'navidad' ? '<g>' + guirnalda('#FFC21A', 0) + guirnalda('#12924F', 1) + guirnalda('#1F6FE0', 2) + '</g>' :
+        '<path class="lv-luz lv-halo" d="' + MARCO + '" pathLength="100"/><path class="lv-luz" d="' + MARCO + '" pathLength="100"/>') +
+      (ADORNOS[t] ? '<g transform="translate(775 24)"><g class="lv-adorno">' + ADORNOS[t] + '</g></g>' : '') + '</svg>';
+  }
 
   function campanaVigente(ahora, lista) {
     var t = ahora.getTime(); lista = lista || [];
@@ -162,7 +175,7 @@ window.PORTADA = (function () {
       var d = M.descuento(p), w = p.ancho > 0 ? p.ancho : 600, h = p.alto > 0 ? p.alto : 450;
       return '<li class="' + (k === 0 ? 'mz-grande' : 'mz-peq') + '"><a class="mz-tile" href="' + M.esc(p.url) + '" data-mosaico-item="' + M.esc(p.slug) + '">' +
         '<span class="mz-foto"><img src="' + M.esc(p.imgs[0]) + '" alt="' + M.esc(p.nombre) + '" width="' + w + '" height="' + h + '"' + (k === 0 ? ' fetchpriority="high"' : ' decoding="async"') + '>' + (d >= 10 ? '<span class="mz-dto">-' + d + '%</span>' : '') + '</span>' +
-        '<span class="mz-info"><span class="mz-nom">' + M.esc(p.nombre) + '</span>' + M.etiqueta(p, 'mini') + (M.cuota(p) ? '<span class="sin-banco">Crédito directo del almacén</span>' : '') + '</span></a></li>';
+        '<span class="mz-info"><span class="mz-nom">' + M.esc(p.nombre) + '</span>' + M.etiqueta(p, 'mini') + '</span></a></li>';
     }).join('') + '</ul>';
   }
 
@@ -226,5 +239,5 @@ window.PORTADA = (function () {
   }
 
   return { UMBRAL_OFERTA: UMBRAL_OFERTA, docsDeFirestore: docsDeFirestore, desdeFirestore: desdeFirestore, cintaHtml: cintaHtml, TEMAS: TEMAS, campanasPorDefecto: campanasPorDefecto, campanaVigente: campanaVigente,
-    MOSAICO: MOSAICO, calidadFoto: calidadFoto, seleccionarMosaico: seleccionarMosaico, grupoMosaico: grupoMosaico, mosaicoHtml: mosaicoHtml, cuentaRegresiva: cuentaRegresiva, titularHtml: titularHtml, estiloLogo: estiloLogo, FORMAS: FORMAS };
+    MOSAICO: MOSAICO, calidadFoto: calidadFoto, seleccionarMosaico: seleccionarMosaico, grupoMosaico: grupoMosaico, mosaicoHtml: mosaicoHtml, cuentaRegresiva: cuentaRegresiva, titularHtml: titularHtml, subtituloPortada: subtituloPortada, logoVivoHtml: logoVivoHtml };
 })();

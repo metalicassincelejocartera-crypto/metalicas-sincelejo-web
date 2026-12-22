@@ -211,13 +211,13 @@ test('grupoMosaico: hasta MOSAICO.GRUPO, con variedad, y conserva todos los fija
 });
 
 /* ---------- HTML de los recuadros ---------- */
-test('mosaicoHtml: cada recuadro enlaza a su ficha, la foto lleva alt con el nombre y width/height; el «Crédito directo del almacén» solo con cuota real', () => {
+test('mosaicoHtml: cada recuadro enlaza a su ficha, la foto lleva alt con el nombre y width/height; sin repetir «Crédito directo del almacén»', () => {
   const con = prod('con', 'A', { nombre: 'Nevera "Fría" <1>' }), sin = prod('sin', 'B', { credito: null, meses: null, promo: 800000 });
   const h = P.mosaicoHtml([con, sin], M);
   assert.match(h, /<a class="mz-tile" href="\/producto\/con\/"/);
   assert.match(h, /<a class="mz-tile" href="\/producto\/sin\/"/);
   assert.match(h, /alt="Nevera &quot;Fría&quot; &lt;1&gt;" width="800" height="800"/);
-  assert.equal((h.match(/Crédito directo del almacén/g) || []).length, 1);
+  assert.ok(!/Crédito directo del almacén/.test(h));
   assert.match(h, /al mes × 15/);
   assert.match(h, /Antes <s>\$ 1\.000\.000<\/s>/, 'sin cuota: contado y «antes»');
   assert.match(h, /class="mz-grande"/);

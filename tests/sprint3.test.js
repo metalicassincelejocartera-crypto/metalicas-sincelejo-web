@@ -230,7 +230,7 @@ test('(1) con «reducir movimiento» la cabecera cambia sin animación; en 768, 
 /* (2) Cuota y contado */
 test('(2) cuota y contado: mínimo 14 px y contraste ≥ 4.5:1 (calculado) en tarjetas, mosaico de portada, rejilla de departamento y ficha, en 5 anchos', async (t) => {
   await conNavegador(t, async (b, base) => {
-    const SEL = '.et-cuota span, .et-contado, .et-contado b, .et-contado s, .et-cuota b, .caja-precio .credito small, .caja-precio .credito span, .contado-l, .contado-l span, .franja-cuotas, .depto-txt small, .mz-info .sin-banco';
+    const SEL = '.et-cuota span, .et-contado, .et-contado b, .et-contado s, .et-cuota b, .caja-precio .credito small, .caja-precio .credito span, .contado-l, .contado-l span, .franja-cuotas, .depto-txt small';
     for (const [w, h] of ANCHOS) for (const ruta of ['/', '/categoria/neveras-y-congeladores/', '/producto/nevera-prueba/']) {
       const { pg, ctx } = await abrir(b, base, ruta, w, h);
       if (ruta.includes('categoria')) await pg.waitForSelector('.tarjeta .etiqueta', { timeout: 5000 });

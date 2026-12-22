@@ -103,21 +103,28 @@ test('el subtítulo de toda campaña aclara qué se vende (electrodomésticos y 
   for (const c of P.campanasPorDefecto(2026)) assert.match(c.subtitulo, /^Electrodomésticos y muebles/, c.id);
 });
 
-test('estiloLogo: cada temporada tiene su propio estilo de luz y chispas (el logo cambia con la temporada, no solo en Black Days)', () => {
-  assert.ok(Array.isArray(plano(P.FORMAS)) && P.FORMAS.length >= 5);
-  const formas = new Set();
+test('subtituloPortada: el de fábrica no se repite bajo el titular; el que Julio escribe en el panel sí sale', () => {
+  for (const c of P.campanasPorDefecto(2026)) assert.equal(P.subtituloPortada(c), '', c.id);
+  assert.equal(P.subtituloPortada({ subtitulo: 'Todo lo que necesites lo encuentra aquí' }), 'Todo lo que necesites lo encuentra aquí');
+  assert.equal(P.subtituloPortada({}), '');
+});
+test('logo vivo: el logo siempre visible, con un adorno distinto por temporada y sin caja oscura ni cambio por el nombre de la campaña', () => {
+  const lee = f => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8');
+  assert.ok(!/logo-anim|logo-lienzo|logo-camp|iniciarLogo/.test(lee('build.js') + lee('public/assets/app.js') + lee('public/assets/styles.css')));
+  assert.match(lee('build.js'), /<span class="logo-vivo"><img class="logo"/);
+  const vistos = new Set();
   for (const tema of plano(P.TEMAS)) {
-    const e = plano(P.estiloLogo(tema));
-    assert.equal(e.cintas.length, 2, tema);
-    assert.ok(e.chispas.length >= 2, tema);
-    for (const c of e.cintas.concat(e.chispas)) assert.match(c, /^\d{1,3},\d{1,3},\d{1,3}$/, tema + ': ' + c);
-    assert.ok(P.FORMAS.includes(e.forma), tema + ': forma ' + e.forma);
-    formas.add(e.forma);
+    const h = P.logoVivoHtml(tema);
+    assert.match(h, /^<svg class="logo-marco lv-/, tema);
+    assert.ok(!/undefined|NaN/.test(h), tema);
+    assert.equal(/lv-adorno/.test(h), tema !== 'normal', tema);
+    vistos.add(h);
   }
-  assert.ok(formas.size >= 4, 'las temporadas deben verse distintas: ' + [...formas]);
-  assert.equal(P.estiloLogo('copo-de-nieve-inexistente').forma, P.estiloLogo('normal').forma, 'tema desconocido → estilo normal');
-  assert.equal(P.estiloLogo('navidad').forma, 'copo');
-  assert.equal(P.estiloLogo('madre').forma, 'corazon');
+  assert.equal(vistos.size, plano(P.TEMAS).length, 'cada temporada se ve distinta');
+  assert.match(P.logoVivoHtml('navidad'), /lv-bombillo/);
+  for (const raro of ['no-existe', 'constructor', undefined]) assert.equal(P.logoVivoHtml(raro), P.logoVivoHtml('normal'));
+  // Nada de lo que se mueve puede ocultar el logo
+  assert.ok(!/\.logo(?![-\w])[^{]*\{[^}]*(opacity|animation|visibility)/.test(lee('public/assets/styles.css')));
 });
 
 // ── Campañas que llegan del panel (colección campanas_web de Firestore) ──
