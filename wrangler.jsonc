@@ -12,5 +12,7 @@
     "run_worker_first": true,
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
-  }
+  },
+  // Vista previa de cada pull request (`npx wrangler preview` exige este bloque, aunque vaya vacío)
+  "previews": {}
 }
