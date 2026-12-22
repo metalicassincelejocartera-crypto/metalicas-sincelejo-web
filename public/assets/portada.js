@@ -36,7 +36,8 @@ window.PORTADA = (function () {
       camp('amistad', 'Amor y Amistad', 'amistad', 3, ini(anio, 8, amistad - 14), fin(anio, 8, amistad), 'Amor y amistad en tu hogar', 'Llévalo hoy y págalo en cuotas'),
       camp('black', 'Black Days', 'black', 4, ini(anio, 10, bf - 7), fin(anio, 10, bf + 3), 'Black Days en Almacén Metálicas Sincelejo', 'Llévalo hoy y págalo en cuotas'),
       camp('navidad', 'Navidad', 'navidad', 2, ini(anio, 11, 1), fin(anio, 11, 24), 'Estrena en Navidad, paga en cuotas', 'Llévalo hoy y págalo en cuotas'),
-      camp('prima-diciembre', 'Prima de diciembre', 'prima', 3, ini(anio, 11, 15), fin(anio, 11, 24), 'Tu prima rinde más con crédito directo', 'Llévalo hoy y págalo en cuotas')
+      // Navidad y prima caen en la misma época: del 15 al 24 van juntas en una sola portada (Julio, 22/12/2026). Colores de Navidad; la escena suma la alcancía (temporada.js)
+      camp('prima-diciembre', 'Navidad y prima', 'navidad', 3, ini(anio, 11, 15), fin(anio, 11, 24), 'Esta Navidad tu prima rinde más', 'Llévalo hoy y págalo en cuotas')
     ];
   }
 
