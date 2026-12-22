@@ -120,7 +120,15 @@ Pruebas nuevas en `tests/sprint3.test.js` (primero fallaban; hoy pasan). Catálo
 - **Letra de 14 px (bajo):** migas (13,5), marca `.meta` (12,5), «-27%» `.dto` (13), nota «Precios en COP…» `.nota` (12) y conteo de subcategoría (11,7) pasan a 14 px; el texto de autorización de la opinión pasa de 13 a 14. La cinta «Entregado hace poco en» se queda en 13 px (decisión consciente).
 - **Franja del teléfono (bajo):** el `min-height:44px` de `.franja a[href^=tel]` es solo de ≤ 760 px; en escritorio la franja no crece.
 
+## Textos, televisores y opiniones (Julio, 22/12/2026)
+- **Notas internas:** `scripts/texto.js › quitarNotasInternas` quita al construir la frase o el paréntesis con notas de quien cargó el catálogo («verificar que…», «foto tomada al revés», «no tenía precio…»). El build avisa con los nombres; lo correcto es borrarlas en el panel. Firestore no se toca.
+- **Televisores:** la categoría «SMART TV» del panel va a «Televisores y audio › Televisores». La dirección vieja (`/categoria/mas-para-tu-hogar/smart-tv/`) redirige.
+- **Opiniones:** sin opiniones aprobadas la sección se titula «¿Ya compraste con nosotros?» y muestra solo el formulario. Al aprobar la primera, `app.js › cargarResenas` pone «Lo que dicen nuestros clientes» y la lista.
+- **Barra de departamentos (escritorio):** solo se ven los que caben completos; todos siguen en «Categorías».
+
 ## Pendientes
+- **Plazos que se contradicen (los confirma Julio):** archivador de 3 gavetas y bicicleta spinning dicen «12 meses» y el parlante BSK8N dice «10», pero la cuota se calcula a 15.
+- **«Más para tu hogar»** quedó sin ninguna foto de producto (máquinas de coser y bicicleta): su recuadro de portada muestra un icono.
 - **Campañas:** el campo «Departamento protagonista» (`departamento`) de las campañas del panel ya no cambia la portada (el mosaico no lo usa); el panel lo debe corregir aparte (ocultarlo o retirarlo de la pantalla de campañas).
 - **Panel:** agregar al Catálogo los campos «Orden en portada» (`portadaOrden`) y «No mostrar en portada» (`sinPortada`); la web ya los lee.
 - Hoy 82 de 113 productos tienen el crédito «estimado» y 12 tienen oferta ≥ 10 % con foto: por eso el mosaico se decide sobre todo por oferta, tamaño de foto y variedad. Lo que Julio quiera ver siempre se fija con «Destacado».

@@ -140,10 +140,10 @@
 
   <section class="seccion" id="opiniones" aria-labelledby="t-res">
     <div class="envoltura">
-      <div class="titulo-sec"><div><h2 id="t-res">Lo que dicen nuestros clientes</h2><p>Opiniones reales de clientes. Cada comentario se revisa antes de publicarse.</p></div>
+      <div class="titulo-sec"><div><h2 id="t-res" data-resenas-titulo>¿Ya compraste con nosotros?</h2><p data-resenas-texto>Cuéntale a otros clientes cómo te fue. Revisamos cada comentario antes de publicarlo.</p></div>
         <a class="enlace" href="{{GOOGLE_PERFIL}}" target="_blank" rel="noopener" data-si="{{GOOGLE_PERFIL}}">Ver opiniones en Google</a></div>
-      <div class="resenas">
-        <div class="lista-resenas" data-resenas><p class="vacio"><b>¿Ya compraste con nosotros?</b> Cuéntale a otros clientes cómo te fue: tu opinión aparece aquí después de revisarla.</p></div>
+      <div class="resenas sin-opiniones" data-resenas-caja>
+        <div class="lista-resenas" data-resenas hidden></div>
         <form class="form" data-form-resena novalidate>
           <h3>Deja tu opinión</h3>
           <label>Tu nombre<input name="nombre" maxlength="60" required autocomplete="given-name"></label>
@@ -153,7 +153,7 @@
             </div></div>
           <label>Tu comentario<textarea name="texto" maxlength="600" required placeholder="¿Qué compraste? ¿Cómo te atendieron?"></textarea></label>
           <label class="trampa" aria-hidden="true">No llenar<input name="web" tabindex="-1" autocomplete="off"></label>
-          <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:14px"><input type="checkbox" name="acepto" required style="margin-top:3px"> Autorizo publicar mi nombre y comentario según la <a href="/politica-de-privacidad/">política de privacidad</a>.</label>
+          <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:14px"><input type="checkbox" name="acepto" required style="margin-top:3px"><span>Autorizo publicar mi nombre y comentario según la <a href="/politica-de-privacidad/">política de privacidad</a>.</span></label>
           <button class="btn btn-azul" type="submit">Enviar opinión</button>
           <p class="msg" data-msg-resena role="status"></p>
         </form>

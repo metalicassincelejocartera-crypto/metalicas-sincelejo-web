@@ -459,7 +459,10 @@
     }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
       var lista = (rows || []).filter(function (x) { return x.document; }).map(function (x) { var f = {}; Object.keys(x.document.fields || {}).forEach(function (k) { f[k] = decodificar(x.document.fields[k]); }); return f; })
         .sort(function (a, b) { return String(b.fecha || '').localeCompare(String(a.fecha || '')); }).slice(0, 6);
-      if (!lista.length) return;
+      if (!lista.length) return;   // sin opiniones aprobadas se ve solo el formulario, sin hueco ni título que las prometa
+      $('[data-resenas-titulo]').textContent = 'Lo que dicen nuestros clientes';
+      $('[data-resenas-texto]').textContent = 'Opiniones reales de clientes. Cada comentario se revisa antes de publicarse.';
+      $('[data-resenas-caja]').classList.remove('sin-opiniones'); cont.hidden = false;
       cont.innerHTML = lista.map(function (r) { var n = Math.max(1, Math.min(5, Number(r.estrellas) || 5)); return '<figure class="resena"><span class="est" aria-label="' + n + ' de 5 estrellas">' + '★★★★★'.slice(0, n) + '<span class="apagada">' + '★★★★★'.slice(n) + '</span></span><blockquote><p>' + esc(r.texto) + '</p></blockquote><figcaption><small>' + esc(r.nombre) + (r.fecha ? ', ' + new Date(r.fecha).toLocaleDateString('es-CO', { month: 'long', year: 'numeric' }) : '') + '</small></figcaption></figure>'; }).join('');
     }).catch(function () {});
   }
