@@ -77,7 +77,7 @@ test('(5) el título de departamentos y categorías termina en «Almacén Metál
   assert.ok(n >= 2);
 });
 
-test('(1) la portada dice qué se vende, fuera del titular de la campaña (la pastilla «Crédito directo del almacén» de cada recuadro con cuota la prueba tests/mosaico-pagina.test.js)', () => {
+test('(1) la portada dice qué se vende, fuera del titular de la campaña', () => {
   const h = salida('index.html');
   const hero = h.slice(h.indexOf('class="hero envoltura"'));
   assert.match(hero, /<p class="hero-vende"[^>]*>Electrodomésticos y muebles a crédito directo en Sincelejo<\/p>/);

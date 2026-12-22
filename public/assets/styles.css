@@ -739,22 +739,50 @@ body[data-tema="prima"]{--camp-fondo:#1B1D63;--camp-acento:#43F08A;--camp-acento
 }
 @media (max-width:640px){.guia-velo{place-items:end center;padding:0}.guia{border-radius:22px 22px 0 0;width:100%;padding-bottom:calc(20px + env(safe-area-inset-bottom))}}
 
-/* ---------- Logo animado estilo «marca de campaña» ----------
-   Escenario oscuro: cintas de luz que orbitan con chispas (lienzo, app.js › iniciarLogo) y el logo que se transforma en la etiqueta
-   de la campaña vigente y vuelve. Colores y chispas cambian con la temporada (portada.js › estiloLogo; fondo = --camp-fondo).
-   Sin JavaScript o con «reducir movimiento» se ve el logo quieto sobre el escenario. */
-.cabecera .marca{border-radius:14px}
-.cabecera .marca .logo-anim{position:relative;display:block;width:224px;height:68px;border-radius:14px;overflow:hidden;background:radial-gradient(60% 85% at 50% 50%,rgba(255,255,255,.10),transparent 70%),radial-gradient(120% 140% at 50% 40%,color-mix(in srgb,var(--camp-fondo,#2E3095) 34%,#070820),#070820);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 4px 14px -6px rgba(14,16,50,.55);transition:transform .25s var(--ease-out)}
-.cabecera .marca .logo-lienzo{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
-.logo-anim .cara{position:absolute;left:50%;top:50%;translate:-50% -50%;display:block}
-.logo-anim .logo-base{height:68%;width:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
-.logo-anim .logo-camp{opacity:0;display:flex;align-items:center;gap:5px;white-space:nowrap;font-family:var(--f-disp);font-weight:800;letter-spacing:-.02em;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.45);font-size:21px;line-height:1}
-.logo-anim .logo-camp b{font-weight:800}
-.logo-anim .logo-camp i{font-style:normal;background:var(--camp-acento,#E4131F);color:var(--camp-acento-txt,#fff);padding:4px 7px 3px;border-radius:5px;text-shadow:none;transform:rotate(-3deg)}
-.logo-anim.anima .cara{opacity:0;transform:scale(.5);filter:blur(6px);transition:opacity .3s,transform .55s cubic-bezier(.34,1.56,.64,1),filter .3s}
-.logo-anim.anima .cara.on{opacity:1;transform:none;filter:none}
-@media (max-width:760px){.cabecera .marca .logo-anim{width:172px;height:54px}.logo-anim .logo-camp{font-size:16px}}
-@media (hover:hover) and (pointer:fine){.cabecera .marca:hover .logo-anim{transform:scale(1.05)}}
+/* ---------- Logo vivo (22/12/2026) ----------
+   El logo va sobre blanco y nunca se tapa ni desaparece. Cada 8 s: una luz recorre el marco rojo, un brillo metálico cruza las letras
+   y el adorno de la temporada se mueve (dibujos en portada.js › logoVivoHtml). Todo es CSS; con «reducir movimiento» queda el logo con su adorno quieto. */
+.logo-vivo{position:relative;display:block;width:180px}
+.cabecera .marca .logo{display:block;width:100%;height:auto}
+@media (max-width:760px){.logo-vivo{width:140px}}
+@media (max-width:380px){.logo-vivo{width:126px}}
+.logo-brillo,.logo-capa{position:absolute;inset:0;pointer-events:none}
+.logo-brillo{overflow:hidden;-webkit-mask:url(/img/logo.png) 0 0/100% 100% no-repeat;mask:url(/img/logo.png) 0 0/100% 100% no-repeat}
+.logo-brillo::after{content:"";position:absolute;inset:-10% auto -10% 0;width:22%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7) 50%,transparent);transform:translateX(-130%) skewX(-18deg);animation:lv-brillo 8s .6s var(--ease-in-out,cubic-bezier(.77,0,.175,1)) infinite}
+.logo-marco{display:block;width:100%;height:100%;overflow:visible}
+.lv-luz{fill:none;stroke:#FFD766;stroke-width:9;stroke-linecap:round;stroke-dasharray:13 87;opacity:0;animation:lv-luz 8s .3s linear infinite}
+.lv-halo{stroke:#FFB020;stroke-width:24;stroke-opacity:.35}
+.lv-bombillo{fill:none;stroke-width:21;stroke-linecap:round;animation:lv-bombillo 2.4s ease-in-out infinite}
+.lv-b1{animation-delay:-.8s}.lv-b2{animation-delay:-1.6s}
+.lv-adorno{transform-box:fill-box;transform-origin:50% 50%;animation:lv-llega .7s .15s cubic-bezier(.34,1.56,.64,1) backwards}
+.lv-mueve,.lv-chica,.lv-vuela,.lv-alas{transform-box:fill-box;transform-origin:50% 50%}
+.lv-mono{animation:lv-mece 8s 1s ease-in-out infinite}
+.lv-moneda{animation:lv-moneda 8s 1s ease-in-out infinite}
+.lv-chica{opacity:0;animation:lv-salta1 8s 1.3s cubic-bezier(.23,1,.32,1) infinite}
+.lv-c2{animation-name:lv-salta2;animation-delay:1.5s}
+.lv-rayo{animation:lv-rayo 8s 1s linear infinite}
+.lv-cayena{animation:lv-cayena 8s 1s ease-in-out infinite}
+.lv-vuela{transform:translate(-78px,6px) rotate(-14deg) scale(.62);animation:lv-vuela 8s 1s ease-in-out infinite}
+.lv-alas{animation:lv-alas .36s ease-in-out infinite alternate}
+.lv-sombrero{transform-origin:50% 80%;animation:lv-sombrero 8s 1s ease-in-out infinite}
+.lv-globo{transform-origin:50% 100%;animation:lv-globo 4s ease-in-out infinite alternate}
+.lv-g2{transform:translate(-44px,6px) rotate(-9deg) scale(.74);animation-name:lv-globo2;animation-delay:-1.6s}
+@media (prefers-reduced-motion:reduce){.logo-brillo::after{animation:none}}
+@keyframes lv-brillo{0%,6%{transform:translateX(-130%) skewX(-18deg)}24%,100%{transform:translateX(490%) skewX(-18deg)}}
+@keyframes lv-luz{0%{stroke-dashoffset:0;opacity:0}3%{opacity:1}23%{opacity:1}27%,100%{stroke-dashoffset:-100;opacity:0}}
+@keyframes lv-bombillo{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes lv-llega{from{opacity:0;transform:scale(.6) rotate(-20deg)}}
+@keyframes lv-mece{0%,24%,100%{transform:none}5%{transform:rotate(-12deg) scale(1.08)}10%{transform:rotate(9deg) scale(1.08)}15%{transform:rotate(-5deg)}20%{transform:rotate(3deg)}}
+@keyframes lv-moneda{0%{transform:none}5%{transform:translateY(-14px) scaleX(.08)}10%{transform:translateY(-20px) scaleX(1)}15%{transform:translateY(-12px) scaleX(.08)}20%,100%{transform:none}}
+@keyframes lv-salta1{0%{opacity:0;transform:none}2%{opacity:1}9%{opacity:1;transform:translate(-78px,-34px)}15%,100%{opacity:0;transform:translate(-104px,14px)}}
+@keyframes lv-salta2{0%{opacity:0;transform:none}2%{opacity:1}9%{opacity:1;transform:translate(52px,-30px)}15%,100%{opacity:0;transform:translate(66px,30px)}}
+@keyframes lv-rayo{0%,3%,6%,10%,100%{opacity:1;transform:none}2%,5%{opacity:.15}8%{opacity:1;transform:scale(1.22)}}
+@keyframes lv-cayena{0%,100%{transform:none}12%{transform:rotate(36deg) scale(1.14)}26%{transform:rotate(72deg)}99.9%{transform:rotate(72deg)}}
+@keyframes lv-vuela{0%,34%,100%{transform:translate(-78px,6px) rotate(-14deg) scale(.62)}8%{transform:translate(-130px,-26px) rotate(-30deg) scale(.62)}17%{transform:translate(-62px,-44px) rotate(18deg) scale(.62)}26%{transform:translate(-104px,-10px) rotate(-6deg) scale(.62)}}
+@keyframes lv-alas{to{transform:scaleX(.45)}}
+@keyframes lv-sombrero{0%,22%,100%{transform:none}6%{transform:translateY(-26px) rotate(-16deg)}12%{transform:translateY(2px) rotate(6deg)}17%{transform:rotate(-3deg)}}
+@keyframes lv-globo{from{transform:rotate(-5deg)}to{transform:translateY(-8px) rotate(8deg)}}
+@keyframes lv-globo2{from{transform:translate(-44px,8px) rotate(-14deg) scale(.74)}to{transform:translate(-48px,-4px) rotate(-2deg) scale(.74)}}
 
 /* «Hasta -X %» de la cinta de campaña: solo sale si Julio lo escribe en el panel (Campañas de la web) */
 .camp-pct{font-style:normal;font-weight:800;font-size:13px;color:#fff;background:rgba(255,255,255,.14);border:1px solid var(--camp-acento,#fff);border-radius:6px;padding:2px 9px}
@@ -762,17 +790,15 @@ body[data-tema="prima"]{--camp-fondo:#1B1D63;--camp-acento:#43F08A;--camp-acento
 
 /* ---------- Sprint 1 (30/11/2026): que se entienda y se pueda comprar ---------- */
 /* Línea fija de la portada: qué vende el almacén, sin depender del titular de la campaña */
-.hero-txt>p.hero-vende{font-size:18px;font-weight:700;color:#fff;max-width:30em;margin:-8px 0 22px;line-height:1.3}
-/* «Crédito directo del almacén» junto a la cuota del producto de portada */
-.sin-banco{display:inline-flex;align-items:center;max-width:100%;min-height:28px;padding:3px 12px;line-height:1.2;border-radius:999px;background:var(--azul);color:#fff;font-size:14px;font-weight:700;letter-spacing:.01em}
+.hero-txt>p.hero-vende{font-size:18px;font-weight:700;color:#fff;max-width:30em;margin:0 0 22px;line-height:1.3}
+.hero-txt>p[data-camp-sub]:not([hidden]){margin-bottom:14px}
 /* Acción secundaria «Agregar a mi pedido»: contorno, más discreta que «¡Lo quiero!» */
 .btn-sec{background:#fff;color:var(--azul);box-shadow:inset 0 0 0 1.5px var(--azul-100);font-weight:700}
 .btn-sec:hover{background:var(--azul-50);box-shadow:inset 0 0 0 1.5px var(--azul)}
 .detalle .botones .btn-sec{min-height:48px;font-size:15px}
 /* Con el aviso de cookies visible, el botón de WhatsApp y los avisos suben para no quedar debajo */
 @media (max-width:760px){
-  .hero-txt>p.hero-vende{font-size:16px;margin:-4px 0 16px}
-  .sin-banco{min-height:26px;padding:0 10px}
+  .hero-txt>p.hero-vende{font-size:16px;margin:0 0 16px}
   .consent{left:0;right:0;bottom:0;max-width:none;border-radius:14px 14px 0 0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));grid-template-columns:1fr auto auto;grid-template-rows:auto;gap:0 6px;line-height:1.25}
   .consent>span{grid-column:1;grid-row:1}
   .consent .b{display:contents}
@@ -792,8 +818,7 @@ body[data-tema="prima"]{--camp-fondo:#1B1D63;--camp-acento:#43F08A;--camp-acento
 @media (min-width:761px){
   .consent{grid-template-columns:1fr auto}
 }
-@media (max-width:760px){.cabecera .marca .logo-anim{width:150px;height:48px}.cabecera .envoltura{gap:8px}}
-@media (max-width:380px){.cabecera .marca .logo-anim{width:134px;height:43px}.logo-anim .logo-camp{font-size:14px}}
+@media (max-width:760px){.cabecera .envoltura{gap:8px}}
 
 /* Celular: titular, línea, botones y (debajo del hero) la franja «Cuotas desde» siguen arriba; el mosaico de productos va justo debajo de los botones. El titular y la línea hero-vende siguen igual (solo márgenes y tamaño). */
 @media (max-width:760px){
@@ -831,7 +856,6 @@ body[data-tema="prima"]{--camp-fondo:#1B1D63;--camp-acento:#43F08A;--camp-acento
 .mz-info .etiqueta.mini .et-cuota{gap:2px 6px}
 .mz-info .etiqueta.mini .et-cuota b{font-size:22px;color:var(--azul)}
 .mz-info .etiqueta.mini .et-cuota span,.mz-info .etiqueta.mini .et-contado{font-size:14px}
-.mz-info .sin-banco{align-self:flex-start;min-height:0;padding:3px 8px;border-radius:8px;background:var(--azul-50);color:var(--azul);font-size:14px;font-weight:700;line-height:1.2}
 /* El recuadro grande: foto a la izquierda (mitad del ancho) y texto a la derecha */
 .mz-grande .mz-tile{display:grid;grid-template-columns:54% minmax(0,1fr)}
 .mz-grande .mz-foto{height:auto;min-height:160px;padding:0}

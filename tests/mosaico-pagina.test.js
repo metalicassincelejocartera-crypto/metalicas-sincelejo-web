@@ -71,9 +71,8 @@ test('el mosaico no incluye el vetado, la foto chica ni el producto sin foto', (
   const h = hero();
   for (const x of ['vet-1', 'chi-1', 'sin-foto', 'producto-vetado', 'foto-chica', 'sin-foto']) assert.ok(!h.includes('/producto/' + x), x);
 });
-test('«Crédito directo del almacén» sale en cada recuadro con cuota real (y solo ahí)', () => {
-  const t = tiles(hero());
-  for (const m of t) assert.equal((m[0].match(/Crédito directo del almacén/g) || []).length, /al mes ×/.test(m[0]) ? 1 : 0);
+test('los recuadros no repiten «Crédito directo del almacén»: ya lo dice la línea fija de la portada (Julio, 22/12/2026)', () => {
+  assert.ok(!/Crédito directo del almacén/.test(tiles(hero()).map(m => m[0]).join('')));
 });
 test('la fachada nueva va como sello de confianza al pie, ENLACE a #tienda, con «Visítanos en la Avenida Okola · Más de 30 años en Sucre», alt descriptivo y dimensiones', () => {
   const h = hero();
@@ -194,8 +193,8 @@ const MIDE = () => {
   const R = e => { const r = e.getBoundingClientRect(); return { t: r.top + scrollY, b: r.bottom + scrollY, l: r.left, r: r.right, w: r.width, h: r.height }; };
   const fs = e => parseFloat(getComputedStyle(e).fontSize);
   const tiles = [...document.querySelectorAll('.mz-tile')];
-  const textos = [...document.querySelectorAll('.mz-nom, .mz-info .et-cuota span, .mz-info .et-cuota b, .mz-info .et-contado, .mz-info .sin-banco, .mz-dto, .mz-tienda b, .mz-tienda small')];
-  const hijos = e => [...e.querySelectorAll('.mz-nom, .etiqueta, .sin-banco, .mz-foto')].map(R);
+  const textos = [...document.querySelectorAll('.mz-nom, .mz-info .et-cuota span, .mz-info .et-cuota b, .mz-info .et-contado, .mz-dto, .mz-tienda b, .mz-tienda small')];
+  const hijos = e => [...e.querySelectorAll('.mz-nom, .etiqueta, .mz-foto')].map(R);
   return {
     sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, vh: innerHeight,
     tiles: tiles.map(R), n: tiles.length,
