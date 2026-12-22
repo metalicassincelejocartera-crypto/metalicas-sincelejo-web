@@ -108,10 +108,23 @@ test('subtituloPortada: el de fábrica no se repite bajo el titular; el que Juli
   assert.equal(P.subtituloPortada({ subtitulo: 'Todo lo que necesites lo encuentra aquí' }), 'Todo lo que necesites lo encuentra aquí');
   assert.equal(P.subtituloPortada({}), '');
 });
-test('el logo es una imagen quieta: sin lienzo ni etiqueta de campaña encima', () => {
+test('logo vivo: el logo siempre visible, con un adorno distinto por temporada y sin caja oscura ni cambio por el nombre de la campaña', () => {
   const lee = f => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8');
   assert.ok(!/logo-anim|logo-lienzo|logo-camp|iniciarLogo/.test(lee('build.js') + lee('public/assets/app.js') + lee('public/assets/styles.css')));
-  assert.match(lee('build.js'), /<img class="logo"/);
+  assert.match(lee('build.js'), /<span class="logo-vivo"><img class="logo"/);
+  const vistos = new Set();
+  for (const tema of plano(P.TEMAS)) {
+    const h = P.logoVivoHtml(tema);
+    assert.match(h, /^<svg class="logo-marco lv-/, tema);
+    assert.ok(!/undefined|NaN/.test(h), tema);
+    assert.equal(/lv-adorno/.test(h), tema !== 'normal', tema);
+    vistos.add(h);
+  }
+  assert.equal(vistos.size, plano(P.TEMAS).length, 'cada temporada se ve distinta');
+  assert.match(P.logoVivoHtml('navidad'), /lv-bombillo/);
+  for (const raro of ['no-existe', 'constructor', undefined]) assert.equal(P.logoVivoHtml(raro), P.logoVivoHtml('normal'));
+  // Nada de lo que se mueve puede ocultar el logo
+  assert.ok(!/\.logo(?![-\w])[^{]*\{[^}]*(opacity|animation|visibility)/.test(lee('public/assets/styles.css')));
 });
 
 // ── Campañas que llegan del panel (colección campanas_web de Firestore) ──

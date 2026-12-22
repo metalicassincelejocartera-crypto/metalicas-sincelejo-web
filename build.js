@@ -197,7 +197,8 @@ function normalizar(docs) {
 
 /* ---------- Fragmentos ---------- */
 function marcaHTML() {
-  if (T.logo) return `<img class="logo" src="${esc(T.logo)}" alt="${esc(T.nombre)}" width="180" height="58">`;
+  // El logo siempre se ve entero; encima van el brillo, la luz del marco y el adorno de la temporada (portada.js › logoVivoHtml, lo cambia app.js › aplicarCampana)
+  if (T.logo) return `<span class="logo-vivo"><img class="logo" src="${esc(T.logo)}" alt="${esc(T.nombre)}" width="180" height="58"><span class="logo-brillo" aria-hidden="true"></span><span class="logo-capa" data-logo-vivo aria-hidden="true">${PORTADA.logoVivoHtml('normal')}</span></span>`;
   return `<span class="marca-txt"><strong>${esc(T.nombreCorto)}</strong><span>${esc(T.lema)}</span></span>`;
 }
 function redesHTML() {
