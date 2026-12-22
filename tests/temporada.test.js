@@ -60,12 +60,13 @@ test('en el navegador: no tapa botones ni productos, no mueve la página, se pau
   };
   const huella = pg => pg.evaluate(() => { const c = document.querySelector('.escena canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 97) h = (h * 31 + d[i]) | 0; return h; });
   try {
-    for (const [w, h] of [[360, 740], [390, 844], [768, 1024], [1100, 800], [1440, 900]]) {
+    for (const [w, h] of [[360, 740], [390, 844], [768, 1024], [1100, 800], [1366, 645], [1440, 900]]) {
       const { pg, errores, cerrar } = await abrir(w, h, 'navidad');
       const m = await pg.evaluate(() => { const R = s => { const r = document.querySelector(s).getBoundingClientRect(); return { t: r.top, b: r.bottom, l: r.left, r: r.right }; }; return { e: R('.escena'), c: R('.ctas'), z: R('.hero-mosaico'), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }; });
       const cruza = (a, o) => a.l < o.r - 1 && a.r > o.l + 1 && a.t < o.b - 1 && a.b > o.t + 1;
       assert.ok(m.e.b - m.e.t > 60, `${w}: con alto`); assert.ok(!cruza(m.e, m.c), `${w}: tapa los botones`); assert.ok(!cruza(m.e, m.z), `${w}: tapa los productos`); assert.ok(m.sw <= m.cw, `${w}: desborda`);
       if (w <= 760) assert.ok(Math.abs(m.e.b - m.z.t) <= 1, `${w}: los dibujos se paran en la tarjeta (${m.e.b} / ${m.z.t})`);
+      if (w === 1366) assert.ok(m.e.t < h - 90, `portátil: la escena asoma sin bajar (${m.e.t})`);
       assert.deepEqual(errores, []); await cerrar();
     }
     const v = await abrir(390, 844, 'madre'); const a = await huella(v.pg); await v.pg.waitForTimeout(400); assert.notEqual(await huella(v.pg), a, 'se mueve');
