@@ -14,7 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { huellaAssets, versionarAssets } = require('./scripts/versionar-assets.js');
-const { normalizarTexto } = require('./scripts/texto.js');
+const { normalizarTexto, quitarNotasInternas } = require('./scripts/texto.js');
 const { validarDist } = require('./scripts/dist.js');
 const { medirImagen } = require('./scripts/medir-imagen.js');
 
@@ -166,8 +166,9 @@ function guardarFoto(src, nombreBase) {
   return rel;
 }
 function normalizar(docs) {
+  const conNotas = [];   // productos con notas internas en la descripción: no se publican y el build avisa
   const usados = new Set();
-  return docs.filter(d => d.estado !== 'inactivo' && d.nombre).map(d => {
+  const lista = docs.filter(d => d.estado !== 'inactivo' && d.nombre).map(d => {
     let s = slug(d.id || `${d.nombre}-${d.marca || ''}`) || slug(d.nombre);
     while (usados.has(s)) s += '-2';
     usados.add(s);
@@ -175,19 +176,23 @@ function normalizar(docs) {
     const imgs = fuentes.map((src, i) => guardarFoto(src, `${s}-${i + 1}`)).filter(Boolean);
     const c = clasificar(d.categoria || 'General');
     const marca = String(d.marca || '').trim();
+    const textoPanel = normalizarTexto(d.desc), desc = quitarNotasInternas(textoPanel);
+    if (desc !== textoPanel) conNotas.push(limpiarNombre(d.nombre));
     const med = imgs.length ? MEDIDAS.get(imgs[0]) : null;   // medida de la primera foto (la del mosaico); si no se pudo leer, queda sin ancho/alto/bytes y baja de prioridad, no se descarta
     return {
       id: d.id, slug: s, nombre: limpiarNombre(d.nombre),
       categoriaOriginal: d.categoria || '', dept: c.d.nombre, deptSlug: c.d.slug, icono: c.d.icono, sub: c.sub, subSlug: c.subSlug,
       marca: marca ? marca.charAt(0).toUpperCase() + marca.slice(1) : '', color: d.color || '',
       contado: num(d.contado) || 0, credito: num(d.credito), meses: num(d.mesesCredito),
-      estimado: !!d.creditoEstimado, promo: num(d.promoHoy), desc: normalizarTexto(d.desc), imgs, url: `/producto/${s}/`,
+      estimado: !!d.creditoEstimado, promo: num(d.promoHoy), desc, imgs, url: `/producto/${s}/`,
       destacado: d.destacado === true,   // «Destacado en la portada» del panel (Catálogo): fija el producto en el mosaico (prioridad máxima)
       ...(Number.isInteger(d.portadaOrden) && d.portadaOrden >= 1 && d.portadaOrden <= 99 ? { portadaOrden: d.portadaOrden } : {}),   // orden entre los fijados (1-99); lo demás se ignora
       ...(d.sinPortada === true ? { sinPortada: true } : {}),   // «No mostrar en portada»: nunca entra al mosaico
       ...(med ? { ancho: med.ancho, alto: med.alto, bytes: med.bytes } : {})   // opcionales: los usa portada.js › seleccionarMosaico; el panel y el bot no leen este archivo
     };
   }).filter(p => p.contado > 0);
+  if (conNotas.length) console.warn(`⚠ Notas internas ocultas en ${conNotas.length} producto(s), corrígelas en el panel: ${conNotas.join('; ')}`);
+  return lista;
 }
 
 /* ---------- Fragmentos ---------- */
@@ -215,7 +220,7 @@ const FAQ = [
   ['¿Hacen entregas a domicilio? ¿A qué municipios llegan?', `Sí. Entregamos en ${T.direccion.ciudad} y en gran parte de los municipios de Sucre y Córdoba. La entrega está sujeta a cobertura: escríbenos por WhatsApp con tu municipio y te confirmamos si llegamos, el día y las condiciones.`],
   ['¿Dónde pago las cuotas de mi crédito?', 'Puedes pagar en la tienda o consultar tu saldo y cuotas pendientes por la línea de WhatsApp de pagos y cartera.'],
   ['¿Qué hago si un producto que compré presenta una falla?', 'Escríbenos a la línea de servicio técnico con tu número de contrato y una descripción de la falla para gestionar la revisión.'],
-  ['¿Puedo ver los productos en persona?', `Claro. Estamos en ${T.direccion.calle}, ${T.direccion.ciudad}. ${T.horarioTexto ? 'Horario: ' + T.horarioTexto + '.' : ''}`.trim()]
+  ['¿Puedo ver los productos en persona?', `Claro. Estamos en ${T.direccion.calle}, ${T.direccion.ciudad}. ${T.horarioTexto ? 'Horario: ' + T.horarioTexto.replace(/\.$/, '') + '.' : ''}`.trim()]
 ];
 
 /* ---------- Datos estructurados ---------- */
@@ -710,6 +715,8 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
   const nuevas = new Set(['/', ...urlsListado.map(u => u[0])]);
   const redir = new Map();
   productos.forEach(p => { const vieja = `/categoria/${slug(p.categoriaOriginal || 'General')}/`; if (!nuevas.has(vieja) && !redir.has(vieja)) redir.set(vieja, p.subUrl); });
+  // Los televisores («SMART TV» en el panel) salían en «Más para tu hogar» hasta el 22/12/2026
+  if (nuevas.has('/categoria/televisores-y-audio/televisores/')) redir.set('/categoria/mas-para-tu-hogar/smart-tv/', '/categoria/televisores-y-audio/televisores/');
   redir.set('/datos', '/politica-de-privacidad/');   // enlace corto para WhatsApp y recibos
   escribir('_redirects', [...redir].map(([a, b]) => `${a} ${b} 301`).join('\n') + '\n');
 

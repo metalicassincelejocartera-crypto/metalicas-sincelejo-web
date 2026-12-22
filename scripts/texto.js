@@ -22,4 +22,14 @@ function normalizarTexto(t) {
   });
   return s;
 }
-module.exports = { normalizarTexto };
+
+/* Notas de trabajo de quien cargó el catálogo («verificar que…», «Foto tomada al revés…») que no debe leer el comprador.
+   Se quita la frase completa que contiene la nota, o solo el paréntesis si va entre paréntesis; lo demás queda idéntico. */
+const NOTA = /razonable confianza|misma tanda|foto tomada al rev[eé]s|no ten[ií]a precio|verificar que/i;
+function quitarNotasInternas(t) {
+  const s = String(t == null ? '' : t);
+  if (!NOTA.test(s)) return s;
+  return s.replace(/\s*\([^()]*\)/g, m => NOTA.test(m) ? '' : m)
+    .split(/(?<=[.!?])\s+/).filter(f => !NOTA.test(f)).join(' ').trim();
+}
+module.exports = { normalizarTexto, quitarNotasInternas };

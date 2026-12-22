@@ -74,9 +74,9 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
 .cats>.envoltura{display:flex;align-items:center;gap:6px;min-height:48px}
 .btn-menu{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 10px;border-radius:8px;border:0;background:rgba(255,255,255,.14);color:#fff;font-weight:700;cursor:pointer;flex:none}
 .btn-menu:hover,.btn-menu[aria-expanded="true"]{background:#fff;color:var(--azul)}
-.atajos{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;mask-image:linear-gradient(90deg,#000 92%,transparent)}
-.atajos::-webkit-scrollbar{display:none}
-.atajos a{flex:none;padding:8px 12px;border-radius:8px;color:#E4E5FA;font-weight:600;font-size:14.5px;text-decoration:none;white-space:nowrap}
+/* Solo se ven los departamentos que caben completos: el resto pasa a una segunda fila oculta y sigue en «Categorías» */
+.atajos{display:flex;flex-wrap:wrap;gap:0 2px;height:38px;overflow:hidden}
+.atajos a{flex:none;display:flex;align-items:center;height:38px;padding:0 12px;border-radius:8px;color:#E4E5FA;font-weight:600;font-size:14.5px;text-decoration:none;white-space:nowrap}
 .atajos a:hover{background:rgba(255,255,255,.12);color:#fff}
 .atajos a.activo{background:#fff;color:var(--azul)}
 .cats-movil{display:none}
@@ -147,7 +147,7 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
 
 /* ---------- Listado ---------- */
 .migas{font-size:13.5px;color:var(--ink-3);padding:14px 0}
-.migas ol{list-style:none;margin:0;padding:0;display:flex;gap:8px;flex-wrap:wrap}
+.migas ol{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .migas li+li::before{content:"/";margin-right:8px}
 .migas a{color:var(--azul);text-decoration:none}.migas a:hover{text-decoration:underline}
 .listado{padding-bottom:56px}
@@ -196,7 +196,9 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
 
 /* ---------- Reseñas ---------- */
 .resenas{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:start}
+.resenas.sin-opiniones{grid-template-columns:minmax(0,640px)}
 .lista-resenas{display:grid;gap:12px}
+.lista-resenas[hidden]{display:none}
 .resena{background:#fff;border:1px solid var(--linea);border-radius:var(--r-m);padding:18px;margin:0}
 .resena .est{color:#C98A00;letter-spacing:2px}
 .resena .apagada{color:#D5D7E6}
