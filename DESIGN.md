@@ -42,6 +42,16 @@ Esencia: tienda de barrio con más de 30 años, crédito directo, cuota mensual 
 - Todo se apaga con "reducir movimiento". La regla global usa `*` y no alcanza a ::before/::after: los pseudo-elementos animados se apagan con su propia regla (final de styles.css).
 - Hover solo con mouse: tarjeta sube 2 px y la foto se acerca 3 %. Todo se apaga con "reducir movimiento".
 
+## Escenas de temporada en la portada (Julio, 22/12/2026, rama `claude/temporadas-vivas`)
+Julio: «algo más vivo, con referente a la temporada, porque solo están los colores». Cada campaña cuenta su propia historia; no son las mismas partículas con otro color.
+- **Archivos:** `public/assets/temporada.js` (dibujo en canvas, sin imágenes ni librerías) y `temporada.css` (lugar y alto reservado). Solo se cargan en el inicio. La escena se elige con `body[data-tema]` y `data-campana` (`escenaDe`).
+- **Dónde:** escritorio, debajo de los botones, en la columna del texto que estaba vacía. Celular, una franja de 92 px (68 px si la pantalla mide 780 px de alto o menos) cuyos dibujos se paran sobre el borde de la tarjeta de productos. Nunca encima de productos, precios o botones.
+- **Navidad:** cuadra de casas que se enciende; un motocarro entrega nevera, lavadora y televisor con moño. Sin nieve: es Sincelejo. **Navidad y prima (15 al 24 de diciembre):** la misma cuadra con la alcancía de marranito que paga la cuota con una moneda. **Prima de junio:** la alcancía se llena y salta. **Black Days:** avisos de neón que prenden con parpadeo. **Madre:** ollas de las que crecen cayenas, y mariposas amarillas. **Padre:** papá con sombrero vueltiao en la mecedora viendo el partido. **Amor y Amistad:** amigos secretos en sus cajas se mandan regalos con globos. La campaña `normal` no lleva escena.
+- **Diciembre une dos campañas (decisión de Julio: «ambos, porque son en la misma época»):** `prima-diciembre` ahora se llama «Navidad y prima» y usa el tema `navidad`.
+- **Fondo de Navidad:** de #0F4C3A a #06281F; el botón de WhatsApp pasa de 1,98:1 a más de 3:1 contra el fondo (`tests/temporada.test.js`).
+- **Reglas:** el dibujo depende solo del tiempo; con «reducir movimiento» se ve un cuadro quieto (`POSE`). Se detiene fuera de pantalla, con la pestaña oculta o con el botón de pausa (se recuerda en `ms_escena`). Celulares sencillos: 30 cuadros por segundo.
+- **Agregar una temporada:** una función en `ESCENAS`, su instante en `POSE` y el tema en `portada.js › TEMAS`.
+
 ## Fotos pendientes (reemplazan elementos dibujados)
 - Camión o moto entregando (paso 3 de "Así compras", marcado con comentario FOTO en build.js).
 - ~~Fachada en alta resolución~~ (hecho el 30/11/2026: `public/img/fachada-sello-480.jpg`, 480 × 360, se muestra a 96-120 px como sello al pie del mosaico y enlaza a `#tienda`; `fachada-recorte.jpg` se eliminó y la variante de 1152 px se retiró de `public/`).
@@ -125,16 +135,6 @@ Pruebas nuevas en `tests/sprint3.test.js` (primero fallaban; hoy pasan). Catálo
 - **Televisores:** la categoría «SMART TV» del panel va a «Televisores y audio › Televisores». La dirección vieja (`/categoria/mas-para-tu-hogar/smart-tv/`) redirige.
 - **Opiniones:** sin opiniones aprobadas la sección se titula «¿Ya compraste con nosotros?» y muestra solo el formulario. Al aprobar la primera, `app.js › cargarResenas` pone «Lo que dicen nuestros clientes» y la lista.
 - **Barra de departamentos (escritorio):** solo se ven los que caben completos; todos siguen en «Categorías».
-
-## Escenas de temporada en la portada (Julio, 22/12/2026, rama `claude/temporadas-vivas`)
-Julio: «algo más vivo, con referente a la temporada, porque solo están los colores». Cada campaña cuenta su propia historia; no son las mismas partículas con otro color.
-- **Archivos:** `public/assets/temporada.js` (dibujo en canvas, sin imágenes ni librerías) y `temporada.css` (lugar y alto reservado). Solo se cargan en el inicio. La escena se elige con `body[data-tema]` y `data-campana` (`escenaDe`).
-- **Dónde:** escritorio, debajo de los botones, en la columna del texto que estaba vacía. Celular, una franja de 92 px (68 px si la pantalla mide 780 px de alto o menos) cuyos dibujos se paran sobre el borde de la tarjeta de productos. Nunca encima de productos, precios o botones.
-- **Navidad:** cuadra de casas que se enciende; un motocarro entrega nevera, lavadora y televisor con moño. Sin nieve: es Sincelejo. **Navidad y prima (15 al 24 de diciembre):** la misma cuadra con la alcancía de marranito que paga la cuota con una moneda. **Prima de junio:** la alcancía se llena y salta. **Black Days:** avisos de neón que prenden con parpadeo. **Madre:** ollas de las que crecen cayenas, y mariposas amarillas. **Padre:** papá con sombrero vueltiao en la mecedora viendo el partido. **Amor y Amistad:** amigos secretos en sus cajas se mandan regalos con globos. La campaña `normal` no lleva escena.
-- **Diciembre une dos campañas (decisión de Julio: «ambos, porque son en la misma época»):** `prima-diciembre` ahora se llama «Navidad y prima» y usa el tema `navidad`.
-- **Fondo de Navidad:** de #0F4C3A a #06281F; el botón de WhatsApp pasa de 1,98:1 a más de 3:1 contra el fondo (`tests/temporada.test.js`).
-- **Reglas:** el dibujo depende solo del tiempo; con «reducir movimiento» se ve un cuadro quieto (`POSE`). Se detiene fuera de pantalla, con la pestaña oculta o con el botón de pausa (se recuerda en `ms_escena`). Celulares sencillos: 30 cuadros por segundo.
-- **Agregar una temporada:** una función en `ESCENAS`, su instante en `POSE` y el tema en `portada.js › TEMAS`.
 
 ## Pendientes
 - **Plazos que se contradicen (los confirma Julio):** archivador de 3 gavetas y bicicleta spinning dicen «12 meses» y el parlante BSK8N dice «10», pero la cuota se calcula a 15.
