@@ -4,7 +4,7 @@
   --rojo:#E4131F; --rojo-700:#B80D17; --rojo-50:#FDECEE;
   --ink:#14163A; --ink-2:#4A4D6E; --ink-3:#6E7192;
   --linea:#E3E5F0; --fondo:#F4F5FA; --blanco:#FFFFFF;
-  --sol:#FFC531; --verde:#128C4A; --wa:#1FAF55; --wa-700:#178F45;
+  --sol:#FFC531; --verde:#128C4A; --wa:#15803D; --wa-700:#116B33;
   --r-s:8px; --r-m:14px; --r-l:22px;
   --sombra:0 1px 2px rgba(20,22,58,.06),0 10px 28px -14px rgba(20,22,58,.22);
   --f-disp:'Bricolage Grotesque',system-ui,sans-serif;
@@ -655,7 +655,7 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
    Todo se apaga con "reducir movimiento" por la regla global de arriba. */
 @keyframes pulso-wa{0%,100%{box-shadow:0 8px 22px rgba(31,175,85,.4)}50%{box-shadow:0 8px 34px rgba(31,175,85,.85)}}
 .portada [data-wa-portada]{background:var(--wa);color:#fff;box-shadow:0 8px 22px rgba(31,175,85,.4);animation:pulso-wa 2.6s ease-in-out infinite}
-.portada [data-wa-portada]:hover{background:#18a04d}
+.portada [data-wa-portada]:hover{background:var(--wa-700)}
 
 /* ---------- Campañas (web dinámica, etapa 1) ----------
    body[data-tema] lo pone build.js y lo recalcula app.js › iniciarCampana. --camp-fondo = fondo de la portada;

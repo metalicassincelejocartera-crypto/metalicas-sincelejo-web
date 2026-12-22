@@ -9,7 +9,7 @@ Esencia: tienda de barrio con más de 30 años, crédito directo, cuota mensual 
 | --azul | #2E3095 | Marca, barra de departamentos, cuota, botones primarios |
 | --azul-900 | #1B1D63 | Franja superior, banda de negocio |
 | --rojo | #E4131F | Descuentos (-%), llamadas a la acción de venta, acento |
-| --wa | #1FAF55 | Solo para WhatsApp |
+| --wa / --wa-700 | #15803D / #116B33 | Solo para WhatsApp: botones / al pasar el mouse y enlaces sobre blanco |
 | --ink / --ink-2 / --ink-3 | #14163A / #4A4D6E / #6E7192 | Texto |
 | --fondo / --linea | #F4F5FA / #E3E5F0 | Secciones alternas, bordes |
 
@@ -125,5 +125,5 @@ Pruebas nuevas en `tests/sprint3.test.js` (primero fallaban; hoy pasan). Catálo
 - **Panel:** agregar al Catálogo los campos «Orden en portada» (`portadaOrden`) y «No mostrar en portada» (`sinPortada`); la web ya los lee.
 - Hoy 82 de 113 productos tienen el crédito «estimado» y 12 tienen oferta ≥ 10 % con foto: por eso el mosaico se decide sobre todo por oferta, tamaño de foto y variedad. Lo que Julio quiera ver siempre se fija con «Destacado».
 - Marcar «aprox.» las cuotas estimadas en tarjetas y portada (sprint futuro; hoy se ven igual que las confirmadas).
-- **Contraste de «¡Lo quiero!» (decide Julio):** texto blanco sobre el verde de WhatsApp (#25D366) da 2,87:1, por debajo de 4,5:1. No se tocó (ni el verde ni el texto). Sugerencia si se quiere cumplir: un verde más oscuro como #15803D (≈ 5,0:1 con texto blanco).
+- **Contraste de «¡Lo quiero!» (decidido por Julio, 22/12/2026):** el verde de WhatsApp pasó de #1FAF55 (2,87:1 con texto blanco) a #15803D (5,02:1; 4,51:1 en la línea pequeña de la portada). No aclararlo: lo cuida `tests/contraste-wa.test.js`. En la campaña de Navidad (fondo verde #0F4C3A) el botón resalta menos contra el fondo (1,98:1); el texto se lee bien.
 - **Títulos casi iguales:** dos fichas de lavadora Challenger de 7 kilos solo se distinguen por una mayúscula en el nombre del panel; ver «Correcciones de la auditoría».
