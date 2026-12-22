@@ -197,8 +197,7 @@ function normalizar(docs) {
 
 /* ---------- Fragmentos ---------- */
 function marcaHTML() {
-  // Escenario del logo animado: lienzo (cintas de luz y chispas), el logo y la etiqueta de la campaña vigente (la llena app.js › iniciarLogo)
-  if (T.logo) return `<span class="logo-anim" data-logo-anim><canvas class="logo-lienzo" aria-hidden="true" hidden></canvas><img class="logo-base cara" src="${esc(T.logo)}" alt="${esc(T.nombre)}" width="142" height="46"><span class="logo-camp cara" aria-hidden="true"><b data-camp-a></b><i data-camp-b></i></span></span>`;
+  if (T.logo) return `<img class="logo" src="${esc(T.logo)}" alt="${esc(T.nombre)}" width="180" height="58">`;
   return `<span class="marca-txt"><strong>${esc(T.nombreCorto)}</strong><span>${esc(T.lema)}</span></span>`;
 }
 function redesHTML() {
@@ -550,7 +549,7 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
   const CINTA_CAMPANA = `<div class="camp-cinta" data-camp-cinta>${PORTADA.cintaHtml(CAMP)}</div>`;
   const SLIDER = `<div class="hero envoltura">
     <div class="hero-txt"><h1 data-entrar="0">${PORTADA.titularHtml(CAMP)}</h1>
-    <p data-entrar="1">${esc(CAMP.subtitulo)}</p>
+    <p data-entrar="1" data-camp-sub${PORTADA.subtituloPortada(CAMP) ? '' : ' hidden'}>${esc(PORTADA.subtituloPortada(CAMP))}</p>
     <p class="hero-vende" data-entrar="1">Electrodomésticos y muebles a crédito directo en Sincelejo</p>
     <div class="ctas" data-entrar="1"><a class="btn btn-rojo" href="#departamentos">Ver productos</a><a class="btn btn-borde-claro" href="https://wa.me/{{WA_VENTAS}}?text=Hola%2C%20quiero%20saber%20c%C3%B3mo%20sacar%20un%20cr%C3%A9dito" target="_blank" rel="noopener" data-wa="ventas" data-origen="portada" data-wa-portada><span class="lq">¡Lo quiero!</span><small>Habla con un asesor por WhatsApp</small></a></div></div>
     ${heroMosaico}</div>`;

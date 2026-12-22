@@ -739,22 +739,10 @@ body[data-tema="prima"]{--camp-fondo:#1B1D63;--camp-acento:#43F08A;--camp-acento
 }
 @media (max-width:640px){.guia-velo{place-items:end center;padding:0}.guia{border-radius:22px 22px 0 0;width:100%;padding-bottom:calc(20px + env(safe-area-inset-bottom))}}
 
-/* ---------- Logo animado estilo «marca de campaña» ----------
-   Escenario oscuro: cintas de luz que orbitan con chispas (lienzo, app.js › iniciarLogo) y el logo que se transforma en la etiqueta
-   de la campaña vigente y vuelve. Colores y chispas cambian con la temporada (portada.js › estiloLogo; fondo = --camp-fondo).
-   Sin JavaScript o con «reducir movimiento» se ve el logo quieto sobre el escenario. */
-.cabecera .marca{border-radius:14px}
-.cabecera .marca .logo-anim{position:relative;display:block;width:224px;height:68px;border-radius:14px;overflow:hidden;background:radial-gradient(60% 85% at 50% 50%,rgba(255,255,255,.10),transparent 70%),radial-gradient(120% 140% at 50% 40%,color-mix(in srgb,var(--camp-fondo,#2E3095) 34%,#070820),#070820);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 4px 14px -6px rgba(14,16,50,.55);transition:transform .25s var(--ease-out)}
-.cabecera .marca .logo-lienzo{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
-.logo-anim .cara{position:absolute;left:50%;top:50%;translate:-50% -50%;display:block}
-.logo-anim .logo-base{height:68%;width:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
-.logo-anim .logo-camp{opacity:0;display:flex;align-items:center;gap:5px;white-space:nowrap;font-family:var(--f-disp);font-weight:800;letter-spacing:-.02em;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.45);font-size:21px;line-height:1}
-.logo-anim .logo-camp b{font-weight:800}
-.logo-anim .logo-camp i{font-style:normal;background:var(--camp-acento,#E4131F);color:var(--camp-acento-txt,#fff);padding:4px 7px 3px;border-radius:5px;text-shadow:none;transform:rotate(-3deg)}
-.logo-anim.anima .cara{opacity:0;transform:scale(.5);filter:blur(6px);transition:opacity .3s,transform .55s cubic-bezier(.34,1.56,.64,1),filter .3s}
-.logo-anim.anima .cara.on{opacity:1;transform:none;filter:none}
-@media (max-width:760px){.cabecera .marca .logo-anim{width:172px;height:54px}.logo-anim .logo-camp{font-size:16px}}
-@media (hover:hover) and (pointer:fine){.cabecera .marca:hover .logo-anim{transform:scale(1.05)}}
+/* Logo quieto sobre blanco (Julio, 22/12/2026): la campaña se ve en la cinta y el titular, no en el logo */
+.cabecera .marca .logo{display:block;width:180px;height:auto}
+@media (max-width:760px){.cabecera .marca .logo{width:140px}}
+@media (max-width:380px){.cabecera .marca .logo{width:126px}}
 
 /* «Hasta -X %» de la cinta de campaña: solo sale si Julio lo escribe en el panel (Campañas de la web) */
 .camp-pct{font-style:normal;font-weight:800;font-size:13px;color:#fff;background:rgba(255,255,255,.14);border:1px solid var(--camp-acento,#fff);border-radius:6px;padding:2px 9px}
@@ -762,17 +750,15 @@ body[data-tema="prima"]{--camp-fondo:#1B1D63;--camp-acento:#43F08A;--camp-acento
 
 /* ---------- Sprint 1 (30/11/2026): que se entienda y se pueda comprar ---------- */
 /* Línea fija de la portada: qué vende el almacén, sin depender del titular de la campaña */
-.hero-txt>p.hero-vende{font-size:18px;font-weight:700;color:#fff;max-width:30em;margin:-8px 0 22px;line-height:1.3}
-/* «Crédito directo del almacén» junto a la cuota del producto de portada */
-.sin-banco{display:inline-flex;align-items:center;max-width:100%;min-height:28px;padding:3px 12px;line-height:1.2;border-radius:999px;background:var(--azul);color:#fff;font-size:14px;font-weight:700;letter-spacing:.01em}
+.hero-txt>p.hero-vende{font-size:18px;font-weight:700;color:#fff;max-width:30em;margin:0 0 22px;line-height:1.3}
+.hero-txt>p[data-camp-sub]:not([hidden]){margin-bottom:14px}
 /* Acción secundaria «Agregar a mi pedido»: contorno, más discreta que «¡Lo quiero!» */
 .btn-sec{background:#fff;color:var(--azul);box-shadow:inset 0 0 0 1.5px var(--azul-100);font-weight:700}
 .btn-sec:hover{background:var(--azul-50);box-shadow:inset 0 0 0 1.5px var(--azul)}
 .detalle .botones .btn-sec{min-height:48px;font-size:15px}
 /* Con el aviso de cookies visible, el botón de WhatsApp y los avisos suben para no quedar debajo */
 @media (max-width:760px){
-  .hero-txt>p.hero-vende{font-size:16px;margin:-4px 0 16px}
-  .sin-banco{min-height:26px;padding:0 10px}
+  .hero-txt>p.hero-vende{font-size:16px;margin:0 0 16px}
   .consent{left:0;right:0;bottom:0;max-width:none;border-radius:14px 14px 0 0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));grid-template-columns:1fr auto auto;grid-template-rows:auto;gap:0 6px;line-height:1.25}
   .consent>span{grid-column:1;grid-row:1}
   .consent .b{display:contents}
@@ -792,8 +778,7 @@ body[data-tema="prima"]{--camp-fondo:#1B1D63;--camp-acento:#43F08A;--camp-acento
 @media (min-width:761px){
   .consent{grid-template-columns:1fr auto}
 }
-@media (max-width:760px){.cabecera .marca .logo-anim{width:150px;height:48px}.cabecera .envoltura{gap:8px}}
-@media (max-width:380px){.cabecera .marca .logo-anim{width:134px;height:43px}.logo-anim .logo-camp{font-size:14px}}
+@media (max-width:760px){.cabecera .envoltura{gap:8px}}
 
 /* Celular: titular, línea, botones y (debajo del hero) la franja «Cuotas desde» siguen arriba; el mosaico de productos va justo debajo de los botones. El titular y la línea hero-vende siguen igual (solo márgenes y tamaño). */
 @media (max-width:760px){
@@ -831,7 +816,6 @@ body[data-tema="prima"]{--camp-fondo:#1B1D63;--camp-acento:#43F08A;--camp-acento
 .mz-info .etiqueta.mini .et-cuota{gap:2px 6px}
 .mz-info .etiqueta.mini .et-cuota b{font-size:22px;color:var(--azul)}
 .mz-info .etiqueta.mini .et-cuota span,.mz-info .etiqueta.mini .et-contado{font-size:14px}
-.mz-info .sin-banco{align-self:flex-start;min-height:0;padding:3px 8px;border-radius:8px;background:var(--azul-50);color:var(--azul);font-size:14px;font-weight:700;line-height:1.2}
 /* El recuadro grande: foto a la izquierda (mitad del ancho) y texto a la derecha */
 .mz-grande .mz-tile{display:grid;grid-template-columns:54% minmax(0,1fr)}
 .mz-grande .mz-foto{height:auto;min-height:160px;padding:0}

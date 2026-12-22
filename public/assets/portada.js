@@ -27,6 +27,9 @@ window.PORTADA = (function () {
     return c.id === 'normal' ? 'Llévalo hoy,<br><span class="linea-roja">págalo en cuotas.</span>' : escHtml(c.titular);
   }
 
+  // Subtítulo de la portada: solo el que Julio escribe en el panel. El de fábrica repite la línea fija «Electrodomésticos y muebles a crédito directo en Sincelejo»
+  function subtituloPortada(c) { var s = String(c.subtitulo || ''); return /^Electrodomésticos y muebles/i.test(s) ? '' : s; }
+
   function campanasPorDefecto(anio) {
     var madre = nDia(anio, 4, 0, 2), padre = nDia(anio, 5, 0, 3), amistad = nDia(anio, 8, 6, 3), bf = nDia(anio, 10, 4, 4) + 1;
     return [
@@ -42,19 +45,6 @@ window.PORTADA = (function () {
 
   // Orden: mayor prioridad; a igual prioridad, la que empezó más tarde
   function mejor(arr) { return arr.slice().sort(function (a, b) { return (b.prioridad - a.prioridad) || (b.inicio.getTime() - a.inicio.getTime()); })[0]; }
-
-  // Estilo del logo animado por temporada (colores RGB de las cintas de luz y de las chispas, y forma de la chispa)
-  var FORMAS = ['punto', 'corazon', 'estrella', 'copo', 'moneda'];
-  var ESTILOS = {
-    normal:  { cintas: ['255,214,120', '170,200,255'], chispas: ['255,235,170', '255,255,255'], forma: 'punto' },
-    black:   { cintas: ['255,214,120', '150,200,255'], chispas: ['255,235,170', '255,255,255'], forma: 'estrella' },
-    navidad: { cintas: ['255,90,90', '255,214,120'], chispas: ['255,255,255', '200,255,220'], forma: 'copo' },
-    madre:   { cintas: ['255,150,200', '255,214,170'], chispas: ['255,200,225', '255,255,255'], forma: 'corazon' },
-    padre:   { cintas: ['124,196,255', '220,230,255'], chispas: ['200,225,255', '255,255,255'], forma: 'estrella' },
-    amistad: { cintas: ['190,140,255', '255,210,90'], chispas: ['255,170,220', '255,230,120'], forma: 'corazon' },
-    prima:   { cintas: ['90,240,150', '255,214,120'], chispas: ['255,225,130', '160,255,200'], forma: 'moneda' }
-  };
-  function estiloLogo(tema) { return ESTILOS[tema] || ESTILOS.normal; }
 
   function campanaVigente(ahora, lista) {
     var t = ahora.getTime(); lista = lista || [];
@@ -162,7 +152,7 @@ window.PORTADA = (function () {
       var d = M.descuento(p), w = p.ancho > 0 ? p.ancho : 600, h = p.alto > 0 ? p.alto : 450;
       return '<li class="' + (k === 0 ? 'mz-grande' : 'mz-peq') + '"><a class="mz-tile" href="' + M.esc(p.url) + '" data-mosaico-item="' + M.esc(p.slug) + '">' +
         '<span class="mz-foto"><img src="' + M.esc(p.imgs[0]) + '" alt="' + M.esc(p.nombre) + '" width="' + w + '" height="' + h + '"' + (k === 0 ? ' fetchpriority="high"' : ' decoding="async"') + '>' + (d >= 10 ? '<span class="mz-dto">-' + d + '%</span>' : '') + '</span>' +
-        '<span class="mz-info"><span class="mz-nom">' + M.esc(p.nombre) + '</span>' + M.etiqueta(p, 'mini') + (M.cuota(p) ? '<span class="sin-banco">Crédito directo del almacén</span>' : '') + '</span></a></li>';
+        '<span class="mz-info"><span class="mz-nom">' + M.esc(p.nombre) + '</span>' + M.etiqueta(p, 'mini') + '</span></a></li>';
     }).join('') + '</ul>';
   }
 
@@ -226,5 +216,5 @@ window.PORTADA = (function () {
   }
 
   return { UMBRAL_OFERTA: UMBRAL_OFERTA, docsDeFirestore: docsDeFirestore, desdeFirestore: desdeFirestore, cintaHtml: cintaHtml, TEMAS: TEMAS, campanasPorDefecto: campanasPorDefecto, campanaVigente: campanaVigente,
-    MOSAICO: MOSAICO, calidadFoto: calidadFoto, seleccionarMosaico: seleccionarMosaico, grupoMosaico: grupoMosaico, mosaicoHtml: mosaicoHtml, cuentaRegresiva: cuentaRegresiva, titularHtml: titularHtml, estiloLogo: estiloLogo, FORMAS: FORMAS };
+    MOSAICO: MOSAICO, calidadFoto: calidadFoto, seleccionarMosaico: seleccionarMosaico, grupoMosaico: grupoMosaico, mosaicoHtml: mosaicoHtml, cuentaRegresiva: cuentaRegresiva, titularHtml: titularHtml, subtituloPortada: subtituloPortada };
 })();

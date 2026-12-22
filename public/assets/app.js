@@ -536,69 +536,6 @@
     });
   }
 
-  /* ---------- Logo animado estilo «marca de campaña»: cintas de luz que orbitan con chispas y el logo que se transforma en la etiqueta
-     de la campaña vigente (y vuelve). Cada temporada tiene su propio estilo (portada.js › estiloLogo). El lienzo solo dibuja durante la
-     «vuelta» (~1,5 s) y descansa en blanco el resto del ciclo. Con «reducir movimiento» el logo queda quieto. ---------- */
-  function dibujarChispa(ctx, forma, x, y, r) {
-    ctx.beginPath();
-    if (forma === 'corazon') { var h = r * 1.7; ctx.moveTo(x, y + h * .4); ctx.bezierCurveTo(x - h, y - h * .1, x - h * .5, y - h, x, y - h * .4); ctx.bezierCurveTo(x + h * .5, y - h, x + h, y - h * .1, x, y + h * .4); ctx.fill(); }
-    else if (forma === 'estrella') { var a = r * 2.4, b = r * .55; ctx.moveTo(x, y - a); ctx.lineTo(x + b, y - b); ctx.lineTo(x + a, y); ctx.lineTo(x + b, y + b); ctx.lineTo(x, y + a); ctx.lineTo(x - b, y + b); ctx.lineTo(x - a, y); ctx.lineTo(x - b, y - b); ctx.closePath(); ctx.fill(); }
-    else if (forma === 'copo') { ctx.lineWidth = .8; for (var k = 0; k < 3; k++) { var an = k * Math.PI / 3; ctx.moveTo(x - Math.cos(an) * r * 2, y - Math.sin(an) * r * 2); ctx.lineTo(x + Math.cos(an) * r * 2, y + Math.sin(an) * r * 2); } ctx.stroke(); }
-    else if (forma === 'moneda') { ctx.arc(x, y, r * 1.5, 0, 6.283); ctx.fill(); ctx.beginPath(); ctx.lineWidth = .6; ctx.arc(x, y, r * .8, 0, 6.283); ctx.stroke(); }
-    else { ctx.arc(x, y, r, 0, 6.283); ctx.fill(); }
-  }
-  function iniciarLogo() {
-    var st = $('[data-logo-anim]'); if (!st) return;
-    var cv = $('.logo-lienzo', st), ctx = cv && cv.getContext && cv.getContext('2d');
-    var PO = window.PORTADA, camp = $('.logo-camp', st), base = $('.logo-base', st);
-    ponerCaraLogo(campanaActual);
-    if (reducirMovimiento || !ctx) return;
-    // El lienzo nace oculto: solo se muestra si los estilos nuevos están cargados (si no, ocuparía 300×150 px en blanco)
-    if (getComputedStyle(cv).position !== 'absolute') return;
-    cv.hidden = false;
-    var ESTILO0 = { cintas: ['255,214,120', '170,200,255'], chispas: ['255,235,170', '255,255,255'], forma: 'punto' }, estilo = ESTILO0;
-    var W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
-    function medirLienzo() { W = st.clientWidth; H = st.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-    medirLienzo(); window.addEventListener('resize', medirLienzo);
-    st.classList.add('anima');
-    var suave = function (t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
-    function mostrar(k) { if (base) base.classList.toggle('on', k === 'marca'); if (camp) camp.classList.toggle('on', k === 'camp'); }
-    function girar(dur, siguiente, fin) {
-      var t0 = performance.now(), fase = 0, chispas = [], cuadros = 0;
-      function cuadro(ahora) {
-        var t = Math.min(1, (ahora - t0) / dur), env = Math.sin(Math.PI * t); cuadros++;
-        if (fase === 0 && t >= .3) { fase = 1; mostrar(null); }
-        if (fase === 1 && t >= .5) { fase = 2; mostrar(siguiente); }
-        ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighter';
-        var cx = W / 2, cy = H / 2, rx = W * .5, ry = H * .5;
-        [{ rot: -.55, col: estilo.cintas[0], fase: 0 }, { rot: .55, col: estilo.cintas[1], fase: Math.PI }].forEach(function (r) {
-          var cabeza = r.fase + suave(t) * Math.PI * 2.9, N = 30, pts = [];
-          for (var i = 0; i <= N; i++) { var an = cabeza - (i / N) * 1.9, x = Math.cos(an) * rx, y = Math.sin(an) * ry; pts.push([cx + x * Math.cos(r.rot) - y * Math.sin(r.rot), cy + x * Math.sin(r.rot) + y * Math.cos(r.rot)]); }
-          ctx.shadowBlur = 7; ctx.shadowColor = 'rgba(' + r.col + ',.9)';
-          for (i = 0; i < N; i++) { var k = 1 - i / N; ctx.strokeStyle = 'rgba(' + r.col + ',' + (.8 * k * env).toFixed(3) + ')'; ctx.lineWidth = .5 + 3.1 * k * env; ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[i + 1][0], pts[i + 1][1]); ctx.stroke(); }
-          ctx.shadowBlur = 0;
-          if (env > .05) for (var q = 0; q < 2 && chispas.length < 80; q++) chispas.push({ x: pts[0][0], y: pts[0][1], vx: (Math.random() - .5) * 1.3, vy: (Math.random() - .5) * 1.3, vida: 1, r: .7 + Math.random() * 1.1, col: estilo.chispas[Math.random() < .5 ? 0 : 1] });
-        });
-        chispas = chispas.filter(function (p) { return p.vida > 0; });
-        chispas.forEach(function (p) {
-          p.x += p.vx; p.y += p.vy + (estilo.forma === 'copo' ? .35 : 0); p.vida -= .04;
-          ctx.fillStyle = ctx.strokeStyle = 'rgba(' + p.col + ',' + Math.max(0, p.vida * .75).toFixed(3) + ')'; dibujarChispa(ctx, estilo.forma, p.x, p.y, p.r);
-        });
-        ctx.globalCompositeOperation = 'source-over';
-        if ((t < 1 || chispas.length) && cuadros < 400) requestAnimationFrame(cuadro); else { ctx.clearRect(0, 0, W, H); if (fin) fin(); }
-      }
-      requestAnimationFrame(cuadro);
-    }
-    // Cada vuelta mira la campaña de ese momento (puede haber cambiado al llegar las del panel): con campaña alterna logo y etiqueta; sin ella, solo el logo
-    var paso = 0;
-    function ciclo() {
-      var c = campanaActual, conCamp = !!c && c.id !== 'normal', sig = conCamp && paso % 2 === 1 ? 'camp' : 'marca';
-      estilo = PO ? PO.estiloLogo(c ? c.tema : 'normal') : ESTILO0; paso++;
-      girar(1500, sig, function () { setTimeout(ciclo, 2800); });
-    }
-    setTimeout(ciclo, 300);
-  }
-
   /* ---------- Lo que viste la última vez (solo ids de productos, en este navegador) ---------- */
   function leerVistos() { try { var v = JSON.parse(localStorage.getItem('ms_vistos')); return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : []; } catch (e) { return []; } }
   function guardarVisto(slug) {
@@ -612,25 +549,18 @@
     lista.innerHTML = items.map(M.tarjeta).join(''); sec.hidden = false;
   }
 
-  /* ---------- Campaña vigente: cinta, tema, titular, contador y logo. Primero la del calendario (igual a lo que trae el HTML) y, cuando llegan,
+  /* ---------- Campaña vigente: cinta, tema, titular y contador. Primero la del calendario (igual a lo que trae el HTML) y, cuando llegan,
      las del panel (colección campanas_web, lectura pública): una apagada, personalizada o propia cambia lo que se ve, sin esperar la publicación. ---------- */
-  var relojCampana, campanaActual = null, firmaCampana = '';
-  function ponerCaraLogo(c) {
-    var st = $('[data-logo-anim]'), camp = st && $('.logo-camp', st); if (!camp || !c || c.id === 'normal') return;
-    var pal = String(c.nombre).toUpperCase().split(' '), ult = pal.pop();
-    $('[data-camp-a]', st).textContent = pal.join(' '); $('[data-camp-b]', st).textContent = ult;
-    camp.style.fontSize = Math.max(11, Math.min(19, 150 / Math.max(String(c.nombre).length, 6))) + 'px';
-  }
+  var relojCampana, firmaCampana = '';
   function aplicarCampana(c) {
     var firma = [c.id, c.tema, c.nombre, c.titular, c.subtitulo, c.textoCinta, c.hastaPct, c.contador, c.fin && c.fin.getTime()].join('|');
-    campanaActual = c; if (firma === firmaCampana) return; firmaCampana = firma;
+    if (firma === firmaCampana) return; firmaCampana = firma;
     document.body.setAttribute('data-campana', c.id); document.body.setAttribute('data-tema', c.tema);
-    ponerCaraLogo(c);
     var cinta = $('[data-camp-cinta]'); if (!cinta) return;
     cinta.innerHTML = window.PORTADA.cintaHtml(c);
-    var h1 = $('.hero-txt h1'), sub = $('.hero-txt > p');
+    var h1 = $('.hero-txt h1'), sub = $('[data-camp-sub]');
     if (h1) h1.innerHTML = window.PORTADA.titularHtml(c);
-    if (sub) sub.textContent = c.subtitulo;
+    if (sub) { sub.textContent = window.PORTADA.subtituloPortada(c); sub.hidden = !sub.textContent; }
     var rel = $('[data-camp-reloj]', cinta); clearInterval(relojCampana);
     function pintar() {
       var r = c.contador && window.PORTADA.cuentaRegresiva(c.fin, new Date());
@@ -686,7 +616,6 @@
     var t0 = Date.now(); try { vigilarMosaico(); } catch (e) {}
     var campanasListas = Promise.resolve(); try { campanasListas = iniciarCampana(); } catch (e) {}
     try { iniciarGuia(); } catch (e) {}
-    try { iniciarLogo(); } catch (e) {}
     iniciarConsentimiento(); try { iniciarCabecera(); } catch (e) {} ocultarFlotanteEnHero(); prepararCanales(); iniciarMenu(); iniciarSlider(); iniciarRieles(); iniciarCot(); iniciarListado(); iniciarFormResena(); cargarResenas();
     if (window.__PRODUCTO) { guardarVisto(window.__PRODUCTO.slug); enlazarGaleria($('[data-detalle-producto]')); medir('view_item', { item_id: window.__PRODUCTO.slug, item_name: window.__PRODUCTO.nombre, value: M.precioVigente(window.__PRODUCTO), currency: 'COP' }); }
     cargarCatalogo().then(function (lista) { var tarde = Date.now() - t0 > MOSAICO_ESPERA_MS; CATALOGO = lista; listadoConCatalogo(); try { iniciarVistos(lista); } catch (e) {} Promise.race([campanasListas, new Promise(function (r) { setTimeout(r, MOSAICO_ESPERA_MS); })]).then(function () { try { iniciarMosaico(lista, tarde); } catch (e) {} }); }).catch(function () {
