@@ -5,10 +5,15 @@ window.MS = (function () {
   var pesos = function (n) { return '$ ' + Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
   var sinTilde = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
   var slug = function (s) { return sinTilde(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); };
-  var enOferta = function (p) { return p.promo != null && p.promo > 0 && p.promo < p.contado; };
-  var precioVigente = function (p) { return enOferta(p) ? p.promo : p.contado; };
+  // rebajado: el panel tiene un precio promocional menor; es el precio que se cobra, sea grande o pequeña la rebaja.
+  // enOferta: la rebaja llega al mínimo para llamarla «oferta» (sección, filtro y sello -X%). Una menor solo muestra el precio tachado.
+  var MIN_OFERTA = 5;
+  var rebajado = function (p) { return p.promo != null && p.promo > 0 && p.promo < p.contado; };
+  var rebaja = function (p) { return rebajado(p) ? (p.contado - p.promo) * 100 / p.contado : 0; };
+  var enOferta = function (p) { return rebaja(p) >= MIN_OFERTA; };
+  var precioVigente = function (p) { return rebajado(p) ? p.promo : p.contado; };
   var cuota = function (p) { return (p.credito && p.meses) ? Math.round(p.credito / p.meses) : null; };
-  var descuento = function (p) { return enOferta(p) ? Math.round((1 - p.promo / p.contado) * 100) : 0; };
+  var descuento = function (p) { return enOferta(p) ? Math.round(rebaja(p)) : 0; };
 
   // Fondo difuminado con la misma foto: cualquier proporción o fondo queda bien enmarcado
   function fondo(src) { return src ? ' style="--bg:url(\'' + esc(src) + '\')"' : ''; }
@@ -19,7 +24,7 @@ window.MS = (function () {
 
   // Etiqueta de precio: la cuota manda, el contado va debajo
   function etiqueta(p, cls) {
-    var c = cuota(p), d = enOferta(p);
+    var c = cuota(p), d = rebajado(p);
     return '<span class="etiqueta' + (cls ? ' ' + cls : '') + '">' + (c
       ? '<span class="et-cuota"><b>' + pesos(c) + '</b><span>al mes × ' + p.meses + '</span></span><span class="et-contado">Contado ' + (d ? '<s>' + pesos(p.contado) + '</s> ' : '') + '<b>' + pesos(precioVigente(p)) + '</b></span>'
       : '<span class="et-cuota"><b>' + pesos(precioVigente(p)) + '</b><span>de contado</span></span>' + (d ? '<span class="et-contado">Antes <s>' + pesos(p.contado) + '</s></span>' : '')) + '</span>';
@@ -37,11 +42,11 @@ window.MS = (function () {
 
   // Ordenes
   var ORDENES = {
-    relevancia: function (a, b) { return (descuento(b) - descuento(a)) || ((b.imgs.length > 0) - (a.imgs.length > 0)) || a.nombre.localeCompare(b.nombre, 'es'); },
+    relevancia: function (a, b) { return (Math.round(rebaja(b)) - Math.round(rebaja(a))) || ((b.imgs.length > 0) - (a.imgs.length > 0)) || a.nombre.localeCompare(b.nombre, 'es'); },
     menor: function (a, b) { return precioVigente(a) - precioVigente(b); },
     mayor: function (a, b) { return precioVigente(b) - precioVigente(a); },
     cuota: function (a, b) { return (cuota(a) || 1e12) - (cuota(b) || 1e12); },
-    descuento: function (a, b) { return descuento(b) - descuento(a); }
+    descuento: function (a, b) { return Math.round(rebaja(b)) - Math.round(rebaja(a)); }
   };
   // Rangos de precio (contado vigente)
   var RANGOS = [
@@ -65,5 +70,5 @@ window.MS = (function () {
     return 'Hola, ¡lo quiero! Este es mi pedido de la página web:\n' + lineas.join('\n') + '\n\nTotal de contado: ' + pesos(total) + '\n¿Me confirman disponibilidad, entrega y mi plan de crédito?';
   }
 
-  return { etiqueta: etiqueta, fondo: fondo, esc: esc, pesos: pesos, sinTilde: sinTilde, slug: slug, enOferta: enOferta, precioVigente: precioVigente, cuota: cuota, descuento: descuento, foto: foto, tarjeta: tarjeta, ORDENES: ORDENES, RANGOS: RANGOS, enRango: enRango, mensajeProducto: mensajeProducto, mensajeCotizacion: mensajeCotizacion };
+  return { etiqueta: etiqueta, fondo: fondo, esc: esc, pesos: pesos, sinTilde: sinTilde, slug: slug, MIN_OFERTA: MIN_OFERTA, rebajado: rebajado, enOferta: enOferta, precioVigente: precioVigente, cuota: cuota, descuento: descuento, foto: foto, tarjeta: tarjeta, ORDENES: ORDENES, RANGOS: RANGOS, enRango: enRango, mensajeProducto: mensajeProducto, mensajeCotizacion: mensajeCotizacion };
 })();

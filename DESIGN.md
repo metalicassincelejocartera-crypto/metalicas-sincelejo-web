@@ -152,6 +152,10 @@ Pruebas nuevas en `tests/sprint3.test.js` (primero fallaban; hoy pasan). Catálo
 - **Logo vivo:** Julio pidió conservar la animación o hacer una mejor. El logo va sobre blanco, siempre entero y legible (ya no hay caja oscura ni se cambia por el nombre de la campaña). Cada 8 s una luz recorre el marco rojo, un brillo metálico cruza las letras y se mueve el adorno de la temporada: bombillos y moño (Navidad), moneda (primas), rayo (Black Days), cayena y mariposa (Madre), sombrero vueltiao (Padre), globos de corazón (Amistad). Dibujos en `portada.js › logoVivoHtml`, movimiento en `styles.css › «Logo vivo»` (solo CSS), cambio de temporada en `app.js › aplicarCampana`. Con «reducir movimiento» quedan el logo y su adorno quietos.
 - **Sin cambio:** «¡Lo quiero!» sigue en la portada, como Julio lo decidió el 29/11/2026.
 
+## Ofertas y cinta de entregas (22/12/2026)
+- **Oferta = 5 % o más** (`comun.js › MIN_OFERTA`, sin redondear). Decide la sección «Ofertas de hoy», el filtro «Solo ofertas» y el sello `-X%`. El precio promocional del panel se cobra y se muestra siempre (`rebajado`), también en los feeds: una rebaja menor solo muestra el precio de antes tachado.
+- **Cinta de entregas:** dice «Ya entregamos en», no «hace poco», porque las entregas publicadas pueden tener meses. El mes de cada una se lee en «Entregas reales». Las más nuevas salen primero, por la fecha del panel.
+
 ## Pendientes
 - **«Más para tu hogar»** quedó sin ninguna foto de producto (máquinas de coser y bicicleta): su recuadro de portada muestra un icono.
 - **Campañas:** el campo «Departamento protagonista» (`departamento`) de las campañas del panel ya no cambia la portada (el mosaico no lo usa); el panel lo debe corregir aparte (ocultarlo o retirarlo de la pantalla de campañas).

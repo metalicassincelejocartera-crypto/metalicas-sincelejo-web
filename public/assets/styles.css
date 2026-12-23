@@ -1024,7 +1024,7 @@ body.mosaico-vista .flotante,body.mosaico-vista .menu-canales{opacity:0;transfor
   .depto-txt small{font-size:14px}
 }
 
-/* Cinta «Entregado hace poco en»: rótulo de al menos 13 px también en celular (era 11,5 px) */
+/* Cinta de entregas («Ya entregamos en»): rótulo de al menos 13 px también en celular (era 11,5 px) */
 .cinta-cab{font-size:13px}
 @media (max-width:760px){.cinta-cab{font-size:13px}.cinta-pista li{font-size:14px}}
 
