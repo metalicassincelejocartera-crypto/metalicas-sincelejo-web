@@ -413,7 +413,7 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
 /* ---------- Portada ---------- */
 .portada{background:var(--azul);color:#fff;position:relative;overflow:hidden}
 .hero{display:grid;grid-template-columns:1.15fr 1fr;gap:48px;align-items:center;padding-top:56px;padding-bottom:64px}
-.hero-txt h1{font-family:var(--f-disp);font-weight:800;letter-spacing:-.04em;line-height:.98;margin:0 0 18px;font-size:clamp(40px,5vw,68px)}
+.hero-txt .hero-titular{font-family:var(--f-disp);font-weight:800;letter-spacing:-.04em;line-height:.98;margin:0 0 18px;font-size:clamp(40px,5vw,68px)}
 .linea-roja{background:linear-gradient(transparent 60%,var(--rojo) 60%,var(--rojo) 92%,transparent 92%)}
 .hero-txt>p{font-size:19px;color:#DCDDF6;max-width:28em;margin-bottom:26px}
 .ctas{display:flex;gap:12px;flex-wrap:wrap}
@@ -550,7 +550,7 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
 }
 @media (max-width:760px){
   .hero{padding-top:26px;padding-bottom:28px;gap:22px}
-  .hero-txt h1{font-size:clamp(36px,10.4vw,46px);margin-bottom:12px}
+  .hero-txt .hero-titular{font-size:clamp(36px,10.4vw,46px);margin-bottom:12px}
   .hero-txt>p{font-size:16px;margin-bottom:18px}
   .ctas{flex-wrap:nowrap;gap:8px}
   .ctas .btn{padding:0 16px;font-size:14.5px}
@@ -829,7 +829,7 @@ body[data-tema="patria"]{--camp-fondo:#071F42;--camp-acento:#FFD21F;--camp-acent
 
 /* ---------- Sprint 1 (30/11/2026): que se entienda y se pueda comprar ---------- */
 /* Línea fija de la portada: qué vende el almacén, sin depender del titular de la campaña */
-.hero-txt>p.hero-vende{font-size:18px;font-weight:700;color:#fff;max-width:30em;margin:0 0 22px;line-height:1.3}
+.hero-txt>.hero-vende{font-size:18px;font-weight:700;color:#fff;max-width:30em;margin:0 0 22px;line-height:1.3}
 .hero-txt>p[data-camp-sub]:not([hidden]){margin-bottom:14px}
 /* Acción secundaria «Agregar a mi pedido»: contorno, más discreta que «¡Lo quiero!» */
 .btn-sec{background:#fff;color:var(--azul);box-shadow:inset 0 0 0 1.5px var(--azul-100);font-weight:700}
@@ -837,7 +837,7 @@ body[data-tema="patria"]{--camp-fondo:#071F42;--camp-acento:#FFD21F;--camp-acent
 .detalle .botones .btn-sec{min-height:48px;font-size:15px}
 /* Con el aviso de cookies visible, el botón de WhatsApp y los avisos suben para no quedar debajo */
 @media (max-width:760px){
-  .hero-txt>p.hero-vende{font-size:16px;margin:0 0 16px}
+  .hero-txt>.hero-vende{font-size:16px;margin:0 0 16px}
   .consent{left:0;right:0;bottom:0;max-width:none;border-radius:14px 14px 0 0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));grid-template-columns:1fr auto auto;grid-template-rows:auto;gap:0 6px;line-height:1.25}
   .consent>span{grid-column:1;grid-row:1}
   .consent .b{display:contents}
@@ -864,9 +864,9 @@ body[data-tema="patria"]{--camp-fondo:#071F42;--camp-acento:#FFD21F;--camp-acent
   .hero{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding-top:14px;padding-bottom:24px}
   .hero-txt{display:contents}
   .hero-txt>*{margin:0!important}
-  .hero-txt h1{order:1;font-size:clamp(32px,9vw,38px);line-height:1}
-  .hero-txt>p:not(.hero-vende){order:2;font-size:15px}
-  .hero-txt>p.hero-vende{order:3;font-size:15px;line-height:1.25}
+  .hero-txt .hero-titular{order:1;font-size:clamp(32px,9vw,38px);line-height:1}
+  .hero-txt>p{order:2;font-size:15px}
+  .hero-txt>.hero-vende{order:3;font-size:15px;line-height:1.25}
   .hero-txt>.ctas{order:5;margin-top:6px!important}
   /* Con el aviso visible el WhatsApp flotante se oculta en la portada (en la cabecera y en los botones sigue el WhatsApp): así no tapa la cuota de los productos del mosaico */
   body[data-pagina="inicio"].hay-consent .flotante,body[data-pagina="inicio"].hay-consent .menu-canales{display:none}
@@ -920,7 +920,7 @@ body[data-tema="patria"]{--camp-fondo:#071F42;--camp-acento:#FFD21F;--camp-acent
   .mz-tile:hover{transform:translateY(-3px);box-shadow:0 16px 28px -18px rgba(8,10,40,.55);border-color:var(--azul-100)}}
 @media (min-width:981px){
   .hero{grid-template-columns:minmax(0,1fr) minmax(0,min(700px,56%));gap:40px 48px;padding-top:36px;padding-bottom:44px;align-items:start}
-  .hero-txt h1{font-size:clamp(40px,4.4vw,62px)}
+  .hero-txt .hero-titular{font-size:clamp(40px,4.4vw,62px)}
 }
 @media (min-width:761px) and (max-width:980px){.hero-mosaico{max-width:660px;margin-inline:auto;width:100%}}   /* tarjeta centrada, sin ~90 px vacíos a la derecha */
 @media (max-width:760px){

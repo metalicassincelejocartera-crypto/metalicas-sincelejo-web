@@ -100,8 +100,8 @@ test('CSS sin restos de la franja «confianza» ni de «.visita .fachada» (nada
 });
 test('siguen en la portada: titular de campaña, línea «qué vendemos», «Ver productos», «¡Lo quiero!» (mismo mensaje de WhatsApp) y la franja «Cuotas desde»', () => {
   const h = salida('index.html');
-  assert.match(h, /<h1 data-entrar="0">/);
-  assert.match(h, /<p class="hero-vende"[^>]*>Electrodomésticos y muebles a crédito directo en Sincelejo<\/p>/);
+  assert.match(h, /<div class="hero-titular" data-entrar="0">/);
+  assert.match(h, /<h1 class="hero-vende"[^>]*>Electrodomésticos y muebles a crédito directo en Sincelejo<\/h1>/);
   assert.match(h, /Ver productos<\/a>/);
   assert.match(h, /data-wa-portada><span class="lq">¡Lo quiero!<\/span>/);
   assert.match(h, /Hola%2C%20quiero%20saber%20c%C3%B3mo%20sacar%20un%20cr%C3%A9dito/);
@@ -201,7 +201,7 @@ const MIDE = () => {
     desbordaTile: tiles.map(e => { const t = R(e); return hijos(e).filter(h => h.b > t.b + 1 || h.r > t.r + 1 || h.l < t.l - 1).length; }).reduce((a, c) => a + c, 0),
     fuentesMin: Math.min(...textos.map(fs)),
     sinAlt: [...document.querySelectorAll('.hero img')].filter(i => !i.getAttribute('alt')).length,
-    mosaico: R(document.querySelector('.hero-mosaico')), txt: R(document.querySelector('.hero-txt')), h1: R(document.querySelector('.hero-txt h1')),
+    mosaico: R(document.querySelector('.hero-mosaico')), txt: R(document.querySelector('.hero-txt')), h1: R(document.querySelector('.hero-txt .hero-titular')),
     lq: R(document.querySelector('[data-wa-portada]')), ver: R(document.querySelector('.hero-txt .btn-rojo')),
     botones: [...document.querySelectorAll('.hero .btn')].map(e => R(e).h),
     primero: tiles[0] ? { cuota: R(tiles[0].querySelector('.et-cuota b')), nombre: R(tiles[0].querySelector('.mz-nom')) } : null,

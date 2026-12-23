@@ -587,8 +587,8 @@
     var vivo = $('[data-logo-vivo]'); if (vivo && vivo.getAttribute('data-de') !== c.tema) { vivo.setAttribute('data-de', c.tema); vivo.innerHTML = window.PORTADA.logoVivoHtml(c.tema); }
     var cinta = $('[data-camp-cinta]'); if (!cinta) return;
     cinta.innerHTML = window.PORTADA.cintaHtml(c);
-    var h1 = $('.hero-txt h1'), sub = $('[data-camp-sub]');
-    if (h1) h1.innerHTML = window.PORTADA.titularHtml(c);
+    var titular = $('.hero-txt .hero-titular'), sub = $('[data-camp-sub]');
+    if (titular) titular.innerHTML = window.PORTADA.titularHtml(c);
     if (sub) { sub.textContent = window.PORTADA.subtituloPortada(c); sub.hidden = !sub.textContent; }
     var rel = $('[data-camp-reloj]', cinta); clearInterval(relojCampana);
     function pintar() {
