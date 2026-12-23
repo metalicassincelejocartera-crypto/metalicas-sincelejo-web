@@ -19,7 +19,7 @@ const id = (ahora, lista) => P.campanaVigente(f(ahora), lista).id;
 test('existe window.PORTADA con su API', () => {
   assert.ok(P, 'portada.js debe definir window.PORTADA');
   assert.equal(P.UMBRAL_OFERTA, 10);
-  assert.deepEqual(plano(P.TEMAS), ['normal', 'black', 'navidad', 'madre', 'padre', 'amistad', 'prima', 'corraleja']);
+  assert.deepEqual(plano(P.TEMAS), ['normal', 'black', 'navidad', 'madre', 'padre', 'amistad', 'prima', 'corraleja', 'carnaval', 'patria']);
 });
 
 test('campanasPorDefecto(2026): fechas exactas de Madre, Padre, Amistad y Black', () => {
@@ -62,8 +62,15 @@ test('la Navidad sigue hasta el 6 de enero, Día de Reyes, sin hablar de la prim
   assert.notEqual(P.campanaVigente(f('2027-01-07T00:00:00-05:00')).tema, 'navidad', 'el 7 de enero ya no es Navidad');
 });
 
+test('fechas colombianas que se mueven: Carnaval sale de la Pascua; Madre, Padre y Amistad de su domingo o sábado', () => {
+  const fin = (anio, k) => new Date(P.campanasPorDefecto(anio).find(c => c.id === k).fin.getTime() - 5 * 3600000).toISOString().slice(5, 10);
+  // martes de Carnaval, segundo domingo de mayo, tercer domingo de junio, tercer sábado de septiembre
+  for (const [anio, ...dias] of [[2024, '02-13', '05-12', '06-16', '09-21'], [2025, '03-04', '05-11', '06-15', '09-20'], [2027, '02-09', '05-09', '06-20', '09-18'], [2028, '02-29', '05-14', '06-18', '09-16'], [2030, '03-05', '05-12', '06-16', '09-21']]) assert.deepEqual(['carnaval', 'madre', 'padre', 'amistad'].map(k => fin(anio, k)), dias, String(anio));
+  for (const [dia, esperada] of [['2027-01-31', 'enero-en-fiesta'], ['2027-02-01', 'carnaval'], ['2027-02-09', 'carnaval'], ['2027-02-10', 'normal'], ['2027-07-09', 'normal'], ['2027-07-10', 'veinte-de-julio'], ['2027-07-20', 'veinte-de-julio'], ['2027-07-21', 'normal'], ['2027-12-04', 'navidad'], ['2027-12-07', 'velitas'], ['2027-12-09', 'navidad']]) assert.equal(id(dia + 'T12:00:00-05:00'), esperada, dia);
+});
+
 test('enero: Fiestas del 20 de Enero del 7 al 20; del 21 al 31 sigue la escena sin anunciar una fecha que ya pasó', () => {
-  for (const [dia, esperada] of [['2027-01-07T00:00:00', 'veinte-de-enero'], ['2027-01-20T23:59:59', 'veinte-de-enero'], ['2027-01-21T00:00:00', 'enero-en-fiesta'], ['2027-01-31T23:59:59', 'enero-en-fiesta'], ['2027-02-01T00:00:00', 'normal']]) assert.equal(id(dia + '-05:00'), esperada, dia);
+  for (const [dia, esperada] of [['2027-01-07T00:00:00', 'veinte-de-enero'], ['2027-01-20T23:59:59', 'veinte-de-enero'], ['2027-01-21T00:00:00', 'enero-en-fiesta'], ['2027-01-31T23:59:59', 'enero-en-fiesta'], ['2027-02-01T00:00:00', 'carnaval']]) assert.equal(id(dia + '-05:00'), esperada, dia);
   const c = P.campanaVigente(f('2027-01-25T12:00:00-05:00')); assert.equal(c.tema, 'corraleja'); assert.doesNotMatch(c.nombre + c.titular + c.textoCinta, /20/);
 });
 
@@ -92,7 +99,7 @@ test('titularHtml: normal conserva el subrayado rojo; las campañas van sin subr
   const normal = P.campanaVigente(f('2026-08-10T10:00:00-05:00'));
   assert.match(P.titularHtml(normal), /<span class="linea-roja">págalo en cuotas\.<\/span>/);
   const black = P.campanaVigente(f('2026-11-28T12:00:00-05:00'));
-  assert.equal(P.titularHtml(black), 'Black Days en Almacén Metálicas Sincelejo');
+  assert.equal(P.titularHtml(black), 'Black Days a ritmo de picó');
   assert.equal(P.titularHtml({ id: 'x', titular: '<b>"hola" & más</b>' }), '&lt;b&gt;&quot;hola&quot; &amp; más&lt;/b&gt;');
 });
 

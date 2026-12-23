@@ -3,7 +3,7 @@
 window.PORTADA = (function () {
   'use strict';
   var UMBRAL_OFERTA = 10;
-  var TEMAS = ['normal', 'black', 'navidad', 'madre', 'padre', 'amistad', 'prima', 'corraleja'];
+  var TEMAS = ['normal', 'black', 'navidad', 'madre', 'padre', 'amistad', 'prima', 'corraleja', 'carnaval', 'patria'];
   var SUB = 'Electrodomésticos y muebles con crédito directo del almacén y domicilio en Sucre y Córdoba.';
 
   // 00:00 y 23:59:59 de Bogotá para una fecha de calendario (mes 0-11; el día puede desbordar: d-14 retrocede de mes)
@@ -30,21 +30,29 @@ window.PORTADA = (function () {
   // Subtítulo de la portada: solo el que Julio escribe en el panel. El de fábrica repite la línea fija «Electrodomésticos y muebles a crédito directo en Sincelejo»
   function subtituloPortada(c) { var s = String(c.subtitulo || ''); return /^Electrodomésticos y muebles/i.test(s) ? '' : s; }
 
+  // Domingo de Pascua (cálculo gregoriano): el sábado de Carnaval cae 50 días antes y el martes, 47
+  function pascua(a) { var g = a % 19, s = Math.floor(a / 100), h = (s - Math.floor(s / 4) - Math.floor((8 * s + 13) / 25) + 19 * g + 15) % 30, i = h - Math.floor(h / 28) * (1 - Math.floor(29 / (h + 1)) * Math.floor((21 - g) / 11)), j = (a + Math.floor(a / 4) + i + 2 - s + Math.floor(s / 4)) % 7; return Date.UTC(a, 2, 28 + i - j); }
+
+  // Calendario colombiano. Cada fecha se calcula sola todos los años; el estudio con las fuentes está en DESIGN.md › «Calendario colombiano»
   function campanasPorDefecto(anio) {
+    var martes = new Date(pascua(anio) - 47 * 864e5), mm = martes.getUTCMonth(), md = martes.getUTCDate();   // martes de Carnaval
     var madre = nDia(anio, 4, 0, 2), padre = nDia(anio, 5, 0, 3), amistad = nDia(anio, 8, 6, 3), bf = nDia(anio, 10, 4, 4) + 1;
     return [
-      camp('madre', 'Día de la Madre', 'madre', 3, ini(anio, 4, madre - 14), fin(anio, 4, madre), 'Para mamá, lo mejor del hogar', 'Regálale algo para su casa y págalo en cuotas'),
-      camp('padre', 'Día del Padre', 'padre', 3, ini(anio, 5, padre - 14), fin(anio, 5, padre), 'Para papá, que no le falte nada', 'Llévalo hoy y págalo en cuotas'),
-      camp('prima-junio', 'Prima de junio', 'prima', 2, ini(anio, 5, 15), fin(anio, 5, 30), 'Estrena con tu prima', 'Llévalo hoy y págalo en cuotas'),
-      camp('amistad', 'Amor y Amistad', 'amistad', 3, ini(anio, 8, amistad - 14), fin(anio, 8, amistad), 'Amor y amistad en tu hogar', 'Llévalo hoy y págalo en cuotas'),
-      camp('black', 'Black Days', 'black', 4, ini(anio, 10, bf - 7), fin(anio, 10, bf + 3), 'Black Days en Almacén Metálicas Sincelejo', 'Llévalo hoy y págalo en cuotas'),
+      camp('madre', 'Día de la Madre', 'madre', 3, ini(anio, 4, madre - 14), fin(anio, 4, madre), 'Para mamá, serenata y estreno', 'Regálale algo para su casa y págalo en cuotas'),
+      camp('padre', 'Día del Padre', 'padre', 3, ini(anio, 5, padre - 14), fin(anio, 5, padre), 'Papá también estrena', 'Llévalo hoy y págalo en cuotas'),
+      camp('prima-junio', 'Prima de junio', 'prima', 2, ini(anio, 5, 15), fin(anio, 5, 30), 'Haz rendir la prima de junio', 'Llévalo hoy y págalo en cuotas'),
+      camp('amistad', 'Amor y Amistad', 'amistad', 3, ini(anio, 8, amistad - 14), fin(anio, 8, amistad), 'Sorprende a tu amigo secreto', 'Llévalo hoy y págalo en cuotas'),
+      camp('black', 'Black Days', 'black', 4, ini(anio, 10, bf - 7), fin(anio, 10, bf + 3), 'Black Days a ritmo de picó', 'Llévalo hoy y págalo en cuotas'),
+      camp('carnaval', 'Carnaval', 'carnaval', 4, ini(anio, mm, md - 8), fin(anio, mm, md), 'Goza el Carnaval y estrena', 'Llévalo hoy y págalo en cuotas'),
+      camp('veinte-de-julio', 'Fiestas patrias', 'patria', 3, ini(anio, 6, 10), fin(anio, 6, 20), 'Una chiva cargada de estrenos', 'Llévalo hoy y págalo en cuotas'),
+      camp('velitas', 'Noche de Velitas', 'navidad', 3, ini(anio, 11, 5), fin(anio, 11, 8), 'Prende las velitas y estrena', 'Llévalo hoy y págalo en cuotas'),
       camp('navidad', 'Navidad', 'navidad', 2, ini(anio, 11, 1), fin(anio, 11, 24), 'Estrena en Navidad, paga en cuotas', 'Llévalo hoy y págalo en cuotas'),
       // Navidad y prima caen en la misma época: del 15 al 24 van juntas en una sola portada (Julio, 22/12/2026). Colores de Navidad; la escena suma la alcancía (temporada.js)
       camp('prima-diciembre', 'Navidad y prima', 'navidad', 3, ini(anio, 11, 15), fin(anio, 11, 24), 'Esta Navidad tu prima rinde más', 'Llévalo hoy y págalo en cuotas'),
       // La Navidad va hasta el 6 de enero, Día de Reyes (Julio, 22/12/2026). Desde el 25 la escena sigue, pero los textos ya no hablan de la prima ni de una Navidad por venir.
       // Son dos campañas, una por año, para que ninguna cruce el 31 de diciembre: campanaVigente arma el calendario del año en curso
-      camp('fin-de-ano', 'Fin de año', 'navidad', 3, ini(anio, 11, 25), fin(anio, 11, 31), 'Cierra el año estrenando', 'Llévalo hoy y págalo en cuotas'),
-      camp('reyes', 'Año Nuevo y Reyes', 'navidad', 3, ini(anio, 0, 1), fin(anio, 0, 6), 'Empieza el año estrenando', 'Llévalo hoy y págalo en cuotas'),
+      camp('fin-de-ano', 'Fin de año', 'navidad', 3, ini(anio, 11, 25), fin(anio, 11, 31), 'Despide el año viejo estrenando', 'Llévalo hoy y págalo en cuotas'),
+      camp('reyes', 'Año Nuevo y Reyes', 'navidad', 3, ini(anio, 0, 1), fin(anio, 0, 6), 'Los Reyes llegan con estreno', 'Llévalo hoy y págalo en cuotas'),
       // Fiestas del 20 de Enero de Sincelejo (Julio, 22/12/2026). Pasado el 20, los textos ya no anuncian la fecha
       camp('veinte-de-enero', 'Fiestas del 20 de Enero', 'corraleja', 3, ini(anio, 0, 7), fin(anio, 0, 20), 'Este 20 de enero, estrena en casa', 'Llévalo hoy y págalo en cuotas'),
       camp('enero-en-fiesta', 'Enero sabanero', 'corraleja', 3, ini(anio, 0, 21), fin(anio, 0, 31), 'Que la fiesta siga en tu casa', 'Llévalo hoy y págalo en cuotas')
@@ -69,6 +77,8 @@ window.PORTADA = (function () {
     padre: '<g class="lv-mueve lv-sombrero"><ellipse cy="20" rx="70" ry="21" fill="#F3E3BC" stroke="#2A1A0C" stroke-width="5"/><ellipse cy="18" rx="54" ry="13" fill="none" stroke="#2A1A0C" stroke-width="5" stroke-dasharray="12 7"/><path d="M-35 18C-34-38-20-42 0-34 20-42 34-38 35 18 20 28-20 28-35 18Z" fill="#F3E3BC" stroke="#2A1A0C" stroke-width="5"/><path d="M-35 6C-18 15 18 15 35 6M-33-10C-16-2 16-2 33-10" fill="none" stroke="#2A1A0C" stroke-width="8"/></g>',
     amistad: '<g class="lv-mueve lv-globo lv-g2"><path d="M0 40Q-8 62 4 84" fill="none" stroke="#5B21B6" stroke-width="4"/><path d="' + CORAZON + '" fill="#8B4DE8" stroke="#5B21B6" stroke-width="4"/></g><g class="lv-mueve lv-globo lv-g1"><path d="M0 40Q9 62-2 88" fill="none" stroke="#9E1328" stroke-width="4"/><path d="' + CORAZON + '" fill="#F0384F" stroke="#9E1328" stroke-width="4"/><path d="M-27-14Q-26-25-17-27" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>'
   };
+  ADORNOS.carnaval = '<g class="lv-mueve lv-mono"><ellipse cx="-42" cy="-2" rx="25" ry="30" fill="#FFD21F" stroke="#8A2A5C" stroke-width="4"/><ellipse cx="42" cy="-2" rx="25" ry="30" fill="#FFD21F" stroke="#8A2A5C" stroke-width="4"/><ellipse rx="33" ry="39" fill="#FF4F9A" stroke="#8A2A5C" stroke-width="4"/><circle cx="-14" cy="-12" r="12" fill="#fff"/><circle cx="14" cy="-12" r="12" fill="#fff"/><circle cx="-14" cy="-12" r="6" fill="#1D1712"/><circle cx="14" cy="-12" r="6" fill="#1D1712"/><path d="M0 2Q4 30 18 46" fill="none" stroke="#36C6C0" stroke-width="15" stroke-linecap="round"/></g>';   // marimonda
+  ADORNOS.patria = '<g class="lv-mueve lv-mono"><path d="M-44-48V60" stroke="#7A4A2C" stroke-width="8" stroke-linecap="round"/><path d="M-42-46Q-14-60 10-46T62-46V-16Q36-4 10-16T-42-16Z" fill="#FFD21F"/><path d="M-42-16Q-14-28 10-16T62-16V0Q36 12 10 0T-42 0Z" fill="#2B4BC0"/><path d="M-42 0Q-14-12 10 0T62 0V16Q36 28 10 16T-42 16Z" fill="#E4131F"/></g>';
   ADORNOS.corraleja = ADORNOS.padre;   // el sombrero vueltiao también es el símbolo de las Fiestas del 20 de Enero
   function logoVivoHtml(tema) {
     var t = Object.prototype.hasOwnProperty.call(ADORNOS, tema) ? tema : 'normal';
