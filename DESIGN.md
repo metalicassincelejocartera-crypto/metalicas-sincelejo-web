@@ -42,6 +42,16 @@ Esencia: tienda de barrio con más de 30 años, crédito directo, cuota mensual 
 - Todo se apaga con "reducir movimiento". La regla global usa `*` y no alcanza a ::before/::after: los pseudo-elementos animados se apagan con su propia regla (final de styles.css).
 - Hover solo con mouse: tarjeta sube 2 px y la foto se acerca 3 %. Todo se apaga con "reducir movimiento".
 
+## Escenas de temporada en la portada (Julio, 22/12/2026, rama `claude/temporadas-vivas`)
+Julio: «algo más vivo, con referente a la temporada, porque solo están los colores». Cada campaña cuenta su propia historia; no son las mismas partículas con otro color.
+- **Archivos:** `public/assets/temporada.js` (dibujo en canvas, sin imágenes ni librerías) y `temporada.css` (lugar y alto reservado). Solo se cargan en el inicio. La escena se elige con `body[data-tema]` y `data-campana` (`escenaDe`).
+- **Dónde:** escritorio, debajo de los botones, en la columna del texto que estaba vacía. Celular, una franja de 92 px (68 px si la pantalla mide 780 px de alto o menos) cuyos dibujos se paran sobre el borde de la tarjeta de productos. Nunca encima de productos, precios o botones.
+- **Navidad:** cuadra de casas que se enciende; un motocarro entrega nevera, lavadora y televisor con moño. Sin nieve: es Sincelejo. **Navidad y prima (15 al 24 de diciembre):** la misma cuadra con la alcancía de marranito que paga la cuota con una moneda. **Prima de junio:** la alcancía se llena y salta. **Black Days:** avisos de neón que prenden con parpadeo. **Madre:** ollas de las que crecen cayenas, y mariposas amarillas. **Padre:** papá con sombrero vueltiao en la mecedora viendo el partido. **Amor y Amistad:** amigos secretos en sus cajas se mandan regalos con globos. La campaña `normal` no lleva escena.
+- **Diciembre une dos campañas (decisión de Julio: «ambos, porque son en la misma época»):** `prima-diciembre` ahora se llama «Navidad y prima» y usa el tema `navidad`.
+- **Fondo de Navidad:** de #0F4C3A a #06281F; el botón de WhatsApp pasa de 1,98:1 a más de 3:1 contra el fondo (`tests/temporada.test.js`).
+- **Reglas:** el dibujo depende solo del tiempo; con «reducir movimiento» se ve un cuadro quieto (`POSE`). Se detiene fuera de pantalla, con la pestaña oculta o con el botón de pausa (se recuerda en `ms_escena`). Celulares sencillos: 30 cuadros por segundo.
+- **Agregar una temporada:** una función en `ESCENAS`, su instante en `POSE` y el tema en `portada.js › TEMAS`.
+
 ## Fotos pendientes (reemplazan elementos dibujados)
 - Camión o moto entregando (paso 3 de "Así compras", marcado con comentario FOTO en build.js).
 - ~~Fachada en alta resolución~~ (hecho el 30/11/2026: `public/img/fachada-sello-480.jpg`, 480 × 360, se muestra a 96-120 px como sello al pie del mosaico y enlaza a `#tienda`; `fachada-recorte.jpg` se eliminó y la variante de 1152 px se retiró de `public/`).
@@ -137,5 +147,5 @@ Pruebas nuevas en `tests/sprint3.test.js` (primero fallaban; hoy pasan). Catálo
 - **Panel:** agregar al Catálogo los campos «Orden en portada» (`portadaOrden`) y «No mostrar en portada» (`sinPortada`); la web ya los lee.
 - Hoy 82 de 113 productos tienen el crédito «estimado» y 12 tienen oferta ≥ 10 % con foto: por eso el mosaico se decide sobre todo por oferta, tamaño de foto y variedad. Lo que Julio quiera ver siempre se fija con «Destacado».
 - Marcar «aprox.» las cuotas estimadas en tarjetas y portada (sprint futuro; hoy se ven igual que las confirmadas).
-- **Contraste de «¡Lo quiero!» (decidido por Julio, 22/12/2026):** el verde de WhatsApp pasó de #1FAF55 (2,87:1 con texto blanco) a #15803D (5,02:1; 4,51:1 en la línea pequeña de la portada). No aclararlo: lo cuida `tests/contraste-wa.test.js`. En la campaña de Navidad (fondo verde #0F4C3A) el botón resalta menos contra el fondo (1,98:1); el texto se lee bien.
+- **Contraste de «¡Lo quiero!» (decidido por Julio, 22/12/2026):** el verde de WhatsApp pasó de #1FAF55 (2,87:1 con texto blanco) a #15803D (5,02:1; 4,51:1 en la línea pequeña de la portada). No aclararlo: lo cuida `tests/contraste-wa.test.js`. En Navidad el fondo se oscureció (22/12/2026) para que el botón resalte; ver «Escenas de temporada».
 - **Títulos casi iguales:** dos fichas de lavadora Challenger de 7 kilos solo se distinguen por una mayúscula en el nombre del panel; ver «Correcciones de la auditoría».
