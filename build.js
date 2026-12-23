@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { huellaAssets, versionarAssets } = require('./scripts/versionar-assets.js');
+const { proximosFestivos } = require('./scripts/festivos.js');
 const { normalizarTexto, quitarNotasInternas } = require('./scripts/texto.js');
 const { validarDist } = require('./scripts/dist.js');
 const { medirImagen } = require('./scripts/medir-imagen.js');
@@ -240,6 +241,8 @@ function negocio() {
   if (T.correo) n.email = T.correo;
   if (T.geo && T.geo.lat) n.geo = { '@type': 'GeoCoordinates', latitude: T.geo.lat, longitude: T.geo.lng };
   if (T.horario && T.horario.length) n.openingHoursSpecification = T.horario.map(h => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: h.dias.map(d => 'https://schema.org/' + ({ Mo: 'Monday', Tu: 'Tuesday', We: 'Wednesday', Th: 'Thursday', Fr: 'Friday', Sa: 'Saturday', Su: 'Sunday' }[d])), opens: h.abre, closes: h.cierra }));
+  // Festivos cerrados: 00:00 a 00:00 en esa fecha, como pide Google. Solo los de los próximos 90 días; cada publicación los renueva
+  if (n.openingHoursSpecification && T.cierraFestivos) n.openingHoursSpecification.push(...proximosFestivos(new Date(), 90).map(f => ({ '@type': 'OpeningHoursSpecification', opens: '00:00', closes: '00:00', validFrom: f, validThrough: f })));
   if (T.nit) n.taxID = T.nit;
   return n;
 }
