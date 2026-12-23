@@ -171,3 +171,12 @@ Pruebas nuevas en `tests/sprint3.test.js` (primero fallaban; hoy pasan). Catálo
 - Marcar «aprox.» las cuotas estimadas en tarjetas y portada (sprint futuro; hoy se ven igual que las confirmadas).
 - **Contraste de «¡Lo quiero!» (decidido por Julio, 22/12/2026):** el verde de WhatsApp pasó de #1FAF55 (2,87:1 con texto blanco) a #15803D (5,02:1; 4,51:1 en la línea pequeña de la portada). No aclararlo: lo cuida `tests/contraste-wa.test.js`. En Navidad el fondo se oscureció (22/12/2026) para que el botón resalte; ver «Escenas de temporada».
 - **Títulos casi iguales:** dos fichas de lavadora Challenger de 7 kilos solo se distinguen por una mayúscula en el nombre del panel; ver «Correcciones de la auditoría».
+
+## Fotos de muestra (22/12/2026)
+
+Pedido de Julio: mostrar la web completa mientras sube las fotos reales. Los productos sin foto usan una imagen libre de Pexels (`scripts/muestras.js` guarda el archivo de cada producto y el número de cada foto).
+
+- Va siempre con el letrero «Foto de referencia» y, en la ficha, con una nota.
+- No entra en `p.imgs`: por eso no llega a Google Shopping, Instagram, datos estructurados, mapa del sitio, vista al compartir ni mosaico de la portada.
+- Al subir una foto real en el panel (Página web › Catálogo), la muestra y el letrero desaparecen en la siguiente publicación. No hay que tocar el código.
+- No usar fotos de otras tiendas ni de marcas sin permiso.

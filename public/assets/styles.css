@@ -1107,3 +1107,8 @@ html{scroll-padding-top:88px}
   /* enlaces dentro de una frase: el relleno vertical de un enlace en línea no cambia el alto de las líneas ni mueve el texto (sin márgenes negativos) (la franja de cookies no crece), pero sí cuenta para el toque */
   .consent a,.form label a,.texto-legal p a{padding-top:14px;padding-bottom:14px}
 }
+
+/* Fotos de muestra (22/12/2026): llenan el recuadro y llevan siempre el letrero; desaparecen al subir la foto real en el panel */
+.tarjeta .foto img.es-muestra,.galeria .principal img.es-muestra{object-fit:cover;padding:0}
+.letrero-muestra{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:6px 8px;background:rgba(27,27,94,.92);color:#fff;font-size:14px;font-weight:600;line-height:1.3;text-align:center}
+.nota-muestra{margin:12px 0 0;font-size:14px;color:var(--ink-2)}

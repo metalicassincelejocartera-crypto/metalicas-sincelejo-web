@@ -32,6 +32,7 @@ const T = ctx.window.TIENDA;
 const MS = ctx.window.MS;
 const PORTADA = ctx.window.PORTADA;
 const { cuotaDesdeSegura, productoCuotaDesde, cuentaParaCuotaDesde } = require('./scripts/cuota-desde.js');   // regla única de «Cuotas desde» (franja, mosaicos e intros)
+const { MUESTRAS } = require('./scripts/muestras.js');
 const { esc, pesos, sinTilde, slug, rebajado, enOferta, precioVigente, cuota, descuento, tarjeta, ORDENES, fondo } = MS;
 const DOM = (process.env.DOMINIO || T.dominio).replace(/\/$/, '');
 const POR_PAGINA = T.productosPorPagina || 24;
@@ -191,6 +192,7 @@ function normalizar(docs) {
       ...(med ? { ancho: med.ancho, alto: med.alto, bytes: med.bytes } : {})   // opcionales: los usa portada.js › seleccionarMosaico; el panel y el bot no leen este archivo
     };
   }).filter(p => p.contado > 0);
+  for (const p of lista) if (!p.imgs.length && MUESTRAS[p.slug]) p.muestra = `/img/muestras/${MUESTRAS[p.slug]}.jpg`;   // al subir una foto real en el panel, la muestra desaparece sola
   if (conNotas.length) console.warn(`⚠ Notas internas ocultas en ${conNotas.length} producto(s), corrígelas en el panel: ${conNotas.join('; ')}`);
   return lista;
 }
@@ -422,7 +424,7 @@ function detalleHTML(p) {
   const precio = `<div class="caja-precio">${c ? `<div class="credito"><small>Cuota a crédito${p.estimado ? ' (aproximada)' : ''}</small><strong>${pesos(c)}</strong> <span>al mes × ${p.meses} meses</span></div>` : ''}<div class="contado-l"><span>Precio de contado</span><span>${rebajado(p) ? `<s>${pesos(p.contado)}</s> ` : ''}<b>${pesos(precioVigente(p))}</b></span></div></div>`;
   const ft = [['Marca', p.marca], ['Color', p.color], ['Categoría', p.sub]].filter(x => x[1]);
   const msg = encodeURIComponent(`Hola, me interesa este producto:\n• ${p.nombre}${p.marca ? ' (' + p.marca + ')' : ''}\nContado: ${pesos(precioVigente(p))}${c ? `\nCuota: ${pesos(c)} x ${p.meses} meses${MS.aprox(p)}` : ''}\n${DOM}${p.url}`);
-  return `${gal}<div class="detalle">${p.marca ? `<p class="meta">${esc(p.marca)}</p>` : ''}<h1>${esc(p.nombre)}</h1>${precio}${p.desc ? `<p class="desc">${esc(p.desc)}</p>` : ''}${ft.length ? '<dl class="ficha-tecnica">' + ft.map(x => `<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('') + '</dl>' : ''}<div class="botones"><a class="btn btn-wa" target="_blank" rel="noopener" data-wa-producto="${esc(p.slug)}" href="https://wa.me/${(T.whatsapp || {}).ventas}?text=${msg}"><svg class="ico"><use href="#i-wa"/></svg>¡Lo quiero!</a><button class="btn btn-sec" type="button" data-agregar="${esc(p.slug)}">Agregar a mi pedido</button></div><ul class="garantias"><li><svg class="ico"><use href="#i-cuota"/></svg>Crédito directo con el almacén</li><li><svg class="ico"><use href="#i-camion"/></svg>Domicilio en Sucre y Córdoba (sujeto a cobertura)</li><li><svg class="ico"><use href="#i-tienda"/></svg>Míralo en la tienda: ${esc(T.direccion.calle)}</li></ul><p class="nota">Precios en COP. La cuota depende del estudio de crédito; un asesor la confirma.</p></div><div class="barra-compra">${MS.etiqueta(p, 'mini')}<a class="btn btn-wa" target="_blank" rel="noopener" data-wa-producto="${esc(p.slug)}" href="https://wa.me/${(T.whatsapp || {}).ventas}?text=${msg}"><svg class="ico"><use href="#i-wa"/></svg>¡Lo quiero!</a></div>`;
+  return `${gal}<div class="detalle">${p.marca ? `<p class="meta">${esc(p.marca)}</p>` : ''}<h1>${esc(p.nombre)}</h1>${precio}${MS.notaMuestra(p)}${p.desc ? `<p class="desc">${esc(p.desc)}</p>` : ''}${ft.length ? '<dl class="ficha-tecnica">' + ft.map(x => `<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('') + '</dl>' : ''}<div class="botones"><a class="btn btn-wa" target="_blank" rel="noopener" data-wa-producto="${esc(p.slug)}" href="https://wa.me/${(T.whatsapp || {}).ventas}?text=${msg}"><svg class="ico"><use href="#i-wa"/></svg>¡Lo quiero!</a><button class="btn btn-sec" type="button" data-agregar="${esc(p.slug)}">Agregar a mi pedido</button></div><ul class="garantias"><li><svg class="ico"><use href="#i-cuota"/></svg>Crédito directo con el almacén</li><li><svg class="ico"><use href="#i-camion"/></svg>Domicilio en Sucre y Córdoba (sujeto a cobertura)</li><li><svg class="ico"><use href="#i-tienda"/></svg>Míralo en la tienda: ${esc(T.direccion.calle)}</li></ul><p class="nota">Precios en COP. La cuota depende del estudio de crédito; un asesor la confirma.</p></div><div class="barra-compra">${MS.etiqueta(p, 'mini')}<a class="btn btn-wa" target="_blank" rel="noopener" data-wa-producto="${esc(p.slug)}" href="https://wa.me/${(T.whatsapp || {}).ventas}?text=${msg}"><svg class="ico"><use href="#i-wa"/></svg>¡Lo quiero!</a></div>`;
 }
 
 /* ---------- Página de listado (departamento, categoría, búsqueda) ---------- */
@@ -567,11 +569,11 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
   })() : '';
 
   const DEPTOS_HTML = arbol.map(d => {
-    const conImg = d.items.find(p => p.imgs.length);
+    const conImg = d.items.find(p => p.imgs.length) || d.items.find(p => p.muestra);
     const cuotaD = cuotaDesdeSegura(d.items);
     const desde = cuotaD ? `Cuota confirmada desde <b>${pesos(cuotaD)}</b>` : `Desde <b>${pesos(Math.min(...d.items.map(precioVigente)))}</b>`;
-    // Foto real del primer producto del departamento (encuadre uniforme por CSS); sin foto, un panel neutro con el icono del departamento
-    return `<a class="depto${conImg ? '' : ' sin-img'}" href="${d.url}"><span class="depto-foto">${conImg ? `<img src="${esc(conImg.imgs[0])}" alt="" width="320" height="320" loading="lazy">` : icono(d.icono, 'depto-ico')}</span><span class="depto-txt"><strong>${esc(d.nombre)}</strong><small>${desde}</small></span></a>`;
+    // Foto real del primer producto del departamento (encuadre uniforme por CSS); si no hay, una de muestra; sin ninguna, un panel neutro con el icono del departamento
+    return `<a class="depto${conImg ? '' : ' sin-img'}" href="${d.url}"><span class="depto-foto">${conImg ? `<img src="${esc(conImg.imgs[0] || conImg.muestra)}" alt="" width="320" height="320" loading="lazy">` : icono(d.icono, 'depto-ico')}</span><span class="depto-txt"><strong>${esc(d.nombre)}</strong><small>${desde}</small></span></a>`;
   }).join('');
 
   const OFERTAS = ofertas.length ? `<section class="seccion ofertas" id="ofertas" aria-labelledby="t-ofertas"><div class="envoltura"><div class="titulo-sec"><div><h2 id="t-ofertas">Ofertas de hoy</h2><p>Precios especiales mientras haya existencias.</p></div>${ofertas.length > 5 ? `<a class="btn btn-blanco" href="/buscar/?ofertas=1">Ver todas (${ofertas.length})</a>` : ''}</div>${riel(ofertas.slice(0, 12), 'riel-ofertas')}</div></section>` : '';
