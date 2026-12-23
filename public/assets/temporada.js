@@ -5,6 +5,7 @@
      madre    ollas que se destapan, cayenas que crecen y mariposas amarillas
      padre    papá con sombrero vueltiao en la mecedora viendo el partido
      amistad  dos cajas de amigo secreto que se mandan regalos con globos
+     corraleja  Fiestas del 20 de Enero: palcos llenos, banda, el toro contra la manta y el fandango con velas
    Reglas: el dibujo depende solo del tiempo (t, en segundos), así que «reducir movimiento» muestra un cuadro quieto (POSE) y las pruebas pueden
    pedir cualquier instante. No dibuja si no se ve, si la pestaña está oculta o si el visitante la pausó. No tapa productos ni botones.
    Para agregar una temporada: una función en ESCENAS y su POSE. La lee de body[data-tema] (lo ponen build.js y app.js › aplicarCampana). */
@@ -376,10 +377,160 @@ window.TEMPORADA = (function () {
     };
   }
 
+  /* ---------- FIESTAS DEL 20 DE ENERO (Sincelejo): la corraleja. El toro embiste la manta, se lleva el paraguas en los cachos y al final entra el fandango con velas.
+     Al toro nadie lo hiere: solo corre. La banda toca desde el palco. ---------- */
+  var CAMISAS = ['#F4F5FA', '#FFD21F', '#E4131F', '#2B6BE0', '#1FA57A', '#FF8A3D', '#FF8AC4'], PIELES = ['#A86B45', '#8A5232', '#C48A5E', '#6E4028'];
+  function toro(c, paso, corre, cabeza, escarba) {   // mira a la derecha; paso = fase del galope
+    var N = '#1B1412', O = '#0D0908', i;
+    function pata(x, y, f, col, del) {
+      var a = corre ? Math.sin(paso + f) * .85 * corre : 0, k = corre ? Math.max(0, Math.cos(paso + f)) * 1.1 * corre : 0; if (escarba && del) { a = -.35 - .5 * Math.sin(escarba); k = -.5 + .5 * Math.cos(escarba); }
+      en(c, x, y, a, 1, 1, function () { linea(c, [0, -3, 0, 6], col, 4.6); en(c, 0, 6, k, 1, 1, function () { linea(c, [0, 0, 0, 6], col, 2.8); caja(c, -1.6, 5.4, 3.6, 2, .6, '#4A3A30'); }); });
+    }
+    var brinca = corre ? Math.sin(paso * 1 + .8) * 1.8 * corre : 0;
+    en(c, 0, brinca - (corre ? 1 : 0), corre ? Math.sin(paso) * .05 * corre : 0, 1, 1, function () {
+      pata(-14, -13.5, 2.6, O); pata(13, -13.5, .5, O, true);
+      // cola
+      c.strokeStyle = N; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-21, -23); var co = Math.sin(paso * .9) * 4; c.quadraticCurveTo(-29 - corre * 4, -24 - corre * 5 + co, -31 - corre * 5, -13 - corre * 10 + co); c.stroke(); ovalo(c, -31 - corre * 5, -12 - corre * 10 + co, 1.7, 3, N, .5);
+      // cuerpo con morrillo
+      c.fillStyle = N; c.beginPath(); c.moveTo(-22, -21); c.bezierCurveTo(-21, -29, -10, -28, -1, -27); c.bezierCurveTo(4, -35, 13, -36, 18, -28); c.bezierCurveTo(22, -24, 22, -16, 18, -12); c.bezierCurveTo(12, -8.5, 4, -11.5, -2, -10.5); c.bezierCurveTo(-9, -11.5, -16, -10, -20, -12.5); c.bezierCurveTo(-23, -15, -23, -18, -22, -21); c.fill();
+      c.strokeStyle = 'rgba(255,205,140,.5)'; c.lineWidth = .9; c.beginPath(); c.moveTo(-20, -25); c.bezierCurveTo(-16, -28, -8, -27.4, -1, -26.4); c.bezierCurveTo(4, -34, 12, -35, 17, -28); c.stroke();
+      pata(-17, -13.5, 0, N); pata(16, -13.5, 3.5, N, true);
+      en(c, 18, -23, cabeza, 1, 1, function () {
+        c.strokeStyle = '#B9A98A'; c.lineWidth = 2; c.beginPath(); c.moveTo(6, -5); c.quadraticCurveTo(12, -7, 12.5, -13.5); c.stroke();
+        c.fillStyle = N; c.beginPath(); c.moveTo(-6, -6); c.quadraticCurveTo(2, -8, 7, -5); c.lineTo(14, 5.5); c.quadraticCurveTo(14, 9.5, 9.5, 9); c.quadraticCurveTo(3, 8, -4, 9); c.fill();
+        ovalo(c, 12.2, 6.8, 2.2, 1.9, '#6B5145', .5); bola(c, 13, 6.3, .6, O); ovalo(c, 1, -4, 3.4, 1.5, '#33251F', .5);
+        bola(c, 7.2, -1, 1.25, '#fff'); bola(c, 7.6, -.8, .7, '#1B1412'); linea(c, [5.4, -2.6, 8.6, -2], O, .9);
+        c.strokeStyle = '#F6EBD0'; c.lineWidth = 2.3; c.beginPath(); c.moveTo(3.6, -6); c.quadraticCurveTo(8, -10, 7.4, -16.5); c.stroke(); bola(c, 7.4, -16.6, .7, '#3A2C24');
+      });
+    });
+  }
+  // Persona de cuerpo entero, mirando a la derecha: manos = [x, y] de cada mano desde el hombro
+  function persona(c, o) {
+    var pz = o.paso == null ? 0 : Math.sin(o.paso), piel = o.piel || PIELES[0], h = o.hinca || 0;
+    en(c, 0, 0, h, 1, 1, function () {
+      if (o.sentado) { linea(c, [0, -17, 5.5, -15.6, 5, -7.5], o.pant, 3.6); linea(c, [0, -17, 3, -14.6, 1.6, -6.8], o.pant, 3.6); caja(c, 3.6, -7.6, 4.6, 2, .8, '#3A2418'); caja(c, .2, -6.9, 4.6, 2, .8, '#3A2418'); }
+      else { linea(c, [0, -17, -pz * 4 - 1, -9, -pz * 7 - 1.5, -.8 - Math.max(0, pz) * 4], o.pant, 3.6); linea(c, [0, -17, pz * 4 + 1.6, -9, pz * 7 + 2, -.8 - Math.max(0, -pz) * 4], o.pant, 3.6); }
+      if (o.m2) { linea(c, [-.5, -28, o.m2[0] * .5 - 1, -28 + o.m2[1] * .5 + 1.5, o.m2[0], -28 + o.m2[1]], piel, 2.3); linea(c, [-.5, -28, o.m2[0] * .45 - 1, -28 + o.m2[1] * .45 + 1.4], o.camisa, 3.4); }
+      linea(c, [0, -18.5, .4, -27], o.camisa, 7.4); if (o.panuelo) forma(c, [-2.6, -31, 3.4, -31, 1, -26.6], o.panuelo);
+      linea(c, [.4, -31, .6, -33], piel, 2.8); bola(c, 1, -35.6, 3.9, piel); bola(c, 3.2, -35.9, .55, '#1D1712');
+      if (!o.sinSombrero) vueltiao(c, .8, -37.9, .6, -.05); else { c.fillStyle = '#1D1712'; c.beginPath(); c.arc(.7, -36.4, 4.1, PI * .95, PI * 1.95); c.fill(); }
+      if (o.m1) { linea(c, [.8, -28, o.m1[0] * .5 + .6, -28 + o.m1[1] * .5 + 1.6, o.m1[0], -28 + o.m1[1]], piel, 2.4); linea(c, [.8, -28, o.m1[0] * .45 + .6, -28 + o.m1[1] * .45 + 1.5], o.camisa, 3.6); }
+    });
+  }
+  function velas(c, x, y, t, k) {   // mazo de velas del fandango
+    halo(c, x, y - 9, 24, '255,190,80', .8 + .12 * Math.sin(t * 11 + k));
+    [-2.4, -.8, .8, 2.4].forEach(function (d, i) { linea(c, [x + d * .45, y, x + d, y - 6.5 - (i % 2)], '#FFF6DC', 1.4); var f = Math.sin(t * 13 + i * 2 + k) * .5; ovalo(c, x + d + f * .4, y - 9.3 - (i % 2), 1, 2.1 + f * .4, '#FFB32E', f * .3); ovalo(c, x + d + f * .3, y - 8.9 - (i % 2), .5, 1.1, '#FFF6D0'); });
+    caja(c, x - 1.9, y - 2.2, 3.8, 2.4, .8, '#E4131F');
+  }
+  function fandanguera(c, t, k, col) {   // la pollera se abre y ondea con la vuelta
+    var v = Math.sin(t * 3.1 + k), ab = 15 + 3.5 * Math.abs(v), i, m = [-12.5 - 2 * v, -17 + 3 * v];
+    en(c, 0, -Math.abs(Math.sin(t * 6.2 + k)) * 1.4, v * .05, 1, 1, function () {
+      function falda(y0, y1, a0, a1, cc) { c.fillStyle = cc; c.beginPath(); c.moveTo(-a0 + v, y0); c.lineTo(a0 + v, y0); c.lineTo(a1 + v * 2.5, y1); for (var j = 6; j >= 0; j--) { var p = j / 6; c.lineTo(mezcla(-a1, a1, p) + v * 2.5, y1 + Math.sin(p * 13 + t * 7 + k) * 1.1); } c.closePath(); c.fill(); }
+      falda(-20, -2, 3, ab, '#FFFFFF'); falda(-20, -7.2, 3, ab * .74, col); falda(-20, -9.6, 3, ab * .62, '#FFFFFF'); falda(-20, -13.6, 3, ab * .4, col); falda(-20, -15.4, 3, ab * .31, '#FFFFFF');
+      for (i = 0; i < 5; i++) bola(c, mezcla(-ab, ab, (i + .5) / 5) * .83 + v * 2, -4.6 + Math.sin(i * 2.6 + t * 7) * .6, 1, i % 2 ? '#FFD21F' : '#1FA57A');
+      linea(c, [-1, -28, -7, -23, m[0], m[1]], PIELES[1], 2.1); forma(c, [m[0] - 1, m[1] - 1, m[0] + 2, m[1], -ab * .5, -6, -ab - 2 + v * 2.5, -4], '#FFFFFF');
+      linea(c, [0, -20, .3, -26], '#FFFFFF', 5.6); ovalo(c, .3, -28.4, 5.4, 2.3, col); ovalo(c, .3, -29, 4.6, 1.5, '#FFFFFF');
+      linea(c, [.4, -30, .5, -32.5], PIELES[1], 2.4); bola(c, -.6, -35.8, 4.4, '#1D1210'); bola(c, .9, -35.1, 3.6, PIELES[1]); bola(c, 3, -35.5, .5, '#1D1712'); linea(c, [1.8, -33.4, 3.6, -33.8], '#C4122A', .9); cayena(c, -2.8, -38, 2.6, v * .2, 1);
+      linea(c, [1.4, -28, 7.5, -32, 9, -40], PIELES[1], 2.1); velas(c, 9.2, -40.5, t, k);
+    });
+  }
+  function musico(c, tipo, t, k) {   // de la cintura para arriba, detrás de la baranda
+    var g = Math.pow(Math.max(0, Math.sin(t * 6.2 + (k % 2) * PI)), 2), OR = '#FFC93A', OS = '#B87A12';
+    en(c, 0, -g * 1.6, Math.sin(t * 3.1 + k) * .06, 1, 1, function () {
+      linea(c, [0, 0, 0, -8], '#FFFFFF', 7); forma(c, [-2.2, -11.4, 2.2, -11.4, 0, -7.6], '#E4131F'); bola(c, 0, -14, 3.3, PIELES[k % 4]); vueltiao(c, 0, -16, .5, 0);
+      if (tipo === 't') { en(c, 1, -12.6, -.25 - g * .2, 1, 1, function () { linea(c, [1, 0, 11, 0], OR, 1.5); linea(c, [4, 1.6, 9, 1.6], OS, 1.2); forma(c, [10, -.8, 15.5, -3.8, 15.5, 3.8, 10, .8], OR); }); }
+      if (tipo === 'b') { linea(c, [2, -12, 5, -9], OR, 1.4); caja(c, 1.6, -11, 6.4, 11, 3, OS); caja(c, 2.8, -10, 4, 9, 2, OR); forma(c, [4, -11, 6.4, -11, 11.5, -21.5 - g, 1, -21.5 - g], OR); ovalo(c, 6.2, -21.5 - g, 5.3, 1.7, OS); }
+      if (tipo === 'p') { var s = 1.4 + 6 * (1 - g); [-1, 1].forEach(function (l) { linea(c, [l * 3, -8, l * (s + 1.2), -9.5], PIELES[k % 4], 1.8); ovalo(c, l * s, -10, 1.2, 5.4, OR); }); }
+      if (tipo === 'd') { bola(c, 1, -3.4, 7.6, '#E4131F'); bola(c, 1, -3.4, 6.1 + g * .4, '#FFF6E4'); linea(c, [6, -9.5, 2.5 + 3 * (1 - g), -5.5 - 4 * (1 - g)], '#5E371F', 1.2); bola(c, 2.3 + 3 * (1 - g), -5 - 4 * (1 - g), 1.7, '#C98B4B'); }
+    });
+  }
+  function corraleja(W) {
+    var CICLO = 15, i, gente = [], paso = 9.2, n = Math.ceil(W / paso), chico = W < 330, M = W * (chico ? .36 : .4), X0 = W * .82, P = W * (chico ? .72 : .7), BX = W * .5, BANDA = ['t', 'p', 'd', 'b', 't'], sepB = 15.5, mitad = BANDA.length * sepB / 2 + 2;
+    var NX = W - (chico ? 34 : 46);   // palco con nevera y ventilador
+    for (i = 0; i < n; i++) [0, 1].forEach(function (f) { var x = (i + .5) * paso + (azar(i * 3 + f) - .5) * 3; if (!f && Math.abs(x - BX) < mitad) return; if (f && Math.abs(x - NX) < 17) return; gente.push({ x: x, f: f, c: CAMISAS[Math.floor(azar(i * 7 + f * 31) * 7)], p: PIELES[Math.floor(azar(i + f * 13) * 4)], s: azar(i * 5 + f * 17) > .52, k: azar(i * 11 + f), b: azar(i * 13 + f * 3) }); });
+    var postes = [], np = Math.max(4, Math.round(W / 46)); for (i = 0; i <= np; i++) postes.push(i * W / np);
+    function paraguas(c, g) { en(c, 0, 0, g, 1, 1, function () { linea(c, [-12, 0, 3, 0], '#39424F', 1.2); for (var j = 0; j < 6; j++) { c.fillStyle = ['#E4131F', '#FFD21F', '#2B6BE0'][j % 3]; c.beginPath(); c.moveTo(7, 0); c.quadraticCurveTo(5, -14 + j * 4.7, -1.5 + Math.abs(j - 3) * -.6, -14 + j * 4.7); c.lineTo(-1.5 - Math.abs(j - 2) * .6, -14 + (j + 1) * 4.7); c.quadraticCurveTo(5, -14 + (j + 1) * 4.7, 7, 0); c.fill(); } }); }
+    return function (c, t, toques) {
+      var q = t % CICLO, baile = seg(q, 7.2, .8) * (1 - seg(q, 14.2, .7)), ole = Math.max(Math.sin(PI * seg(q, 3.5, 1.5)), .9 * Math.sin(PI * seg(q, 5.9, 1.3)));
+      toques.forEach(function (k) { ole = Math.max(ole, Math.sin(PI * seg(t - k.t, 0, 1.1))); });
+      /* palcos: dos pisos de madera, techo y banderines */
+      caja(c, 0, -76, W, 76, 0, '#4A2412'); caja(c, 0, -73, W, 24, 0, '#331609'); caja(c, 0, -46, W, 24, 0, '#3B1A0B');
+      function fila(f) {
+        gente.forEach(function (g) { if (g.f !== f) return; var y0 = f ? -49 : -22, ola = Math.max(0, Math.sin(t * (4 + g.k * 3) + g.k * 6)) * (.6 + ole * 3.4) + ole * 1.2, y = y0 - ola;
+          if (ole > .25 && g.b > .35) { linea(c, [g.x - 2.6, y - 7, g.x - 4, y - 14 - ole * 3], g.p, 1.4); linea(c, [g.x + 2.6, y - 7, g.x + 4, y - 14 - ole * 3], g.p, 1.4); }
+          caja(c, g.x - 3.3, y - 8.4, 6.6, 12, 2.4, g.c); bola(c, g.x, y - 11.2, 2.6, g.p);
+          if (g.s) vueltiao(c, g.x, y - 12.8 - (g.b > .8 ? ole * 5 : 0), .38, 0); else { c.fillStyle = '#1D1210'; c.beginPath(); c.arc(g.x, y - 11.7, 2.7, PI, DPI); c.fill(); } });
+      }
+      fila(1); en(c, NX - 6, -49, 0, .46, .46, function () { nevera(c); }); en(c, NX + 7, -49, 0, .46, .46, function () { ventilador(c, t * 14, .75 + .25 * Math.sin(t)); });
+      caja(c, 0, -50, W, 4.4, 0, '#C98B4B'); caja(c, 0, -46.4, W, 1, 0, '#8A5426');
+      fila(0); BANDA.forEach(function (b, j) { en(c, BX + (j - 2) * sepB, -23, 0, 1.06, 1.06, function () { musico(c, b, t, j); }); });
+      // barrera de varetas
+      caja(c, 0, -23, W, 23, 0, '#5E3316'); for (i = 0; i < 4; i++) { caja(c, 0, -23.6 + i * 5.7, W, 3.9, 0, i % 2 ? '#C98B4B' : '#D79A58'); caja(c, 0, -20.4 + i * 5.7, W, .7, 0, '#8A5426'); }
+      postes.forEach(function (x) { caja(c, x - 1.5, -78, 3, 78, 0, '#A96B34'); caja(c, x + .6, -78, .9, 78, 0, '#7A4620'); [-21.6, -15.9, -10.2].forEach(function (y) { bola(c, x, y, .5, '#4A2412'); }); });
+      forma(c, [-4, -74, W + 4, -74, W + 4, -79, -4, -79], '#B9C2CC'); for (i = 0; i < W; i += 5) linea(c, [i, -78.6, i, -74.4], 'rgba(60,70,85,.45)', .7);
+      var nb = Math.round(W / 9); for (i = 0; i < nb; i++) { var bx = (i + .5) * W / nb, on = .55 + .45 * Math.sin(t * 3 + i * 1.7), al = Math.sin(t * 4 + i * .8) * 1.1; forma(c, [bx - 3.4, -73.6, bx + 3.4, -73.6, bx + al, -66.6], ['#E4131F', '#FFD21F', '#1FA57A', '#F4F5FA', '#2B6BE0'][i % 5]); if (i % 2) { bola(c, bx + 4.5, -72, 1, '#FFE9A8'); halo(c, bx + 4.5, -72, 8, '255,200,110', .55 * on); } }
+      postes.forEach(function (x, j) { if (j % 2 === 0 && x > 8 && x < W - 8) { linea(c, [x, -78, x, -93], '#C9D1DB', 1); for (var z = 0; z < 3; z++) { c.fillStyle = ['#FFD21F', '#2B6BE0', '#E4131F'][z]; var h0 = [0, 3.6, 5.4][z], h1 = [3.6, 5.4, 7.2][z]; c.beginPath(); c.moveTo(x, -93 + h0); for (var s = 0; s <= 6; s++) c.lineTo(x + s * 2, -93 + h0 + Math.sin(t * 5 - s * .9 + j) * s * .22); for (s = 6; s >= 0; s--) c.lineTo(x + s * 2, -93 + h1 + Math.sin(t * 5 - s * .9 + j) * s * .22); c.fill(); } } });
+      /* arena */
+      caja(c, 0, -2.6, W, 3.4, 0, '#E0B271'); caja(c, 0, -2.6, W, .8, 0, 'rgba(90,45,15,.45)');
+
+      /* toro: entra, escarba, embiste la manta; vuelve y se lleva el paraguas */
+      var x = null, dir = -1, corre = 0, cab = .25, esca = 0;
+      if (q > .3 && q < 1.6) { var e0 = seg(q, .3, 1.3); x = mezcla(W + 45, X0, sale(e0)); corre = 1 - e0 * e0; }
+      else if (q >= 1.6 && q < 3.2) { x = X0 + Math.sin(PI * seg(q, 2.9, .3)) * 3; cab = .25 + .3 * seg(q, 1.7, .4); esca = q < 2.9 ? (q - 1.6) * 9 : 0; }
+      else if (q >= 3.2 && q < 4.9) { var e1 = seg(q, 3.2, 1.35); x = X0 - (X0 + 60) * Math.pow(e1, 1.5); corre = 1; cab = .5 - .9 * Math.sin(PI * seg(q, 3.85, .5)); }
+      else if (q >= 5.3 && q < 7.4) { dir = 1; x = mezcla(-55, W + 70, seg(q, 5.3, 1.7)); corre = 1; }
+      var topa = 5.3 + 1.7 * (P - 22 + 55) / (W + 125);   // instante en que llega al paraguas
+      if (dir === 1 && q >= topa) cab = -.25; else if (dir === 1) cab = .45;
+      // Los hombres: abajo torean, arriba se sientan en la baranda y aplauden
+      function sentado(xx, o, k) { en(c, xx, -23.5 - Math.abs(Math.sin(t * 6.2 + k)) * 1.2 * baile, 0, 1, 1, function () { var p = Math.sin(t * 9 + k) * 2.4; c.translate(0, 17.5); o.paso = null; o.sentado = true; o.m1 = [6, -6 + p * .4]; o.m2 = [6, -6 - p * .4]; persona(c, o); }); }
+      var subeM = seg(q, 4.75, .5), bajaM = seg(q, 14.3, .5), mAbajo = subeM === 0 || bajaM > 0, mant = { pant: '#2B3F73', camisa: '#F4F5FA', piel: PIELES[0], panuelo: '#E4131F' };
+      var pasa = q > 3.55 && q < 4.35 ? Math.sin(PI * seg(q, 3.55, .8)) : 0, llama = q > 1.2 && q < 3.6 ? Math.sin(t * 11) : Math.sin(t * 2.4) * .4;
+      function mantero() {
+        if (!mAbajo) { if (subeM >= 1) { sentado(M, mant, 0); return; } en(c, M, mezcla(0, -7, subeM) - 14 * Math.sin(PI * subeM), 0, 1, 1, function () { persona(c, { pant: mant.pant, camisa: mant.camisa, piel: mant.piel, panuelo: mant.panuelo, m1: [5, -9], m2: [-5, -9] }); }); return; }
+        var alto = bajaM > 0 && bajaM < 1 ? mezcla(-7, 0, bajaM) - 8 * Math.sin(PI * bajaM) : 0, mx = 13 - 5 * pasa, my = -2 - 13 * pasa + llama * 1.1;
+        en(c, M - 6 * pasa, alto, 0, 1, 1, function () {
+          persona(c, { pant: mant.pant, camisa: mant.camisa, piel: mant.piel, panuelo: mant.panuelo, m1: [mx - 1, my], m2: [mx - 6, my + 1], hinca: -.12 * pasa + .05, paso: pasa ? 1.2 * pasa : .3 });
+          // manta: tela roja que cuelga de las dos manos y se levanta cuando pasa el toro
+          var x0 = mx - 5, y0 = -28 + my, L = 23 - 5 * pasa, sop = 17 * pasa, z; c.fillStyle = '#E4131F'; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + 17, y0 - 1); for (z = 0; z <= 8; z++) { var p = 1 - z / 8; c.lineTo(x0 + p * 19 - sop * 1.5 + Math.sin(p * 9 + t * 10) * (1 + Math.abs(llama)), y0 + L - sop * .9 + Math.sin(p * 7 + t * 9) * 1.4); } c.closePath(); c.fill();
+          for (z = 1; z < 4; z++) linea(c, [x0 + z * 4.4, y0 + 1, x0 + z * 4.7 - sop * 1.3 + Math.sin(z * 2.2 + t * 10) * 1.4, y0 + L - 3 - sop * .9], 'rgba(110,0,12,.45)', 1.1); linea(c, [x0 - 1, y0, x0 + 18, y0 - 1], '#FFD21F', 1.1);
+        });
+      }
+      var subeP = seg(q, topa - .28, .42), entraP = seg(q, 4.5, .45), par = { pant: '#4B3A2E', camisa: '#FFD21F', piel: PIELES[1] };
+      function paraguero() {
+        if (q < 4.5 || subeP >= 1) { sentado(P + (chico ? 6 : 10), par, 2); return; }
+        var y = entraP < 1 ? mezcla(-7, 0, entraP) - 8 * Math.sin(PI * entraP) : mezcla(0, -7, subeP) - 17 * Math.sin(PI * subeP), tiembla = subeP ? 0 : Math.sin(t * 22) * .5 * entraP;
+        en(c, P + (chico ? 6 : 10) * Math.max(1 - entraP, subeP) + tiembla, y, 0, -1, 1, function () { persona(c, { pant: par.pant, camisa: par.camisa, piel: par.piel, m1: [9, subeP ? -10 : 2], m2: subeP ? [-7, -9] : [6, 4], paso: subeP ? t * 20 : .5, hinca: subeP ? 0 : -.1 }); if (!subeP && entraP > .5) en(c, 19, -25, 0, 1, resorte(seg(q, 4.75, .5)), function () { paraguas(c, .1); }); });
+      }
+      if (dir === -1) paraguero(); mantero(); if (dir === 1) paraguero();
+      if (subeP > 0 && q < topa) en(c, P - 19, -25, 0, -1, 1, function () { paraguas(c, .1); });
+      if (x != null) {
+        // polvo
+        for (i = 0; i < 9; i++) { var ed = (t * 1.6 + i / 9) % 1, fu = Math.max(corre, esca ? .55 : 0); if (fu > .1) { c.globalAlpha = .5 * (1 - ed) * fu; ovalo(c, x - dir * (18 + ed * 30 + azar(i) * 8), -2 - ed * 9 * azar(i + 3), 2 + ed * 6, 1.6 + ed * 4, '#E8C48E'); c.globalAlpha = 1; } }
+        ovalo(c, x, -.4, 25, 1.7, 'rgba(70,30,8,.4)');
+        en(c, x, 0, 0, dir * 1.12, 1.12, function () { toro(c, q * 15, corre, cab, esca); if (dir === 1 && q >= topa) en(c, 29, -36, -1.1 + Math.sin(t * 9) * .18, 1, 1, function () { paraguas(c, 0); }); });
+      }
+      // la manta vuelve a pasar por encima del lomo
+      if (pasa > 0 && x != null && x < M + 34) { c.save(); mantero(); c.restore(); }
+
+      /* fandango: parejas con velas; los hombres levantan el sombrero */
+      if (q > 7.2 && q < 14.9) {
+        var np2 = chico ? 2 : 3, COLP = ['#E4131F', '#1FA57A', '#2B6BE0'];
+        for (i = 0; i < np2; i++) {
+          var lado = i < np2 / 2 ? -1 : 1, meta = W * (i + 1) / (np2 + 1), ent = sale(seg(q, 7.2 + i * .15, 1.7)), sal = vaiven(seg(q, 13.6, 1.2)), px = mezcla(lado < 0 ? -40 : W + 40, meta, ent) + (lado > 0 ? 1 : -1) * sal * (W * .5 + 60), giro = t * 1.5 + i * 2, dx = Math.cos(giro) * (chico ? 15 : 17), frente = Math.sin(giro) > 0;
+          var ella = function () { en(c, px + dx, frente ? 0 : -1.4, 0, dx > 0 ? -1 : 1, 1, function () { fandanguera(c, t, i, COLP[i]); }); };
+          var el = function () { var s = Math.sin(t * 3.1 + i); en(c, px - dx, (frente ? -1.4 : 0) - Math.abs(Math.sin(t * 6.2 + i)) * 1.6, s * .06, dx > 0 ? 1 : -1, 1, function () { persona(c, { pant: '#FFFFFF', camisa: '#F1F3F8', piel: PIELES[(i + 1) % 4], panuelo: '#E4131F', sinSombrero: true, paso: t * 6.2 + i, m1: [8, -14 - 2 * s], m2: [-7, 5] }); vueltiao(c, 9, -43.5 - 2 * s, .72, .25 * s); }); };
+          if (frente) { el(); ella(); } else { ella(); el(); }
+        }
+      }
+      // un toque: vuelan sombreros
+      toques.forEach(function (k) { var e = t - k.t; for (var i = 0; i < 5; i++) { c.globalAlpha = lim((1.5 - e) * 2); vueltiao(c, k.x + (i - 2) * 17 * e, k.y - (46 + azar(i + k.n) * 26) * e + 70 * e * e, .7, e * (i % 2 ? 6 : -6)); } c.globalAlpha = 1; });
+    };
+  }
+
   // Diciembre junta dos campañas: con la prima de diciembre la cuadra navideña lleva además la alcancía
-  var ESCENAS = { navidad: navidad, 'navidad-prima': navidadPrima, prima: prima, black: black, madre: madre, padre: padre, amistad: amistad };
+  var ESCENAS = { navidad: navidad, 'navidad-prima': navidadPrima, prima: prima, black: black, madre: madre, padre: padre, amistad: amistad, corraleja: corraleja };
   // Instante que se ve quieto con «reducir movimiento» o en pausa
-  var POSE = { navidad: 5.6, 'navidad-prima': 5.6, prima: 4.2, black: 4.4, madre: 8, padre: 6.1, amistad: 3 };
+  var POSE = { navidad: 5.6, 'navidad-prima': 5.6, prima: 4.2, black: 4.4, madre: 8, padre: 6.1, amistad: 3, corraleja: 3.8 };
   function escenaDe(tema, campana) { return tema === 'navidad' && campana === 'prima-diciembre' ? 'navidad-prima' : ESCENAS[tema] ? tema : ''; }
 
   /* ---------- Motor ---------- */

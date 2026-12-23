@@ -3,7 +3,7 @@
 window.PORTADA = (function () {
   'use strict';
   var UMBRAL_OFERTA = 10;
-  var TEMAS = ['normal', 'black', 'navidad', 'madre', 'padre', 'amistad', 'prima'];
+  var TEMAS = ['normal', 'black', 'navidad', 'madre', 'padre', 'amistad', 'prima', 'corraleja'];
   var SUB = 'Electrodomésticos y muebles con crédito directo del almacén y domicilio en Sucre y Córdoba.';
 
   // 00:00 y 23:59:59 de Bogotá para una fecha de calendario (mes 0-11; el día puede desbordar: d-14 retrocede de mes)
@@ -44,7 +44,10 @@ window.PORTADA = (function () {
       // La Navidad va hasta el 6 de enero, Día de Reyes (Julio, 22/12/2026). Desde el 25 la escena sigue, pero los textos ya no hablan de la prima ni de una Navidad por venir.
       // Son dos campañas, una por año, para que ninguna cruce el 31 de diciembre: campanaVigente arma el calendario del año en curso
       camp('fin-de-ano', 'Fin de año', 'navidad', 3, ini(anio, 11, 25), fin(anio, 11, 31), 'Cierra el año estrenando', 'Llévalo hoy y págalo en cuotas'),
-      camp('reyes', 'Año Nuevo y Reyes', 'navidad', 3, ini(anio, 0, 1), fin(anio, 0, 6), 'Empieza el año estrenando', 'Llévalo hoy y págalo en cuotas')
+      camp('reyes', 'Año Nuevo y Reyes', 'navidad', 3, ini(anio, 0, 1), fin(anio, 0, 6), 'Empieza el año estrenando', 'Llévalo hoy y págalo en cuotas'),
+      // Fiestas del 20 de Enero de Sincelejo (Julio, 22/12/2026). Pasado el 20, los textos ya no anuncian la fecha
+      camp('veinte-de-enero', 'Fiestas del 20 de Enero', 'corraleja', 3, ini(anio, 0, 7), fin(anio, 0, 20), 'Este 20 de enero, estrena en casa', 'Llévalo hoy y págalo en cuotas'),
+      camp('enero-en-fiesta', 'Enero sabanero', 'corraleja', 3, ini(anio, 0, 21), fin(anio, 0, 31), 'Que la fiesta siga en tu casa', 'Llévalo hoy y págalo en cuotas')
     ];
   }
 
@@ -66,6 +69,7 @@ window.PORTADA = (function () {
     padre: '<g class="lv-mueve lv-sombrero"><ellipse cy="20" rx="70" ry="21" fill="#F3E3BC" stroke="#2A1A0C" stroke-width="5"/><ellipse cy="18" rx="54" ry="13" fill="none" stroke="#2A1A0C" stroke-width="5" stroke-dasharray="12 7"/><path d="M-35 18C-34-38-20-42 0-34 20-42 34-38 35 18 20 28-20 28-35 18Z" fill="#F3E3BC" stroke="#2A1A0C" stroke-width="5"/><path d="M-35 6C-18 15 18 15 35 6M-33-10C-16-2 16-2 33-10" fill="none" stroke="#2A1A0C" stroke-width="8"/></g>',
     amistad: '<g class="lv-mueve lv-globo lv-g2"><path d="M0 40Q-8 62 4 84" fill="none" stroke="#5B21B6" stroke-width="4"/><path d="' + CORAZON + '" fill="#8B4DE8" stroke="#5B21B6" stroke-width="4"/></g><g class="lv-mueve lv-globo lv-g1"><path d="M0 40Q9 62-2 88" fill="none" stroke="#9E1328" stroke-width="4"/><path d="' + CORAZON + '" fill="#F0384F" stroke="#9E1328" stroke-width="4"/><path d="M-27-14Q-26-25-17-27" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>'
   };
+  ADORNOS.corraleja = ADORNOS.padre;   // el sombrero vueltiao también es el símbolo de las Fiestas del 20 de Enero
   function logoVivoHtml(tema) {
     var t = Object.prototype.hasOwnProperty.call(ADORNOS, tema) ? tema : 'normal';
     return '<svg class="logo-marco lv-' + t + '" viewBox="0 0 805 260" focusable="false">' +
@@ -91,7 +95,7 @@ window.PORTADA = (function () {
           '<path d="M24 50Q36 12 82 12 122 12 133 42" fill="none" stroke="#2E3095" stroke-width="5" stroke-linecap="round"/><rect x="12" y="46" width="13" height="26" rx="6.5" fill="#2E3095" transform="rotate(12 18 59)"/><rect x="128" y="42" width="13" height="26" rx="6.5" fill="#2E3095" transform="rotate(12 134 55)"/>' +
           '<g class="as-mirada" data-as-mirada><g class="as-ojos"><rect x="55" y="42" width="12" height="20" rx="6" fill="#2E3095"/><rect x="91" y="42" width="12" height="20" rx="6" fill="#2E3095"/><circle cx="63.5" cy="47.5" r="2.6" fill="#fff"/><circle cx="99.5" cy="47.5" r="2.6" fill="#fff"/></g>' +
           '<path class="as-sonrisa" d="M64 73Q76 85 90 73" fill="none" stroke="#E4131F" stroke-width="5" stroke-linecap="round"/><ellipse class="as-boca" cx="77" cy="77" rx="9" ry="7" fill="#E4131F"/></g>' +
-          (ADORNOS[t] ? '<g transform="translate(' + (t === 'padre' ? '84 14) scale(.62)' : '126 22) scale(.34)') + '"><g class="lv-adorno">' + ADORNOS[t] + '</g></g>' : '') +
+          (ADORNOS[t] ? '<g transform="translate(' + (ADORNOS[t] === ADORNOS.padre ? '84 14) scale(.62)' : '126 22) scale(.34)') + '"><g class="lv-adorno">' + ADORNOS[t] + '</g></g>' : '') +
         '</g>' +
       '</g></svg>';
   }
