@@ -37,7 +37,8 @@ window.TIENDA = {
     { dias: ['Mo','Tu','We','Th','Fr'], abre: '14:00', cierra: '17:15' },
     { dias: ['Sa'], abre: '08:00', cierra: '13:00' }
   ],   // confirmado por Julio el 23/12/2026
-  horarioTexto: 'Lunes a viernes, 8:00 a. m. a 12:00 m. y 2:00 a 5:15 p. m. Sábados, 8:00 a. m. a 1:00 p. m.',
+  horarioTexto: 'Lunes a viernes, 8:00 a. m. a 12:00 m. y 2:00 a 5:15 p. m. Sábados, 8:00 a. m. a 1:00 p. m. Domingos y festivos, cerrado.',
+  cierraFestivos: true,   // los festivos de Colombia salen como «cerrado» en los datos para Google (scripts/festivos.js)
 
   redes: {
     facebook: '',              // URL completa
