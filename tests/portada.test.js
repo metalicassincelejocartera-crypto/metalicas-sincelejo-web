@@ -19,7 +19,7 @@ const id = (ahora, lista) => P.campanaVigente(f(ahora), lista).id;
 test('existe window.PORTADA con su API', () => {
   assert.ok(P, 'portada.js debe definir window.PORTADA');
   assert.equal(P.UMBRAL_OFERTA, 10);
-  assert.deepEqual(plano(P.TEMAS), ['normal', 'black', 'navidad', 'madre', 'padre', 'amistad', 'prima']);
+  assert.deepEqual(plano(P.TEMAS), ['normal', 'black', 'navidad', 'madre', 'padre', 'amistad', 'prima', 'corraleja']);
 });
 
 test('campanasPorDefecto(2026): fechas exactas de Madre, Padre, Amistad y Black', () => {
@@ -60,6 +60,11 @@ test('la Navidad sigue hasta el 6 de enero, Día de Reyes, sin hablar de la prim
     assert.equal(c.id, esperada, dia); assert.equal(c.tema, 'navidad'); assert.doesNotMatch(c.nombre + c.titular + c.textoCinta, /prima|navidad/i);
   }
   assert.notEqual(P.campanaVigente(f('2027-01-07T00:00:00-05:00')).tema, 'navidad', 'el 7 de enero ya no es Navidad');
+});
+
+test('enero: Fiestas del 20 de Enero del 7 al 20; del 21 al 31 sigue la escena sin anunciar una fecha que ya pasó', () => {
+  for (const [dia, esperada] of [['2027-01-07T00:00:00', 'veinte-de-enero'], ['2027-01-20T23:59:59', 'veinte-de-enero'], ['2027-01-21T00:00:00', 'enero-en-fiesta'], ['2027-01-31T23:59:59', 'enero-en-fiesta'], ['2027-02-01T00:00:00', 'normal']]) assert.equal(id(dia + '-05:00'), esperada, dia);
+  const c = P.campanaVigente(f('2027-01-25T12:00:00-05:00')); assert.equal(c.tema, 'corraleja'); assert.doesNotMatch(c.nombre + c.titular + c.textoCinta, /20/);
 });
 
 test('campanaVigente con lista del panel', () => {

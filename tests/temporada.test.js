@@ -35,10 +35,11 @@ test('las escenas dibujan sin números rotos a cualquier ancho y en todo su cicl
   }
 });
 
-test('el botón de WhatsApp resalta sobre el fondo de Navidad (3:1 o más)', () => {
+test('el botón de WhatsApp resalta sobre los fondos de Navidad y de la corraleja (3:1 o más)', () => {
   const luz = h => { const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
   const fondo = leer('temporada.css').match(/data-tema="navidad"\]\{--camp-fondo:(#\w{6})/)[1], wa = leer('styles.css').match(/--wa:(#\w{6})/)[1];
-  assert.ok((luz(wa) + .05) / (luz(fondo) + .05) >= 3);
+  const corraleja = leer('styles.css').match(/data-tema="corraleja"\]\{--camp-fondo:(#\w{6})/)[1];
+  for (const f of [fondo, corraleja]) assert.ok((luz(wa) + .05) / (luz(f) + .05) >= 3, f);
 });
 
 test('en el navegador: no tapa botones ni productos, no mueve la página, se pausa y con «reducir movimiento» queda quieta', async t => {

@@ -669,6 +669,7 @@ body[data-tema="madre"]{--camp-fondo:#7A1F5C;--camp-acento:#FFB3D1;--camp-acento
 body[data-tema="padre"]{--camp-fondo:#0F3A6B;--camp-acento:#7CC4FF;--camp-acento-txt:#062A4D}
 body[data-tema="amistad"]{--camp-fondo:#5B21B6;--camp-acento:#FFD21F;--camp-acento-txt:#111}
 body[data-tema="prima"]{--camp-fondo:#1B1D63;--camp-acento:#43F08A;--camp-acento-txt:#04301A}
+body[data-tema="corraleja"]{--camp-fondo:#3A1009;--camp-acento:#FFC21F;--camp-acento-txt:#2A0B05}
 .portada{background:var(--camp-fondo)}
 @keyframes latido-camp{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 @keyframes barrido-camp{to{transform:translateX(100%)}}
