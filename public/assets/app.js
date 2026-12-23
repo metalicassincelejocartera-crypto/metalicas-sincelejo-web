@@ -329,7 +329,7 @@
     var gal = '<div class="galeria"><div class="principal' + (p.imgs[0] ? ' conf' : '') + '"' + M.fondo(p.imgs[0]) + '>' + (p.imgs[0] ? '<img data-foto-principal src="' + esc(p.imgs[0]) + '" alt="' + esc(p.nombre) + '">' : M.foto(p, 600)) + (d ? '<span class="dto grande">-' + d + '%</span>' : '') + '</div>' +
       (p.imgs.length > 1 ? '<div class="miniaturas">' + p.imgs.map(function (src, i) { return '<button type="button" data-mini="' + i + '" aria-label="Foto ' + (i + 1) + '" aria-current="' + (i === 0) + '"><img src="' + esc(src) + '" alt="" loading="lazy"></button>'; }).join('') + '</div>' : '') + '</div>';
     var precio = '<div class="caja-precio">' + (c ? '<div class="credito"><small>Cuota a crédito' + (p.estimado ? ' (aproximada)' : '') + '</small><strong>' + pesos(c) + '</strong> <span>al mes × ' + p.meses + ' meses</span></div>' : '') +
-      '<div class="contado-l"><span>Precio de contado</span><span>' + (d ? '<s>' + pesos(p.contado) + '</s> ' : '') + '<b>' + pesos(M.precioVigente(p)) + '</b></span></div></div>';
+      '<div class="contado-l"><span>Precio de contado</span><span>' + (M.rebajado(p) ? '<s>' + pesos(p.contado) + '</s> ' : '') + '<b>' + pesos(M.precioVigente(p)) + '</b></span></div></div>';
     var ft = [['Marca', p.marca], ['Color', p.color], ['Categoría', p.sub]].filter(function (x) { return x[1]; });
     return '<button class="cerrar" type="button" data-cerrar-ficha aria-label="Cerrar">×</button>' + gal + '<div class="detalle">' + (p.marca ? '<p class="meta">' + esc(p.marca) + '</p>' : '') + '<h2 class="nombre" id="ficha-titulo">' + esc(p.nombre) + '</h2>' + precio +
       (p.desc ? '<p class="desc">' + esc(p.desc) + '</p>' : '') +
@@ -392,7 +392,7 @@
   }
   function agregar(p, desde) {
     var it = COT.filter(function (x) { return x.slug === p.slug; })[0];
-    if (it) it.cant++; else COT.push({ slug: p.slug, nombre: p.nombre, marca: p.marca, precio: M.precioVigente(p), cuota: M.cuota(p), meses: p.meses, img: p.imgs[0] || '', url: p.url, cant: 1 });
+    if (it) it.cant++; else COT.push({ slug: p.slug, nombre: p.nombre, marca: p.marca, precio: M.precioVigente(p), cuota: M.cuota(p), aprox: !!p.estimado, meses: p.meses, img: p.imgs[0] || '', url: p.url, cant: 1 });
     guardarCot(); if (!volar(desde)) aviso('Agregado a tu pedido');
     medir('add_to_cart', { item_id: p.slug, item_name: p.nombre, value: M.precioVigente(p), currency: 'COP' });
   }
@@ -402,7 +402,7 @@
     var cont = $('[data-items]'); if (!cont) return;
     cont.innerHTML = COT.length ? COT.map(function (x, i) {
       return '<div class="item">' + (x.img ? '<img src="' + esc(x.img) + '" alt="">' : '<span class="mini"></span>') +
-        '<div><h3><a href="' + esc(x.url) + '">' + esc(x.nombre) + '</a></h3><small>' + pesos(x.precio) + ' de contado' + (x.cuota ? '<br>o ' + pesos(x.cuota) + ' al mes × ' + x.meses : '') + '</small></div>' +
+        '<div><h3><a href="' + esc(x.url) + '">' + esc(x.nombre) + '</a></h3><small>' + pesos(x.precio) + ' de contado' + (x.cuota ? '<br>o ' + pesos(x.cuota) + ' al mes × ' + x.meses + M.aprox(x) : '') + '</small></div>' +
         '<div class="cant"><button type="button" data-menos="' + i + '" aria-label="Quitar uno">−</button><span>' + x.cant + '</span><button type="button" data-mas="' + i + '" aria-label="Agregar uno">+</button></div></div>';
     }).join('') : '<p class="vacio">Tu pedido está vacío. Toca «Agregar a mi pedido» en lo que te guste y envíalo a un asesor por WhatsApp.</p>';
     var s = $('[data-suma]'); if (s) s.textContent = pesos(COT.reduce(function (t, x) { return t + x.precio * x.cant; }, 0));
@@ -422,6 +422,11 @@
   function atenderEspera(llego) {
     catalogoPendiente = false; var lista = enEspera; enEspera = [];
     if (llego) lista.forEach(alAgregar); else if (lista.length) aviso('No se pudo agregar. Revisa tu internet y recarga la página.');
+  }
+  // Pedidos guardados en el navegador antes de que existiera la marca «aproximada»: se completa con el catálogo
+  function marcarAprox() {
+    var falta = COT.filter(function (x) { return x.aprox === undefined; }); if (!falta.length) return;
+    falta.forEach(function (x) { var p = buscarProducto(x.slug); x.aprox = !!(p && p.estimado); }); guardarCot();
   }
   function iniciarCot() {
     $$('[data-abrir-cotizacion]').forEach(function (b) { b.addEventListener('click', abrirPanel); });
@@ -529,7 +534,7 @@
     if (!info) return;
     cerrarGuia(true); guiaFoco = info.volver || document.activeElement;
     var A = T.asesor || {}, p = info.producto, ped = info.pedido, fila = '';
-    if (p) { var c = M.cuota(p); fila = '<div class="guia-prod">' + (p.imgs && p.imgs[0] ? '<img src="' + esc(p.imgs[0]) + '" alt="" width="64" height="64">' : '') + '<div><b>' + esc(p.nombre) + '</b><span>' + (c ? pesos(c) + ' al mes × ' + p.meses : pesos(M.precioVigente(p)) + ' de contado') + '</span></div></div>'; }
+    if (p) { var c = M.cuota(p); fila = '<div class="guia-prod">' + (p.imgs && p.imgs[0] ? '<img src="' + esc(p.imgs[0]) + '" alt="" width="64" height="64">' : '') + '<div><b>' + esc(p.nombre) + '</b><span>' + (c ? pesos(c) + ' al mes × ' + p.meses + M.aprox(p) : pesos(M.precioVigente(p)) + ' de contado') + '</span></div></div>'; }
     else if (ped && ped.length) { var n = ped.reduce(function (t, x) { return t + x.cant; }, 0); fila = '<div class="guia-prod"><div><b>Tu pedido: ' + n + (n === 1 ? ' producto' : ' productos') + '</b><span>Total de contado ' + pesos(info.total) + '</span></div></div>'; }
     var v = document.createElement('div'); v.className = 'guia-velo'; v.setAttribute('data-guia-velo', '');
     v.innerHTML = '<div class="guia" data-guia role="dialog" aria-modal="true" aria-labelledby="guia-t"><button class="guia-x" type="button" data-guia-cerrar aria-label="Cerrar">×</button>' +
@@ -642,7 +647,7 @@
     try { iniciarGuia(); } catch (e) {}
     iniciarConsentimiento(); try { iniciarCabecera(); } catch (e) {} ocultarFlotanteEnHero(); prepararCanales(); iniciarMenu(); iniciarSlider(); iniciarRieles(); iniciarCot(); iniciarListado(); iniciarFormResena(); cargarResenas();
     if (window.__PRODUCTO) { guardarVisto(window.__PRODUCTO.slug); enlazarGaleria($('[data-detalle-producto]')); medir('view_item', { item_id: window.__PRODUCTO.slug, item_name: window.__PRODUCTO.nombre, value: M.precioVigente(window.__PRODUCTO), currency: 'COP' }); }
-    cargarCatalogo().then(function (lista) { var tarde = Date.now() - t0 > MOSAICO_ESPERA_MS; CATALOGO = lista; atenderEspera(true); listadoConCatalogo(); try { iniciarVistos(lista); } catch (e) {} Promise.race([campanasListas, new Promise(function (r) { setTimeout(r, MOSAICO_ESPERA_MS); })]).then(function () { try { iniciarMosaico(lista, tarde); } catch (e) {} }); }).catch(function () {
+    cargarCatalogo().then(function (lista) { var tarde = Date.now() - t0 > MOSAICO_ESPERA_MS; CATALOGO = lista; marcarAprox(); atenderEspera(true); listadoConCatalogo(); try { iniciarVistos(lista); } catch (e) {} Promise.race([campanasListas, new Promise(function (r) { setTimeout(r, MOSAICO_ESPERA_MS); })]).then(function () { try { iniciarMosaico(lista, tarde); } catch (e) {} }); }).catch(function () {
       if (catalogoPendiente) atenderEspera(false);
       if (L && L.alcance.buscar) $('[data-rejilla]', L.raiz).innerHTML = '<div class="vacio"><p><strong>No pudimos cargar el catálogo.</strong></p><p>Recarga la página o pregunta a un asesor por WhatsApp.</p></div>';
     });

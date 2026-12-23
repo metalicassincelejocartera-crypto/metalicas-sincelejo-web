@@ -32,7 +32,7 @@ const T = ctx.window.TIENDA;
 const MS = ctx.window.MS;
 const PORTADA = ctx.window.PORTADA;
 const { cuotaDesdeSegura, productoCuotaDesde, cuentaParaCuotaDesde } = require('./scripts/cuota-desde.js');   // regla única de «Cuotas desde» (franja, mosaicos e intros)
-const { esc, pesos, sinTilde, slug, enOferta, precioVigente, cuota, descuento, tarjeta, ORDENES, fondo } = MS;
+const { esc, pesos, sinTilde, slug, rebajado, enOferta, precioVigente, cuota, descuento, tarjeta, ORDENES, fondo } = MS;
 const DOM = (process.env.DOMINIO || T.dominio).replace(/\/$/, '');
 const POR_PAGINA = T.productosPorPagina || 24;
 const num = v => (v === null || v === undefined || v === '') ? null : Number(v);
@@ -419,9 +419,9 @@ function titulosProductos(productos) {
 function detalleHTML(p) {
   const c = cuota(p), d = descuento(p);
   const gal = `<div class="galeria"><div class="principal${p.imgs[0] ? ' conf' : ''}"${fondo(p.imgs[0])}>${p.imgs[0] ? `<img data-foto-principal src="${esc(p.imgs[0])}" alt="${esc(p.nombre)}" width="700" height="700" fetchpriority="high">` : MS.foto(p, 700)}${d ? `<span class="dto grande">-${d}%</span>` : ''}</div>${p.imgs.length > 1 ? '<div class="miniaturas">' + p.imgs.map((src, i) => `<button type="button" data-mini="${i}" aria-label="Foto ${i + 1}" aria-current="${i === 0}"><img src="${esc(src)}" alt="${esc(p.nombre)}, foto ${i + 1}" loading="lazy"></button>`).join('') + '</div>' : ''}</div>`;
-  const precio = `<div class="caja-precio">${c ? `<div class="credito"><small>Cuota a crédito${p.estimado ? ' (aproximada)' : ''}</small><strong>${pesos(c)}</strong> <span>al mes × ${p.meses} meses</span></div>` : ''}<div class="contado-l"><span>Precio de contado</span><span>${d ? `<s>${pesos(p.contado)}</s> ` : ''}<b>${pesos(precioVigente(p))}</b></span></div></div>`;
+  const precio = `<div class="caja-precio">${c ? `<div class="credito"><small>Cuota a crédito${p.estimado ? ' (aproximada)' : ''}</small><strong>${pesos(c)}</strong> <span>al mes × ${p.meses} meses</span></div>` : ''}<div class="contado-l"><span>Precio de contado</span><span>${rebajado(p) ? `<s>${pesos(p.contado)}</s> ` : ''}<b>${pesos(precioVigente(p))}</b></span></div></div>`;
   const ft = [['Marca', p.marca], ['Color', p.color], ['Categoría', p.sub]].filter(x => x[1]);
-  const msg = encodeURIComponent(`Hola, me interesa este producto:\n• ${p.nombre}${p.marca ? ' (' + p.marca + ')' : ''}\nContado: ${pesos(precioVigente(p))}${c ? `\nCuota: ${pesos(c)} x ${p.meses} meses` : ''}\n${DOM}${p.url}`);
+  const msg = encodeURIComponent(`Hola, me interesa este producto:\n• ${p.nombre}${p.marca ? ' (' + p.marca + ')' : ''}\nContado: ${pesos(precioVigente(p))}${c ? `\nCuota: ${pesos(c)} x ${p.meses} meses${MS.aprox(p)}` : ''}\n${DOM}${p.url}`);
   return `${gal}<div class="detalle">${p.marca ? `<p class="meta">${esc(p.marca)}</p>` : ''}<h1>${esc(p.nombre)}</h1>${precio}${p.desc ? `<p class="desc">${esc(p.desc)}</p>` : ''}${ft.length ? '<dl class="ficha-tecnica">' + ft.map(x => `<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('') + '</dl>' : ''}<div class="botones"><a class="btn btn-wa" target="_blank" rel="noopener" data-wa-producto="${esc(p.slug)}" href="https://wa.me/${(T.whatsapp || {}).ventas}?text=${msg}"><svg class="ico"><use href="#i-wa"/></svg>¡Lo quiero!</a><button class="btn btn-sec" type="button" data-agregar="${esc(p.slug)}">Agregar a mi pedido</button></div><ul class="garantias"><li><svg class="ico"><use href="#i-cuota"/></svg>Crédito directo con el almacén</li><li><svg class="ico"><use href="#i-camion"/></svg>Domicilio en Sucre y Córdoba (sujeto a cobertura)</li><li><svg class="ico"><use href="#i-tienda"/></svg>Míralo en la tienda: ${esc(T.direccion.calle)}</li></ul><p class="nota">Precios en COP. La cuota depende del estudio de crédito; un asesor la confirma.</p></div><div class="barra-compra">${MS.etiqueta(p, 'mini')}<a class="btn btn-wa" target="_blank" rel="noopener" data-wa-producto="${esc(p.slug)}" href="https://wa.me/${(T.whatsapp || {}).ventas}?text=${msg}"><svg class="ico"><use href="#i-wa"/></svg>¡Lo quiero!</a></div>`;
 }
 
@@ -559,10 +559,11 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
   const FRANJA_CUOTAS = cuotaMin ? `<p class="franja-cuotas"><span class="envoltura">Productos seleccionados con cuota confirmada desde <b>${pesos(cuotaMin)}</b> al mes. La cuota de cada producto puede variar: mírala antes de decidir.</span></p>` : '';
 
   // Cinta de entregas reales bajo la portada: prueba social apenas entra el cliente
+  // No dice «hace poco»: la página no se vuelve a armar sola con el paso de los días, y la frase dejaría de ser cierta
   const TICKER = entregas.length >= 3 ? (() => {
     const chip = e => `<li><img src="${esc(e.foto)}" alt="" width="40" height="40" loading="lazy"><span><b>${esc(e.municipio)}</b>${e.producto ? ' · ' + esc(e.producto) : ''}</span></li>`;
     const lista = entregas.map(chip).join('');
-    return `<section class="cinta" aria-label="Entregas recientes"><div class="cinta-cab"><span class="cinta-punto" aria-hidden="true"></span>Entregado hace poco en</div><div class="cinta-vista"><ul class="cinta-pista">${lista}<li class="cinta-fin"><a href="#entregas">Ver entregas</a></li></ul><ul class="cinta-pista" aria-hidden="true">${lista}<li class="cinta-fin"><a href="#entregas" tabindex="-1">Ver entregas</a></li></ul></div></section>`;
+    return `<section class="cinta" aria-label="Entregas a clientes"><div class="cinta-cab"><span class="cinta-punto" aria-hidden="true"></span>Ya entregamos en</div><div class="cinta-vista"><ul class="cinta-pista">${lista}<li class="cinta-fin"><a href="#entregas">Ver entregas</a></li></ul><ul class="cinta-pista" aria-hidden="true">${lista}<li class="cinta-fin"><a href="#entregas" tabindex="-1">Ver entregas</a></li></ul></div></section>`;
   })() : '';
 
   const DEPTOS_HTML = arbol.map(d => {
@@ -596,7 +597,7 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
     <li><div class="paso-vis paso-prod">${ejemplo ? `<img src="${esc(ejemplo.imgs[0])}" alt="" width="220" height="220" loading="lazy"><span class="paso-chip">${ejC ? `<b>${pesos(ejC)}</b> al mes` : `<b>${pesos(precioVigente(ejemplo))}</b>`}</span>` : icono('hogar', 'paso-ico')}</div>
       <h3>Arma tu pedido</h3><p>Toca «Agregar a mi pedido» en lo que te guste. Puedes llevar varios.</p></li>
     <li><div class="paso-vis paso-chat" aria-hidden="true"><span class="chat-cab"><svg class="ico"><use href="#i-wa"/></svg>Ventas · {{NOMBRE}}</span>
-      <span class="burbuja yo">Hola, ¡lo quiero!<br>Este es mi pedido:<br>• 1 × ${esc(ejemplo ? ejemplo.nombre : 'Nevera')}${ejC ? `<br>${pesos(ejC)} x ${ejemplo.meses} meses` : ''}</span>
+      <span class="burbuja yo">Hola, ¡lo quiero!<br>Este es mi pedido:<br>• 1 × ${esc(ejemplo ? ejemplo.nombre : 'Nevera')}${ejC ? `<br>${pesos(ejC)} x ${ejemplo.meses} meses${MS.aprox(ejemplo)}` : ''}</span>
       <span class="burbuja ellos">¡Hola! Con gusto te ayudamos con tu crédito.</span></div>
       <h3>Envía tu pedido por WhatsApp</h3><p>Un asesor confirma disponibilidad, entrega y la cuota que te sirve.</p></li>
     <li>${entregas[0] ? `<div class="paso-vis paso-foto"><img src="${esc(entregas[0].foto)}" alt="Entrega en ${esc(entregas[0].municipio)}" width="420" height="300" loading="lazy"><span class="paso-chip">${esc(entregas[0].municipio)}</span></div>` : `<div class="paso-vis paso-entrega"><svg class="camion" aria-hidden="true"><use href="#i-camion"/></svg><span class="ruta" aria-hidden="true"></span><span class="paso-chip">Sucre y Córdoba</span></div>`}
@@ -737,7 +738,7 @@ ${urls.map(([u, pr, imgs]) => `<url><loc>${DOM}${u}</loc><lastmod>${hoy}</lastmo
 <g:id>${esc(p.slug)}</g:id><g:title>${esc(tit)}</g:title><g:description>${esc(d)}</g:description>
 <g:link>${DOM}${p.url}</g:link><g:image_link>${esc(abs(p.imgs[0]))}</g:image_link>${p.imgs.slice(1, 10).map(im => `<g:additional_image_link>${esc(abs(im))}</g:additional_image_link>`).join('')}
 <g:availability>in_stock</g:availability><g:condition>new</g:condition>
-<g:price>${Math.round(p.contado)} COP</g:price>${enOferta(p) ? `<g:sale_price>${Math.round(p.promo)} COP</g:sale_price>` : ''}
+<g:price>${Math.round(p.contado)} COP</g:price>${rebajado(p) ? `<g:sale_price>${Math.round(p.promo)} COP</g:sale_price>` : ''}
 ${p.marca ? `<g:brand>${esc(p.marca)}</g:brand>` : ''}<g:identifier_exists>no</g:identifier_exists>
 <g:product_type>${esc(p.dept + ' > ' + p.sub)}</g:product_type>${p.color ? `<g:color>${esc(p.color)}</g:color>` : ''}
 </item>`;
@@ -751,7 +752,7 @@ ${conFoto.map(gItem).join('\n')}
   /* --- Feed Meta (Facebook / Instagram / WhatsApp) --- */
   const csv = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
   const filas = [['id', 'title', 'description', 'availability', 'condition', 'price', 'sale_price', 'link', 'image_link', 'additional_image_link', 'brand', 'product_type', 'color']]
-    .concat(conFoto.map(p => [p.slug, p.nombre.slice(0, 200), (p.desc || `${p.nombre}. Crédito directo y entrega a domicilio en ${T.direccion.ciudad}.`).slice(0, 9000), 'in stock', 'new', `${Math.round(p.contado)} COP`, enOferta(p) ? `${Math.round(p.promo)} COP` : '', DOM + p.url, abs(p.imgs[0]), p.imgs.slice(1, 10).map(abs).join(','), p.marca || T.nombre, `${p.dept} > ${p.sub}`, p.color]));
+    .concat(conFoto.map(p => [p.slug, p.nombre.slice(0, 200), (p.desc || `${p.nombre}. Crédito directo y entrega a domicilio en ${T.direccion.ciudad}.`).slice(0, 9000), 'in stock', 'new', `${Math.round(p.contado)} COP`, rebajado(p) ? `${Math.round(p.promo)} COP` : '', DOM + p.url, abs(p.imgs[0]), p.imgs.slice(1, 10).map(abs).join(','), p.marca || T.nombre, `${p.dept} > ${p.sub}`, p.color]));
   escribir('feeds/meta.csv', '﻿' + filas.map(f => f.map(csv).join(',')).join('\n'));
 
   /* --- Caché --- */

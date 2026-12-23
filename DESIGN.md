@@ -46,6 +46,7 @@ Esencia: tienda de barrio con más de 30 años, crédito directo, cuota mensual 
 - **«Mi pedido» en 360 px:** el total y el botón de enviar se salían 24 px de la pantalla; ahora el texto del botón pasa a dos líneas. Con el panel abierto no sale el aviso «Agregado a tu pedido» (tapaba el botón).
 - **Rejilla:** dos productos por fila desde 340 px (antes, uno solo hasta 360 px, el ancho de muchos Android sencillos).
 - **Buscador (`comun.js › buscar`):** entiende sinónimos de la región (`SINONIMOS`: abanico, frizer, escaparate…) y una letra equivocada; con «Recomendados» van primero los productos que se llaman como lo buscado. Para sumar una palabra, agregarla a `SINONIMOS`.
+- **Cuota estimada:** tarjetas, barra de compra, «Mi pedido» y el mensaje de WhatsApp dicen «aproximada» cuando el panel la marca como estimada (Julio, 22/12/2026). En WhatsApp va después de «x N meses» para que el bot la siga leyendo.
 - **Efectos:** el resplandor de «¡Lo quiero!» y el punto de entregas cambian solo opacity/transform en un `::after`. No animar `box-shadow`: obliga al celular a repintar en cada cuadro.
 
 ## Escenas de temporada en la portada (Julio, 22/12/2026, rama `claude/temporadas-vivas`)
@@ -157,6 +158,10 @@ Pruebas nuevas en `tests/sprint3.test.js` (primero fallaban; hoy pasan). Catálo
 - **Un solo mensaje de crédito:** bajo el titular queda la línea fija `.hero-vende`. El subtítulo de campaña solo sale si se escribe uno propio en el panel (`portada.js › subtituloPortada`), y los recuadros ya no llevan la etiqueta «Crédito directo del almacén» (reemplaza lo dicho arriba sobre `.sin-banco`).
 - **Logo vivo:** Julio pidió conservar la animación o hacer una mejor. El logo va sobre blanco, siempre entero y legible (ya no hay caja oscura ni se cambia por el nombre de la campaña). Cada 8 s una luz recorre el marco rojo, un brillo metálico cruza las letras y se mueve el adorno de la temporada: bombillos y moño (Navidad), moneda (primas), rayo (Black Days), cayena y mariposa (Madre), sombrero vueltiao (Padre), globos de corazón (Amistad). Dibujos en `portada.js › logoVivoHtml`, movimiento en `styles.css › «Logo vivo»` (solo CSS), cambio de temporada en `app.js › aplicarCampana`. Con «reducir movimiento» quedan el logo y su adorno quietos.
 - **Sin cambio:** «¡Lo quiero!» sigue en la portada, como Julio lo decidió el 29/11/2026.
+
+## Ofertas y cinta de entregas (22/12/2026)
+- **Oferta = 5 % o más** (`comun.js › MIN_OFERTA`, sin redondear). Decide la sección «Ofertas de hoy», el filtro «Solo ofertas» y el sello `-X%`. El precio promocional del panel se cobra y se muestra siempre (`rebajado`), también en los feeds: una rebaja menor solo muestra el precio de antes tachado.
+- **Cinta de entregas:** dice «Ya entregamos en», no «hace poco», porque las entregas publicadas pueden tener meses. El mes de cada una se lee en «Entregas reales». Las más nuevas salen primero, por la fecha del panel.
 
 ## Pendientes
 - **«Más para tu hogar»** quedó sin ninguna foto de producto (máquinas de coser y bicicleta): su recuadro de portada muestra un icono.

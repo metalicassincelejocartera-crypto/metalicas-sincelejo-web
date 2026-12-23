@@ -426,6 +426,7 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
 .et-cuota b{font-family:var(--f-disp);font-weight:800;font-size:24px;letter-spacing:-.035em;line-height:1;color:var(--azul)}
 .et-cuota span{font-size:12.5px;font-weight:700;color:var(--ink-2)}
 .et-contado{font-size:12.5px;color:var(--ink-2)}
+.et-aprox{font-size:14px;line-height:1.25;color:var(--ink-2)}
 .et-contado b{color:var(--ink);font-weight:800}
 .et-contado s{color:var(--ink-3)}
 .et-contado s,.et-contado b{white-space:nowrap}
@@ -1033,7 +1034,7 @@ body.mosaico-vista .flotante,body.mosaico-vista .menu-canales{opacity:0;transfor
   .depto-txt small{font-size:14px}
 }
 
-/* Cinta «Entregado hace poco en»: rótulo de al menos 13 px también en celular (era 11,5 px) */
+/* Cinta de entregas («Ya entregamos en»): rótulo de al menos 13 px también en celular (era 11,5 px) */
 .cinta-cab{font-size:13px}
 @media (max-width:760px){.cinta-cab{font-size:13px}.cinta-pista li{font-size:14px}}
 
