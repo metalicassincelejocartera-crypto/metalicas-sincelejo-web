@@ -42,6 +42,12 @@ Esencia: tienda de barrio con más de 30 años, crédito directo, cuota mensual 
 - Todo se apaga con "reducir movimiento". La regla global usa `*` y no alcanza a ::before/::after: los pseudo-elementos animados se apagan con su propia regla (final de styles.css).
 - Hover solo con mouse: tarjeta sube 2 px y la foto se acerca 3 %. Todo se apaga con "reducir movimiento".
 
+## Compra desde el celular (22/12/2026, rama `claude/compra-celular`)
+- **«Mi pedido» en 360 px:** el total y el botón de enviar se salían 24 px de la pantalla; ahora el texto del botón pasa a dos líneas. Con el panel abierto no sale el aviso «Agregado a tu pedido» (tapaba el botón).
+- **Rejilla:** dos productos por fila desde 340 px (antes, uno solo hasta 360 px, el ancho de muchos Android sencillos).
+- **Buscador (`comun.js › buscar`):** entiende sinónimos de la región (`SINONIMOS`: abanico, frizer, escaparate…) y una letra equivocada; con «Recomendados» van primero los productos que se llaman como lo buscado. Para sumar una palabra, agregarla a `SINONIMOS`.
+- **Efectos:** el resplandor de «¡Lo quiero!» y el punto de entregas cambian solo opacity/transform en un `::after`. No animar `box-shadow`: obliga al celular a repintar en cada cuadro.
+
 ## Escenas de temporada en la portada (Julio, 22/12/2026, rama `claude/temporadas-vivas`)
 Julio: «algo más vivo, con referente a la temporada, porque solo están los colores». Cada campaña cuenta su propia historia; no son las mismas partículas con otro color.
 - **Archivos:** `public/assets/temporada.js` (dibujo en canvas, sin imágenes ni librerías) y `temporada.css` (lugar y alto reservado). Solo se cargan en el inicio. La escena se elige con `body[data-tema]` y `data-campana` (`escenaDe`).

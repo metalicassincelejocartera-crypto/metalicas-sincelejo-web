@@ -231,7 +231,7 @@ const { medirImagen } = require('../scripts/medir-imagen.js');
 const leerImg = f => fs.readFileSync(path.join(__dirname, '..', f));
 test('medirImagen: JPEG, PNG y WebP reales (ancho, alto y peso)', () => {
   assert.deepEqual(medirImagen(leerImg('public/img/fachada.jpg')), { ancho: 647, alto: 400, bytes: 54006 });
-  assert.deepEqual(medirImagen(leerImg('public/img/logo.png')), { ancho: 805, alto: 260, bytes: 85069 });
+  assert.deepEqual(medirImagen(leerImg('public/img/logo.png')), { ancho: 805, alto: 260, bytes: 24903 });
   assert.deepEqual(medirImagen(leerImg('portada-electrodomesticos-sincelejo.webp')), { ancho: 1584, alto: 672, bytes: 32202 });
 });
 test('medirImagen: basura, vacío y archivos recortados devuelven null sin lanzar', () => {

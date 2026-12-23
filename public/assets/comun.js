@@ -43,6 +43,52 @@ window.MS = (function () {
     cuota: function (a, b) { return (cuota(a) || 1e12) - (cuota(b) || 1e12); },
     descuento: function (a, b) { return descuento(b) - descuento(a); }
   };
+  // Buscador. Cada palabra vale si está en el producto o si lo está otra forma de llamarlo («abanico» es ventilador en la Costa).
+  // Los sinónimos se buscan solo en el nombre y la categoría: el departamento «Televisores y audio» no convierte un parlante en televisor.
+  var VACIAS = /^(de|del|para|con|el|la|los|las|un|una|en|y|a|al|por)$/;
+  var SINONIMOS = {
+    abanico: ['ventilador'], freezer: ['congelador'], frizer: ['congelador'], friser: ['congelador'], refrigerador: ['nevera'], refrigeradora: ['nevera'], heladera: ['nevera'],
+    tv: ['televisor'], tele: ['televisor'], television: ['televisor'], pantalla: ['televisor'], bafle: ['parlante'], cabina: ['parlante'], bocina: ['parlante'], corneta: ['parlante'], sonido: ['parlante'],
+    escaparate: ['closet'], armario: ['closet'], ropero: ['closet'], split: ['aire acondicionado'], minisplit: ['aire acondicionado'], fogon: ['estufa'], airfryer: ['freidora'], estante: ['estanteria'], repisa: ['estanteria'],
+    casillero: ['locker'], pulgada: ['"', 'pulg'], bici: ['bicicleta'], cicla: ['bicicleta']
+  };
+  function singular(w) { return w.length > 4 && /s$/.test(w) ? [w, w.slice(0, -1), w.replace(/e?s$/, '')] : [w]; }
+  function textosBusqueda(p) { var n = sinTilde(p.nombre), s = sinTilde(p.sub); return { nombre: n, corto: n + ' ' + s, todo: [n, s, sinTilde(p.dept), sinTilde(p.marca), sinTilde(p.color), sinTilde(p.desc)].join(' ') }; }
+  // 0 = no coincide; 3 = en el nombre; 2 = en la categoría; 1 = solo en el departamento, la marca, el color o la descripción
+  function puntosPalabra(t, w) {
+    var formas = singular(w), otras = [], i, k = 0;
+    formas.forEach(function (f) { if (Object.prototype.hasOwnProperty.call(SINONIMOS, f)) otras = otras.concat(SINONIMOS[f]); });
+    for (i = 0; i < formas.length; i++) k = Math.max(k, t.nombre.indexOf(formas[i]) >= 0 ? 3 : t.corto.indexOf(formas[i]) >= 0 ? 2 : t.todo.indexOf(formas[i]) >= 0 ? 1 : 0);
+    for (i = 0; i < otras.length; i++) k = Math.max(k, t.nombre.indexOf(otras[i]) >= 0 ? 3 : t.corto.indexOf(otras[i]) >= 0 ? 2 : 0);
+    return k;
+  }
+  // Como suena: «nebera» y «nevera», «labadora» y «lavadora», «clozet» y «closet»
+  function sonido(w) { return w.replace(/h/g, '').replace(/b/g, 'v').replace(/z|c(?=[ei])/g, 's').replace(/qu|k/g, 'c').replace(/(ng|m)$/, 'n').replace(/ll/g, 'y').replace(/(.)\1/g, '$1'); }
+  function unaLetra(a, b) {   // ¿se diferencian en una letra como mucho?
+    if (a === b) return true; if (Math.abs(a.length - b.length) > 1) return false;
+    var i = 0; while (i < a.length && a[i] === b[i]) i++;
+    return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
+  }
+  // Devuelve los productos que coinciden con lo escrito, cada uno con sus puntos: [{ p, puntos }]. Si nada coincide, prueba a corregir la ortografía.
+  function buscar(lista, texto) {
+    var todas = sinTilde(texto).split(/[^a-z0-9.ñ]+/).filter(Boolean), palabras = todas.filter(function (w) { return !VACIAS.test(w); }); if (!palabras.length) palabras = todas;
+    var fichas = lista.map(function (p) { return { p: p, t: textosBusqueda(p) }; });
+    function pasar(ws) {
+      return fichas.map(function (f) { var s = 0; for (var i = 0; i < ws.length; i++) { var k = puntosPalabra(f.t, ws[i]); if (!k) return null; s += k; } return { p: f.p, puntos: s }; }).filter(Boolean);
+    }
+    var r = pasar(palabras); if (r.length || !palabras.length) return r;
+    var vocabulario = {}; fichas.forEach(function (f) { (f.t.corto + ' ' + sinTilde(f.p.marca)).split(/[^a-z0-9]+/).forEach(function (w) { if (w.length > 3) vocabulario[w] = 1; }); });
+    Object.keys(SINONIMOS).forEach(function (w) { if (w.length > 3) vocabulario[w] = 1; });
+    var voc = Object.keys(vocabulario), cambio = false;
+    var corregidas = palabras.map(function (w) {
+      if (w.length < 5 || /\d/.test(w) || fichas.some(function (f) { return puntosPalabra(f.t, w); })) return w;
+      var formas = singular(w).map(sonido), hallada = '';
+      [function (a, b) { return a === b; }, unaLetra].some(function (igual) { hallada = voc.filter(function (v) { return formas.some(function (x) { return igual(x, sonido(v)); }); })[0] || ''; return hallada; });
+      if (hallada) cambio = true; return hallada || w;
+    });
+    return cambio ? pasar(corregidas) : r;
+  }
+
   // Rangos de precio (contado vigente)
   var RANGOS = [
     { id: 'hasta-500', nombre: 'Hasta $ 500.000', min: 0, max: 500000 },
@@ -65,5 +111,5 @@ window.MS = (function () {
     return 'Hola, ¡lo quiero! Este es mi pedido de la página web:\n' + lineas.join('\n') + '\n\nTotal de contado: ' + pesos(total) + '\n¿Me confirman disponibilidad, entrega y mi plan de crédito?';
   }
 
-  return { etiqueta: etiqueta, fondo: fondo, esc: esc, pesos: pesos, sinTilde: sinTilde, slug: slug, enOferta: enOferta, precioVigente: precioVigente, cuota: cuota, descuento: descuento, foto: foto, tarjeta: tarjeta, ORDENES: ORDENES, RANGOS: RANGOS, enRango: enRango, mensajeProducto: mensajeProducto, mensajeCotizacion: mensajeCotizacion };
+  return { etiqueta: etiqueta, fondo: fondo, esc: esc, pesos: pesos, sinTilde: sinTilde, slug: slug, enOferta: enOferta, precioVigente: precioVigente, cuota: cuota, descuento: descuento, foto: foto, tarjeta: tarjeta, ORDENES: ORDENES, RANGOS: RANGOS, enRango: enRango, buscar: buscar, mensajeProducto: mensajeProducto, mensajeCotizacion: mensajeCotizacion };
 })();

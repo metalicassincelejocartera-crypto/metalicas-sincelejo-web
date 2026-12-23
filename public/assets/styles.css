@@ -263,7 +263,12 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
 .cant{display:flex;align-items:center;gap:4px}
 .cant button{width:32px;height:32px;border-radius:8px;border:1px solid var(--linea);background:#fff;cursor:pointer;font-weight:800}
 .cant span{min-width:22px;text-align:center;font-weight:700}
-.panel footer{padding:16px 20px 20px;border-top:1px solid var(--linea);display:grid;gap:10px}
+.panel footer{padding:16px 20px 20px;border-top:1px solid var(--linea);display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+/* En 360 px el texto del botón pasa a dos líneas: antes no cabía y se salían de la pantalla el botón y el total */
+.panel footer .btn{white-space:normal;text-align:center;line-height:1.25;padding-top:8px;padding-bottom:8px}
+.panel footer .btn .ico{flex:none}
+/* Con el pedido abierto el aviso «Agregado a tu pedido» sobra y tapaba el botón de enviar */
+.panel.abierto~.toast{display:none}
 .panel footer .suma{display:flex;justify-content:space-between;font-weight:700}
 .panel footer .suma b{font-family:var(--f-disp);font-size:22px;color:var(--azul)}
 .ficha{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:20px}
@@ -396,7 +401,7 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
   .detalle{padding:20px}
   .pie .cols{grid-template-columns:1fr}
 }
-@media (max-width:360px){.rejilla{grid-template-columns:1fr}}
+@media (max-width:339px){.rejilla{grid-template-columns:1fr}}
 .tarjeta .foto{text-decoration:none}
 
 /* =====================================================================
@@ -628,8 +633,10 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
 
 .cinta{background:var(--azul-900);color:#fff;display:flex;align-items:center;gap:18px;padding:10px 0 10px 20px;overflow:hidden}
 .cinta-cab{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#C6C8EE;white-space:nowrap;flex:none;text-transform:uppercase;letter-spacing:.04em}
-.cinta-punto{width:9px;height:9px;border-radius:50%;background:var(--wa);box-shadow:0 0 0 0 rgba(31,175,85,.6);animation:latir 1.8s ease-out infinite}
-@keyframes latir{0%{box-shadow:0 0 0 0 rgba(31,175,85,.6)}80%,100%{box-shadow:0 0 0 9px rgba(31,175,85,0)}}
+.cinta-punto{width:9px;height:9px;border-radius:50%;background:var(--wa);box-shadow:0 0 0 0 rgba(31,175,85,.6);position:relative}
+/* El halo crece con transform y opacity: se ve igual que con box-shadow y el celular no repinta en cada cuadro */
+.cinta-punto::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(31,175,85,.6);animation:latir 1.8s ease-out infinite}
+@keyframes latir{80%,100%{transform:scale(3);opacity:0}}
 .cinta-vista{display:flex;overflow:hidden;min-width:0;flex:1;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
 .cinta-pista{display:flex;gap:12px;list-style:none;margin:0;padding:0 12px 0 0;flex:none;animation:desfilar 46s linear infinite}
 .cinta-vista:hover .cinta-pista,.cinta-vista:focus-within .cinta-pista{animation-play-state:paused}
@@ -655,8 +662,10 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
 
 /* ---------- Portada viva (web dinámica, etapa 1) ----------
    Todo se apaga con "reducir movimiento" por la regla global de arriba. */
-@keyframes pulso-wa{0%,100%{box-shadow:0 8px 22px rgba(31,175,85,.4)}50%{box-shadow:0 8px 34px rgba(31,175,85,.85)}}
-.portada [data-wa-portada]{background:var(--wa);color:#fff;box-shadow:0 8px 22px rgba(31,175,85,.4);animation:pulso-wa 2.6s ease-in-out infinite}
+/* El resplandor fuerte está fijo en ::after y solo cambia su opacidad: mismo latido, sin repintar en cada cuadro */
+@keyframes pulso-wa{0%,100%{opacity:0}50%{opacity:1}}
+.portada [data-wa-portada]{background:var(--wa);color:#fff;box-shadow:0 8px 22px rgba(31,175,85,.4);position:relative}
+.portada [data-wa-portada]::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 8px 34px rgba(31,175,85,.75);opacity:0;pointer-events:none;animation:pulso-wa 2.6s ease-in-out infinite}
 .portada [data-wa-portada]:hover{background:var(--wa-700)}
 
 /* ---------- Campañas (web dinámica, etapa 1) ----------
@@ -751,7 +760,7 @@ body[data-tema="patria"]{--camp-fondo:#071F42;--camp-acento:#FFD21F;--camp-acent
 .logo-marco{display:block;width:100%;height:100%;overflow:visible}
 .lv-luz{fill:none;stroke:#FFD766;stroke-width:9;stroke-linecap:round;stroke-dasharray:13 87;opacity:0;animation:lv-luz 8s .3s linear infinite}
 .lv-halo{stroke:#FFB020;stroke-width:24;stroke-opacity:.35}
-.lv-bombillo{fill:none;stroke-width:21;stroke-linecap:round;animation:lv-bombillo 2.4s ease-in-out infinite}
+.lv-bombillo{fill:none;stroke-width:21;stroke-linecap:round;animation:lv-bombillo 2.4s steps(8,end) infinite}
 .lv-b1{animation-delay:-.8s}.lv-b2{animation-delay:-1.6s}
 .lv-adorno{transform-box:fill-box;transform-origin:50% 50%;animation:lv-llega .7s .15s cubic-bezier(.34,1.56,.64,1) backwards}
 .lv-mueve,.lv-chica,.lv-vuela,.lv-alas{transform-box:fill-box;transform-origin:50% 50%}
