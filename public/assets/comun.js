@@ -21,8 +21,13 @@ window.MS = (function () {
   function fondo(src) { return src ? ' style="--bg:url(\'' + esc(src) + '\')"' : ''; }
   function foto(p, ancho, extra) {
     if (p.imgs && p.imgs[0]) return '<img src="' + esc(p.imgs[0]) + '" alt="' + esc(p.nombre) + '" loading="lazy" decoding="async" width="' + ancho + '" height="' + ancho + '"' + (extra || '') + '>';
+    // Muestra: imagen libre mientras no hay foto real (scripts/muestras.js). Nunca va en p.imgs: así no llega a Google, a Instagram ni a la portada.
+    if (p.muestra) return '<img class="es-muestra" src="' + esc(p.muestra) + '" alt="Foto de referencia de ' + esc(p.nombre) + '" loading="lazy" decoding="async" width="' + ancho + '" height="' + ancho + '"><span class="letrero-muestra">Foto de referencia</span>';
     return '<span class="sin-foto"><svg aria-hidden="true"><use href="#d-' + esc(p.icono || 'hogar') + '"/></svg><span>Foto disponible por WhatsApp</span></span>';
   }
+
+  // Aviso junto a la descripción cuando la imagen es de muestra
+  function notaMuestra(p) { return p.muestra && !(p.imgs && p.imgs[0]) ? '<p class="nota-muestra">La foto es de referencia y el producto puede verse distinto. Pídenos una foto real por WhatsApp.</p>' : ''; }
 
   // Etiqueta de precio: la cuota manda, el contado va debajo
   function etiqueta(p, cls) {
@@ -118,5 +123,5 @@ window.MS = (function () {
     return 'Hola, ¡lo quiero! Este es mi pedido de la página web:\n' + lineas.join('\n') + '\n\nTotal de contado: ' + pesos(total) + '\n¿Me confirman disponibilidad, entrega y mi plan de crédito?';
   }
 
-  return { etiqueta: etiqueta, fondo: fondo, esc: esc, pesos: pesos, sinTilde: sinTilde, slug: slug, MIN_OFERTA: MIN_OFERTA, rebajado: rebajado, enOferta: enOferta, precioVigente: precioVigente, cuota: cuota, descuento: descuento, foto: foto, tarjeta: tarjeta, ORDENES: ORDENES, RANGOS: RANGOS, enRango: enRango, buscar: buscar, aprox: aprox, mensajeProducto: mensajeProducto, mensajeCotizacion: mensajeCotizacion };
+  return { etiqueta: etiqueta, fondo: fondo, esc: esc, pesos: pesos, sinTilde: sinTilde, slug: slug, MIN_OFERTA: MIN_OFERTA, rebajado: rebajado, enOferta: enOferta, precioVigente: precioVigente, cuota: cuota, descuento: descuento, foto: foto, notaMuestra: notaMuestra, tarjeta: tarjeta, ORDENES: ORDENES, RANGOS: RANGOS, enRango: enRango, buscar: buscar, aprox: aprox, mensajeProducto: mensajeProducto, mensajeCotizacion: mensajeCotizacion };
 })();
