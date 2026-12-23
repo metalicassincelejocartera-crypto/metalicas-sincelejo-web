@@ -28,6 +28,10 @@ test('del 15 al 24 de diciembre salen juntas Navidad y prima, aunque Navidad est
   assert.equal(c.nombre, 'Navidad y prima'); assert.equal(c.tema, 'navidad'); assert.equal(T.escenaDe(c.tema, c.id), 'navidad-prima');
 });
 
+test('la Navidad cuenta cada tradición en su fecha', () => {
+  for (const [dia, escena] of [['2026-12-07', 'velitas'], ['2026-12-12', 'navidad'], ['2026-12-20', 'navidad-prima'], ['2026-12-30', 'fin-de-ano'], ['2027-01-05', 'reyes']]) { const c = P.campanaVigente(new Date(dia + 'T12:00:00-05:00')); assert.equal(c.tema, 'navidad'); assert.equal(T.escenaDe(c.tema, c.id), escena, dia); }
+});
+
 test('las escenas dibujan sin números rotos a cualquier ancho y en todo su ciclo', () => {
   for (const [k, crear] of Object.entries(T.ESCENAS)) for (const W of [170, 230, 350, 480, 700]) {
     const pinta = crear(W);
@@ -35,11 +39,11 @@ test('las escenas dibujan sin números rotos a cualquier ancho y en todo su cicl
   }
 });
 
-test('el botón de WhatsApp resalta sobre los fondos de Navidad y de la corraleja (3:1 o más)', () => {
+test('el botón de WhatsApp resalta sobre los fondos de Navidad, corraleja, Carnaval y 20 de julio (3:1 o más)', () => {
   const luz = h => { const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
   const fondo = leer('temporada.css').match(/data-tema="navidad"\]\{--camp-fondo:(#\w{6})/)[1], wa = leer('styles.css').match(/--wa:(#\w{6})/)[1];
-  const corraleja = leer('styles.css').match(/data-tema="corraleja"\]\{--camp-fondo:(#\w{6})/)[1];
-  for (const f of [fondo, corraleja]) assert.ok((luz(wa) + .05) / (luz(f) + .05) >= 3, f);
+  const otros = ['corraleja', 'carnaval', 'patria'].map(k => leer('styles.css').match(new RegExp(`data-tema="${k}"\\]\\{--camp-fondo:(#\\w{6})`))[1]);
+  for (const f of [fondo, ...otros]) assert.ok((luz(wa) + .05) / (luz(f) + .05) >= 3, f);
 });
 
 test('en el navegador: no tapa botones ni productos, no mueve la página, se pausa y con «reducir movimiento» queda quieta', async t => {

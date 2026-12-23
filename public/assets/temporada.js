@@ -1,11 +1,14 @@
 /* Escenas de temporada de la portada. Cada temporada tiene su propia historia, no las mismas partículas con otro color:
-     navidad  la cuadra se enciende casa por casa y un motocarro entrega electrodomésticos con moño
-     prima    la alcancía de marranito se llena y salta
-     black    avisos de neón de electrodomésticos que prenden, parpadean y se mueven por cuadros
-     madre    ollas que se destapan, cayenas que crecen y mariposas amarillas
-     padre    papá con sombrero vueltiao en la mecedora viendo el partido
-     amistad  dos cajas de amigo secreto que se mandan regalos con globos
-     corraleja  Fiestas del 20 de Enero: palcos llenos, banda, el toro contra la manta y el fandango con velas
+     navidad     la cuadra se enciende, un motocarro entrega electrodomésticos y los niños cantan la novena. Según la fecha: velitas en el andén,
+                 la alcancía de la prima, el muñeco de Año Viejo y la vuelta a la manzana con maleta, o los Reyes en burro
+     corraleja   Fiestas del 20 de Enero: palcos llenos, banda, el toro contra la manta y el fandango con velas
+     carnaval    marimondas, cumbiambera y congo entre papelillo; la lavadora va de reina en la carroza
+     madre       serenata vallenata en la puerta de la casa, ollas con cayenas y mariposas amarillas
+     padre       papá con sombrero vueltiao en la mecedora viendo el partido con el hijo
+     prima       la alcancía de marranito, con vueltiao, se llena y salta
+     patria      20 de julio: la chiva cargada de electrodomésticos
+     amistad     dos cajas de amigo secreto que se mandan regalos y se endulzan
+     black       el picó costeño y avisos de neón que prenden y parpadean
    Reglas: el dibujo depende solo del tiempo (t, en segundos), así que «reducir movimiento» muestra un cuadro quieto (POSE) y las pruebas pueden
    pedir cualquier instante. No dibuja si no se ve, si la pestaña está oculta o si el visitante la pausó. No tapa productos ni botones.
    Para agregar una temporada: una función en ESCENAS y su POSE. La lee de body[data-tema] (lo ponen build.js y app.js › aplicarCampana). */
@@ -117,10 +120,12 @@ window.TEMPORADA = (function () {
     [[9, 6.4], [57, 6.4]].forEach(function (r) { bola(c, r[0], -r[1], r[1], '#10131C'); bola(c, r[0], -r[1], 3.6, '#AEB8C6'); en(c, r[0], -r[1], rueda, 1, 1, function () { linea(c, [-3.4, 0, 3.4, 0], '#4B5565', .8); linea(c, [0, -3.4, 0, 3.4], '#4B5565', .8); }); });
     c.strokeStyle = '#E4131F'; c.lineWidth = 1.8; c.beginPath(); c.arc(57, -6.4, 8.2, PI * 1.05, PI * 1.75); c.stroke();
   }
+  // un toque lanza un volador
+  function voladores(c, t, toques) { toques.forEach(function (k) { var e = t - k.t, a = lim(1 - e / 1.3); for (var i = 0; i < 18; i++) { var g = i * DPI / 18, r = 26 * sale(lim(e / .9)) * (i % 2 ? 1 : .62), L = LUCES[(i % 2) + (k.n % 4)]; c.globalAlpha = 1; halo(c, k.x + Math.cos(g) * r, k.y + Math.sin(g) * r + e * e * 9, 5, L[0], a); c.globalAlpha = a; bola(c, k.x + Math.cos(g) * r, k.y + Math.sin(g) * r + e * e * 9, 1, '#fff'); } c.globalAlpha = 1; }); }
   var CARGAS = [function (c) { nevera(c); caja(c, -1.3, -40, 2.6, 39, 0, '#E4131F'); lazo(c, 0, -40.5, .95, '#FF3B46', '#B50D18'); },
     function (c) { lavadora(c, .3); caja(c, -1.3, -25, 2.6, 7.4, 0, '#E4131F'); lazo(c, 0, -25.5, 1, '#FF3B46', '#B50D18'); },
     function (c) { tele(c); caja(c, -1.3, -25, 2.6, 21, 0, '#E4131F'); lazo(c, 0, -25.5, 1, '#FF3B46', '#B50D18'); }];
-  function navidad(W, invitado) {
+  function navidad(W, invitado, sinMoto) {
     var casas = [], x = -8, i = 0, MUROS = ['#A8433F', '#C08A35', '#2F7D78', '#B7AD97', '#7A4E86'], TEJAS = ['#5E2320', '#6B4516', '#173F41', '#5B4A3A', '#3D2547'];
     while (x < W + 10) { var w = 46 + Math.round(azar(i + 3) * 16); casas.push({ x: x, w: w, h: 27 + azar(i + 9) * 9, k: i % 5, dos: i % 3 === 1 }); x += w + 5; i++; }
     // Entrega en la puerta más cercana al centro-izquierda: el motocarro queda a la derecha y la caja cae frente a la casa
@@ -159,7 +164,8 @@ window.TEMPORADA = (function () {
         v = pren * Math.max(v, fiesta); var L = LUCES[b.k % 5], bx = b.x + brisa(b.x);
         halo(c, bx, b.y + 1, 9 + 3 * fiesta, L[0], v * .9); ovalo(c, bx, b.y + 1, 1.7, 2.3, v > .2 ? L[1] : '#35524A'); if (v > .7) bola(c, bx - .4, b.y + .4, .7, '#fff');
       });
-      if (invitado) invitado(c, q, para, false);
+      if (invitado) invitado(c, q, para, false, t);
+      if (sinMoto) { invitado(c, q, para, true, t); voladores(c, t, toques); return; }
       if (u < 0) return;
       // carga: va en el platón, salta a la puerta y al rato la entran
       var pinta = CARGAS[((vuelta % 3) + 3) % 3], cx = cae0, enMoto = q < cae;
@@ -171,9 +177,8 @@ window.TEMPORADA = (function () {
       }
       var anda = q < 2.7 || q > 4.5 ? 1 : 0;
       if (q < 7.2) en(c, mx, 0, q > 2.3 && q < 3.2 ? golpe(q - 2.3, .03) : q > 4.5 && q < 5.1 ? -.05 * Math.sin(PI * seg(q, 4.5, .6)) : 0, 1, 1, function () { motocarro(c, mx / 6.4, anda ? Math.sin(t * 24) * .5 : Math.sin(t * 34) * .25, enMoto ? pinta : null); });
-      if (invitado) invitado(c, q, para, true);
-      // un toque lanza un volador
-      toques.forEach(function (k) { var e = t - k.t, a = lim(1 - e / 1.3); for (var i = 0; i < 18; i++) { var g = i * DPI / 18, r = 26 * sale(lim(e / .9)) * (i % 2 ? 1 : .62), L = LUCES[(i % 2) + (k.n % 4)]; c.globalAlpha = 1; halo(c, k.x + Math.cos(g) * r, k.y + Math.sin(g) * r + e * e * 9, 5, L[0], a); c.globalAlpha = a; bola(c, k.x + Math.cos(g) * r, k.y + Math.sin(g) * r + e * e * 9, 1, '#fff'); } c.globalAlpha = 1; });
+      if (invitado) invitado(c, q, para, true, t);
+      voladores(c, t, toques);
     };
   }
 
@@ -193,7 +198,8 @@ window.TEMPORADA = (function () {
   /* ---------- NAVIDAD + PRIMA DE DICIEMBRE: la misma cuadra; al llegar cada entrega, el marranito paga la cuota con una moneda ---------- */
   function navidadPrima(W) {
     var x = W < 300 ? W - 29 : 0;
-    return navidad(W, function (c, q, para, frente) {
+    return navidad(W, function (c, q, para, frente, t) {
+      if (!frente) novena(c, t, W * (W < 300 ? .06 : .09));
       var px = x || para + 112, caja0 = para + 43, pag = seg(q, 3.7, .75), i;   // caja0: la mano del conductor
       if (!frente) {
         // le cae la prima (tres monedas), brinca cuando llega la caja y se aparta de un salto cuando arranca el motocarro
@@ -217,7 +223,7 @@ window.TEMPORADA = (function () {
     var cx = W / 2, CICLO = 9, N = 11, ancho = W > 300, lados = ancho ? [-150, -100, -58, 58, 100, 150] : [-74, -43, 45, 75], pilas = [];
     lados.forEach(function (d, i) { if (cx + d > 14 && cx + d < W - 14) pilas.push({ x: cx + d, tipo: (ancho ? ['m', 'l', 'm', 'm', 'n', 'm'] : ['l', 'm', 'm', 'n'])[i], n: 3 + (i * 2) % 4 }); });
     return function (c, t, toques) {
-      var q = t % CICLO, dentro = 0, ap = 0, i;
+      var q = t % CICLO, dentro = 0, ap = 0, i; banderines(c, W, W > 330 ? -90 : -97, t, TRICOLOR);
       for (i = 0; i < N; i++) { var d = q - .3 - i * .42; if (d > .55) { dentro++; ap += golpe(d - .55, .085); } }
       var sube = seg(q, 5.7, .95), alto = 26 * 4 * sube * (1 - sube), cae = q - 6.65, g = 1 + dentro * .03 - .33 * seg(q, 5.75, .5), carga = Math.sin(PI * seg(q, 5.35, .4)) * .16; ap += carga + golpe(cae, .22); var gr = ancho ? 1.55 : 1.4;
       pilas.forEach(function (p, i) {
@@ -228,6 +234,8 @@ window.TEMPORADA = (function () {
         } else en(c, p.x, -br, golpe(cae - .1, .06), 1.12 * (1 + s * .6), 1.12 * (1 - s), function () { if (p.tipo === 'l') lavadora(c, t * 2.4); else nevera(c); en(c, 0, 0, 0, 1, 1, function () { lazo(c, 0, p.tipo === 'l' ? -25.5 : -40.5, .8, '#43F08A', '#16A657'); }); });
       });
       en(c, cx, -alto, .1 * Math.sin(PI * 2 * sube), gr * (1 + ap * .7), gr * (1 - ap), function () { marranito(c, g, q > 5.3 && q < 7.6); });
+      // el vueltiao del marranito sale volando con el brinco y le cae otra vez en la cabeza
+      var vu = seg(q, 5.75, 1.25); vueltiao(c, cx + 13 * gr * g * .62, -alto * .4 - (26.5 * g - 1) * gr * (1 - ap) - 30 * 4 * vu * (1 - vu), 1.02, .24 + vu * DPI);
       for (i = 0; i < N; i++) {   // cada moneda entra por la ranura
         d = q - .3 - i * .42; if (d > 0 && d < .55) { var p = d / .55; moneda(c, cx + (azar(i + 1) - .5) * 60 * (1 - p), mezcla(-112, -40, p * p), 5.2, d * 11 + i); }
       }
@@ -260,8 +268,10 @@ window.TEMPORADA = (function () {
       { w: 46, d: function (c, t, on) { var k = Math.floor(t * 6) % 2; // estufa: la llama baila
         tubo(c, [[-17, -4, -17, -36, 17, -36, 17, -4, -17, -4], [-11, -8, -11, -23, 11, -23, 11, -8, -11, -8]], AM, on); tubo(c, [[-11, -30, 1.6], [0, -30, 1.6], [11, -30, 1.6]], RO, on, 1.3); [-10, 0, 10].forEach(function (x, i) { var a = (k + i) % 2 ? 1.2 : -1.2; tubo(c, [[x - 2, -39.5, x - 3.6, -42.5, x - 2.4 + a * .4, -45.5, x + a, -50 - (i === 1 ? 3 : 0), x + 2.4 + a * .4, -45, x + 3.6, -42.5, x + 2, -39.5]], RO, on, 1.4); }); } }
     ];
-    var hay = [], total = 0, i = 0, orden = [0, 1, 2, 3, 4], alto = W < 330 ? 1.15 : 1.18;
+    AVISOS.push({ w: 97, d: function (c, t, on) { pico(c, t, on, tubo); } });
+    var hay = [], total = 0, i = 0, orden = [5, 0, 1, 2, 4, 3], alto = W < 330 ? 1.06 : 1.18;
     orden.forEach(function (k) { if (total + AVISOS[k].w * alto <= W) { hay.push(AVISOS[k]); total += AVISOS[k].w * alto; } });
+    hay.splice(Math.floor(hay.length / 2), 0, hay.shift());   // el picó va en la mitad
     var esp = (W - total) / (hay.length + 1), x = esp; var pos = hay.map(function (a) { var p = x + a.w * alto / 2; x += a.w * alto + esp; return p; });
     return function (c, t, toques) {
       hay.forEach(function (a, i) {
@@ -275,9 +285,9 @@ window.TEMPORADA = (function () {
   }
 
   /* ---------- DÍA DE LA MADRE: las ollas se destapan y de ellas crecen cayenas; llegan las mariposas amarillas ---------- */
-  function madre(W) {
-    var n = Math.max(3, Math.round(W / 74)), ollas = [], COL = [['#D9DEE6', '#AEB7C4'], ['#F2B134', '#C98610'], ['#4FB6A8', '#2E8579'], ['#EC6A5E', '#B8433A']];
-    for (var i = 0; i < n; i++) { var x = (i + .5) * W / n, tallos = []; for (var j = 0; j < 4; j++) tallos.push({ d: (j - 1.5) * 9.5 + (azar(i * 9 + j) - .5) * 4, h: 27 + azar(i * 5 + j * 3 + 1) * (j === 1 || j === 2 ? 34 : 17), r: 7 + azar(i + j * 7) * 3.2, tipo: (i + j) % 3 === 2 ? 'm' : 'c', a: 1 + i * .32 + j * .22 }); ollas.push({ x: x, w: 15 + (i % 2) * 2.5, h: 15 + azar(i + 4) * 5, c: COL[i % 4], t: tallos, a: .25 + i * .3 }); }
+  function madre(W, xs) {   // xs: dónde van las ollas (la serenata les deja sitio a la casa y a los músicos)
+    var n = xs ? xs.length : Math.max(3, Math.round(W / 74)), ollas = [], COL = [['#D9DEE6', '#AEB7C4'], ['#F2B134', '#C98610'], ['#4FB6A8', '#2E8579'], ['#EC6A5E', '#B8433A']];
+    for (var i = 0; i < n; i++) { var x = xs ? xs[i] : (i + .5) * W / n, tallos = []; for (var j = 0; j < 4; j++) tallos.push({ d: (j - 1.5) * 9.5 + (azar(i * 9 + j) - .5) * 4, h: 27 + azar(i * 5 + j * 3 + 1) * (j === 1 || j === 2 ? 34 : 17), r: 7 + azar(i + j * 7) * 3.2, tipo: (i + j) % 3 === 2 ? 'm' : 'c', a: 1 + i * .32 + j * .22 }); ollas.push({ x: x, w: 15 + (i % 2) * 2.5, h: 15 + azar(i + 4) * 5, c: COL[i % 4], t: tallos, a: .25 + i * .3 }); }
     var vuelan = []; for (i = 0; i < Math.max(4, Math.round(W / 62)); i++) vuelan.push({ i: i, flor: ollas[(i * 2 + 1) % n], v: .5 + azar(i + 2) * .35, a: azar(i + 6) * 6 });
     return function (c, t, toques) {
       var viento = function (x) { return Math.sin(t * .95 - x * .018) * .075 + Math.sin(t * 2.1 - x * .03) * .025; }, puntas = [];
@@ -324,6 +334,8 @@ window.TEMPORADA = (function () {
       en(c, cx - (amplio ? 62 : 54), 0, 0, s, s, function () { ventilador(c, t * 15, .72 + .28 * Math.sin(t * .8)); });
       // mesita y televisor (temblor en el gol)
       en(c, tx, 0, 0, s, s, function () { caja(c, -20, -15, 40, 3, 1, '#7A4A2C'); caja(c, -17, -13, 3, 13, 0, '#5E371F'); caja(c, 14, -13, 3, 13, 0, '#5E371F'); halo(c, 0, -30, 34, '124,196,255', .35); en(c, 0, -15, golpe(dg, .05), 1.08, 1.08, function () { tele(c, cancha(q)); }); });
+      // el pelao ve el partido sentado en el piso y en el gol salta con la camiseta puesta
+      en(c, cx + (amplio ? 50 : 38), -(gol ? Math.abs(Math.sin(dg * 7)) * 9 * (1 - seg(dg, 1.9, .4)) : 0) + (gol ? 0 : 5.6), 0, .8, .8, function () { persona(c, { pant: '#2B6BE0', camisa: '#FFD21F', piel: PIELES[1], sinSombrero: true, sentado: !gol, paso: .5, m1: gol ? [7, -13] : [6, 7], m2: gol ? [-7, -13] : [4, 8] }); });
       // la mecedora rueda sobre su arco: gira alrededor de un punto alto
       en(c, cx, 0, 0, s, s, function () { en(c, mece * 34, -46, mece, 1, 1, function () { c.translate(0, 46);
         c.strokeStyle = '#C98B4B'; c.lineWidth = 2; c.beginPath(); c.arc(0, -47, 46, PI * .5 - .5, PI * .5 + .52); c.stroke();
@@ -349,6 +361,7 @@ window.TEMPORADA = (function () {
         caja(c, -17, -28 - 9 * abre, 34, 12, 1, '#1F0B45'); [-5, 5].forEach(function (x) { ovalo(c, x, -29.5 - 3.4 * abre + (1 - abre) * 5, 3.4, 3.7 * (par ? .12 : 1), '#fff'); if (!par) bola(c, x + mirar * 1.5, -29.5 - 3.4 * abre + (1 - abre) * 5, 1.7, '#1F0B45'); });
       }
       caja(c, -18, -27, 36, 27, 1.5, k[0]); caja(c, 8, -27, 10, 27, 1.5, k[1]); caja(c, -3, -27, 6, 27, 0, k[2]);
+      caja(c, -15, -18, 30, 9, 1, '#FFF6E4'); c.fillStyle = '#3A1470'; c.font = '800 3.9px "Bricolage Grotesque",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Amigo secreto', 0, -13.3);
     }
     function tapa(c, k) { caja(c, -20, -7, 40, 7.5, 1.5, k[0]); caja(c, 10, -7, 10, 7.5, 1.5, k[1]); caja(c, -3, -7, 6, 7.5, 0, k[2]); lazo(c, 0, -7.5, 1.15, k[2], k[3]); }
     return function (c, t, toques) {
@@ -371,7 +384,7 @@ window.TEMPORADA = (function () {
           var a = Math.max(ab > .05 ? ab : 0, asoma), l = i ? 1 : -1; cajaR(c, b[1], Math.min(1, a), i ? -1 : 1, par);
           en(c, l * 22 * ab, -26 - 9 * Math.min(1, asoma) * (1 - ab) - 12 * ab, l * 1.15 * ab, 1, 1, function () { tapa(c, b[1]); });
         });
-        if (!manda && q > 5.3 && q < 7) for (var h = 0; h < 7; h++) { var e = q - 5.35 - h * .06; if (e > 0) { c.globalAlpha = lim(1.5 - e); corazon(c, b[0] + (h - 3) * 8 * sale(lim(e)), -46 - 34 * sale(lim(e / 1.3)) - (h % 3) * 5, 2.6 + (h % 2), h % 2 ? '#FFD21F' : '#FF8AC4'); c.globalAlpha = 1; } }
+        if (!manda && q > 5.3 && q < 7) for (var h = 0; h < 7; h++) { var e = q - 5.35 - h * .06; if (e > 0) { c.globalAlpha = lim(1.5 - e); if (h % 2) dulce(c, b[0] + (h - 3) * 10 * sale(lim(e)), -44 - 46 * e + 34 * e * e, .95, e * 5 + h, ['#FF4F7B', '#36C6C0', '#FF8A3D'][(h - 1) / 2]); else corazon(c, b[0] + (h - 3) * 8 * sale(lim(e)), -46 - 34 * sale(lim(e / 1.3)) - (h % 3) * 5, 2.6 + (h % 2), h % 2 ? '#FFD21F' : '#FF8AC4'); c.globalAlpha = 1; } }
       });
       toques.forEach(function (k) { var e = t - k.t; for (var i = 0; i < 6; i++) { c.globalAlpha = lim(1.2 - e); corazon(c, k.x + Math.cos(i) * 22 * sale(lim(e)), k.y - 26 * e + Math.sin(i * 2) * 12 * e, 3, i % 2 ? '#FFD21F' : '#FF8AC4'); } c.globalAlpha = 1; });
     };
@@ -422,7 +435,7 @@ window.TEMPORADA = (function () {
     [-2.4, -.8, .8, 2.4].forEach(function (d, i) { linea(c, [x + d * .45, y, x + d, y - 6.5 - (i % 2)], '#FFF6DC', 1.4); var f = Math.sin(t * 13 + i * 2 + k) * .5; ovalo(c, x + d + f * .4, y - 9.3 - (i % 2), 1, 2.1 + f * .4, '#FFB32E', f * .3); ovalo(c, x + d + f * .3, y - 8.9 - (i % 2), .5, 1.1, '#FFF6D0'); });
     caja(c, x - 1.9, y - 2.2, 3.8, 2.4, .8, '#E4131F');
   }
-  function fandanguera(c, t, k, col) {   // la pollera se abre y ondea con la vuelta
+  function fandanguera(c, t, k, col, sinVelas) {   // la pollera se abre y ondea con la vuelta
     var v = Math.sin(t * 3.1 + k), ab = 15 + 3.5 * Math.abs(v), i, m = [-12.5 - 2 * v, -17 + 3 * v];
     en(c, 0, -Math.abs(Math.sin(t * 6.2 + k)) * 1.4, v * .05, 1, 1, function () {
       function falda(y0, y1, a0, a1, cc) { c.fillStyle = cc; c.beginPath(); c.moveTo(-a0 + v, y0); c.lineTo(a0 + v, y0); c.lineTo(a1 + v * 2.5, y1); for (var j = 6; j >= 0; j--) { var p = j / 6; c.lineTo(mezcla(-a1, a1, p) + v * 2.5, y1 + Math.sin(p * 13 + t * 7 + k) * 1.1); } c.closePath(); c.fill(); }
@@ -431,7 +444,7 @@ window.TEMPORADA = (function () {
       linea(c, [-1, -28, -7, -23, m[0], m[1]], PIELES[1], 2.1); forma(c, [m[0] - 1, m[1] - 1, m[0] + 2, m[1], -ab * .5, -6, -ab - 2 + v * 2.5, -4], '#FFFFFF');
       linea(c, [0, -20, .3, -26], '#FFFFFF', 5.6); ovalo(c, .3, -28.4, 5.4, 2.3, col); ovalo(c, .3, -29, 4.6, 1.5, '#FFFFFF');
       linea(c, [.4, -30, .5, -32.5], PIELES[1], 2.4); bola(c, -.6, -35.8, 4.4, '#1D1210'); bola(c, .9, -35.1, 3.6, PIELES[1]); bola(c, 3, -35.5, .5, '#1D1712'); linea(c, [1.8, -33.4, 3.6, -33.8], '#C4122A', .9); cayena(c, -2.8, -38, 2.6, v * .2, 1);
-      linea(c, [1.4, -28, 7.5, -32, 9, -40], PIELES[1], 2.1); velas(c, 9.2, -40.5, t, k);
+      if (sinVelas) linea(c, [1.4, -28, 6.5, -23.5, 2.2, -25], PIELES[1], 2.1); else { linea(c, [1.4, -28, 7.5, -32, 9, -40], PIELES[1], 2.1); velas(c, 9.2, -40.5, t, k); }
     });
   }
   function musico(c, tipo, t, k) {   // de la cintura para arriba, detrás de la baranda
@@ -527,11 +540,228 @@ window.TEMPORADA = (function () {
     };
   }
 
+  /* ---------- NAVIDAD COLOMBIANA: la misma cuadra, con lo que pasa en cada fecha ---------- */
+  function bandera(c, x, y, w, h, t, k) {
+    [[0, .5, '#FFD21F'], [.5, .75, '#2B6BE0'], [.75, 1, '#E4131F']].forEach(function (f) { c.fillStyle = f[2]; c.beginPath(); for (var s = 0; s <= 8; s++) { var o = Math.sin(t * 5 - s * .8 + k) * s * h * .02; if (s) c.lineTo(x + w * s / 8, y + h * f[0] + o); else c.moveTo(x, y + h * f[0]); } for (s = 8; s >= 0; s--) c.lineTo(x + w * s / 8, y + h * f[1] + Math.sin(t * 5 - s * .8 + k) * s * h * .02); c.fill(); });
+  }
+  function nota(c, x, y, s, col) { linea(c, [x, y, x, y - 7 * s, x + 4 * s, y - 8.2 * s, x + 4 * s, y - 1.4 * s], col, 1 * s); ovalo(c, x - 1.1 * s, y, 1.7 * s, 1.2 * s, col, -.3); ovalo(c, x + 2.9 * s, y - 1.4 * s, 1.7 * s, 1.2 * s, col, -.3); }
+  function notas(c, t, x, y, n, col) { for (var i = 0; i < n; i++) { var e = (t * .38 + i / n) % 1; c.globalAlpha = Math.sin(PI * e); nota(c, x + (i % 2 ? 9 : -5) + Math.sin(e * 7 + i) * 4, y - e * 26, .9, col[i % col.length]); c.globalAlpha = 1; } }
+  // Los niños de la novena, con maraca y pandereta
+  function novena(c, t, x) {
+    [0, 1].forEach(function (k) { var g = Math.sin(t * 9 + k * 2), b = Math.abs(Math.sin(t * 4.5 + k)) * 2.2; en(c, x + k * 17, -b, 0, k ? -.6 : .6, .6, function () {
+      persona(c, { pant: k ? '#2B3F73' : '#7A4A2C', camisa: k ? '#FFD21F' : '#E4131F', piel: PIELES[k * 2], sinSombrero: true, m1: [10, -8 + g * 3], m2: [6, -1 - g * 2], paso: .4 });
+      forma(c, [-3.6, -38, 5, -39.2, -1.5, -47], k ? '#1FA57A' : '#E4131F'); linea(c, [-3.6, -38, 5.2, -39.2], '#fff', 2); bola(c, -1.5, -47, 1.6, '#fff');
+      if (k) { ovalo(c, 11, -37 + g * 3, 5, 5, '#C98B4B'); ovalo(c, 11, -37 + g * 3, 3.8, 3.8, '#FFF6E4'); for (var i = 0; i < 6; i++) bola(c, 11 + Math.cos(i * DPI / 6) * 4.5, -37 + g * 3 + Math.sin(i * DPI / 6) * 4.5, .9, '#FFD45A'); }
+      else { linea(c, [10, -36 + g * 3, 12, -41 + g * 3], '#7A4A2C', 1.4); ovalo(c, 13, -44.5 + g * 3, 3.6, 4.4, '#1FA57A', .4); linea(c, [10, -45.5 + g * 3, 16, -43.6 + g * 3], '#FFD21F', 1.1); }
+    }); });
+    notas(c, t, x + 8, -30, 3, ['#FFD45A', '#FF8ACB', '#74B8FF']);
+  }
+  function navidadNovena(W) { return navidad(W, function (c, q, para, frente, t) { if (!frente) novena(c, t, W * (W < 300 ? .06 : .09)); }); }
+
+  // NOCHE DE VELITAS (7 de diciembre): la familia prende la hilera de velas del andén, una por una
+  function velitas(W) {
+    var n = Math.floor((W - 12) / 11), V = 5.5, prende = function (i) { return 1.1 + i / n * V; };
+    return navidad(W, function (c, q, para, frente, t) {
+      if (!frente) return;
+      var fin = seg(t, 1.1 + V, .8), lx = Math.min(W * .86, mezcla(4, W * .86, seg(t, 1.1, V))), i;
+      // niño que corre con el farol y mamá que va prendiendo
+      var p = (t * .11) % 2, ida = p < 1, fx = mezcla(W * .1, W * .72, vaiven(ida ? p : 2 - p));
+      en(c, fx, -6 - Math.abs(Math.sin(t * 8)) * 1.4, 0, ida ? .62 : -.62, .62, function () { persona(c, { pant: '#2B3F73', camisa: '#FFD21F', piel: PIELES[2], sinSombrero: true, paso: t * 8, m1: [11, -9] }); var o = Math.sin(t * 5) * .14; en(c, 11, -37, o, 1, 1, function () { linea(c, [0, 0, 0, 5], '#F4EBD2', .8); caja(c, -5, 5, 10, 13, 1.4, '#FF8ACB'); caja(c, -5, 5, 10, 2, .8, '#fff'); forma(c, [-1.8, 16, 0, 8.5, 1.8, 16], '#FFF6D0'); }); });
+      halo(c, fx + (ida ? 7 : -7), -20, 20, '255,170,120', .7);
+      en(c, lx - 9, -4, 0, .84, .84, function () { var g = 1 - fin; persona(c, { pant: '#7A1F5C', camisa: '#1FA57A', piel: PIELES[0], sinSombrero: true, hinca: .34 * g, m1: [9 + g * 3, mezcla(-10, 13, g)], m2: [-5, 7] }); caja(c, -4.4, -20, 8.6, 14, 3, '#7A1F5C'); });
+      en(c, W * .93, -4, 0, -.86, .86, function () { persona(c, { pant: '#39424F', camisa: '#F4F5FA', piel: PIELES[1], m1: [9, -11], m2: [6, 4] }); velas(c, 9.5, -40, t, 3); });
+      caja(c, 0, -3.2, W, 3.2, 0, '#6B4A2E'); caja(c, 0, -3.2, W, .8, 0, '#A87B4E');
+      for (i = 0; i < n; i++) { var x = 8 + i * 11, on = lim((t - prende(i)) * 4), h = 7 + (i * 5 % 3) * 1.4, f = Math.sin(t * 12 + i * 2.3) * .5, L = LUCES[i % 5];
+        caja(c, x - 1.3, -3 - h, 2.6, h, .6, ['#FFF6DC', '#FFB3C8', '#FFE27A', '#BFE3FF', '#C6F0D2'][i % 5]); if (on) { halo(c, x, -5.5 - h, 13, i % 3 ? '255,190,80' : L[0], on * (.62 + .16 * f)); ovalo(c, x + f * .5, -5.6 - h, 1.25 * on, (2.9 + f * .4) * on, '#FFB32E', f * .3); ovalo(c, x + f * .3, -5 - h, .6 * on, 1.4 * on, '#FFF6D0'); } }
+    }, true);
+  }
+
+  // FIN DE AÑO (25 al 31): el muñeco de Año Viejo en su silla y el que le da la vuelta a la manzana con la maleta
+  function anoViejo(c, t) {
+    linea(c, [-11, 0, -11, -36], '#A96B34', 2.4); linea(c, [9, 0, 9, -15], '#A96B34', 2.4); caja(c, -13, -17.5, 24, 3, 1, '#C98B4B');
+    en(c, 0, 0, Math.sin(t * 1.3) * .035, 1, 1, function () {
+      linea(c, [-4, -19, 9, -19, 11, -3], '#3E5C9A', 6.4); linea(c, [-5, -19, 5, -17.5, 6, -2], '#34508A', 6.4); caja(c, 8, -4, 8, 4, 1.8, '#3A2418'); caja(c, 3, -3, 8, 4, 1.8, '#2A1810');
+      linea(c, [-5, -21, -6, -34], '#D9483B', 13); [[-9, -30], [-3, -26], [-8, -23]].forEach(function (p) { caja(c, p[0], p[1], 3.6, 3.6, .4, '#F0B24A'); }); linea(c, [-9, -34, -14, -26, -9, -20], '#D9483B', 4.6); linea(c, [-2, -34, 5, -28, 9, -22], '#D9483B', 4.6);
+      [[-9, -20], [9, -22], [6, -4]].forEach(function (p) { for (var i = 0; i < 4; i++) linea(c, [p[0], p[1], p[0] - 2 + i * 1.5, p[1] + 3.4], '#F0D27A', .8); });
+      bola(c, -5, -43, 6.6, '#E9C79A'); [-7.4, -2].forEach(function (x) { bola(c, x, -43.6, 1.7, '#3A2418'); bola(c, x - .5, -44, .4, '#E9C79A'); bola(c, x + .5, -43.2, .4, '#E9C79A'); }); linea(c, [-8.4, -39.6, -4.5, -38.2, -1, -39.8], '#A8302A', 1.2); linea(c, [-7.5, -40.6, -5, -41.3, -2.4, -40.6], '#7A7A80', 1.4);
+      vueltiao(c, -5.2, -47.6, .82, -.12);
+      caja(c, -13, -31.5, 21, 10, 1, '#FFF6DC'); c.fillStyle = '#3A2418'; c.font = '800 5px "Bricolage Grotesque",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Año', -2.5, -28.8); c.fillText('Viejo', -2.5, -24.2);
+    });
+  }
+  function cohete(c, t, W) {   // luces de medianoche, arriba de la guirnalda
+    for (var k = 0; k < 3; k++) { var T = t / 2.7 + k / 3, v = Math.floor(T), e = T - v, x = W * (.08 + .84 * azar(v * 3 + k * 7 + 1)), y = -66 - 16 * azar(v + k * 5), L = LUCES[(v + k) % 5], i;
+      if (e < .22) linea(c, [x, mezcla(-34, y, e / .22) + 6, x, mezcla(-34, y, e / .22)], '#FFE9A8', 1); else for (i = 0; i < 14; i++) { var a = i * DPI / 14, r = 15 * sale(seg(e, .22, .5)) * (i % 2 ? 1 : .6), al = 1 - seg(e, .5, .45); c.globalAlpha = al; bola(c, x + Math.cos(a) * r, y + Math.sin(a) * r + e * e * 5, .8, L[1]); halo(c, x + Math.cos(a) * r, y + Math.sin(a) * r + e * e * 5, 4, L[0], al * .9); } c.globalAlpha = 1; }
+  }
+  function finDeAno(W) {
+    var dx = W < 300 ? W - 27 : W * .8;
+    return navidad(W, function (c, q, para, frente, t) {
+      if (!frente) { cohete(c, t, W); en(c, dx, 0, 0, .92, .92, function () { anoViejo(c, t); }); return; }
+      var p = ((t + 1.4) % 7.2) / 4.4; if (p < 1) en(c, mezcla(-24, W + 24, p), -Math.abs(Math.sin(t * 9)) * 2, .06, .88, .88, function () {
+        en(c, -9, -21, Math.sin(t * 9) * .2, 1, 1, function () { caja(c, -8, 0, 15, 11.5, 1.6, '#1FA57A'); caja(c, -8, 2.2, 15, 1.4, 0, '#FFD21F'); caja(c, -8, 7.6, 15, 1.4, 0, '#FFD21F'); linea(c, [-3, 0, -3, -2.6, 2, -2.6, 2, 0], '#0F5A44', 1.2); });
+        persona(c, { pant: '#F4F5FA', camisa: '#FFD21F', piel: PIELES[0], m1: [8, -8 + Math.sin(t * 9) * 3], m2: [-8.5, 5], paso: t * 9 });
+      });
+    });
+  }
+
+  // REYES (1 al 6 de enero): Melchor, Gaspar y Baltasar llegan en burro, como se anda en la sabana
+  function burro(c, paso, anda) {
+    var G = '#8D8A8C', O = '#6F6B70';
+    [[-11, 2.2, O], [9, .2, O], [-13, 0, G], [11, 2.6, G]].forEach(function (p) { var a = Math.sin(paso + p[1]) * .4 * anda; en(c, p[0], -13, a, 1, 1, function () { linea(c, [0, -2, 0, 6, Math.max(0, Math.cos(paso + p[1])) * -2.5 * anda, 11.4], p[2], 3.2); caja(c, -1.8, 11, 3.6, 2, .5, '#3A3436'); }); });
+    linea(c, [-16, -20, -20, -14, -19, -9], O, 1.4); ovalo(c, -19, -8, 1.3, 2.6, '#3A3436');
+    ovalo(c, -1, -18, 16, 7, G); ovalo(c, -1, -14.6, 13, 3.4, '#B9B5B6');
+    linea(c, [11, -21, 18, -31], G, 7.6); linea(c, [8, -25, 15.4, -35], '#3A3436', 1.8);
+    en(c, 19, -33, .5 + Math.sin(paso) * .05 * anda, 1, 1, function () { ovalo(c, -2.6, -7, 1.7, 5.6, O, -.5); ovalo(c, .8, -7.6, 1.9, 6, G, -.15); ovalo(c, .8, -7.2, 1, 4.4, '#D8B7AC', -.15); ovalo(c, 3.6, .4, 7, 3.9, G); ovalo(c, 9, .8, 3, 3, '#D9D4D2'); bola(c, 10.8, -.2, .6, '#3A3436'); bola(c, 2.6, -1.2, 1, '#1D1712'); });
+  }
+  var REYES = [['#E4131F', '#FFD21F', 0, '#EDEDED'], ['#1FA57A', '#F4F5FA', 2, '#8A5232'], ['#6D3BD1', '#FF8A3D', 3, '']];
+  function reyes(W) {
+    var CICLO = 15, sep = W < 300 ? 56 : 72, s = W < 300 ? .82 : .9;
+    return navidad(W, function (c, qq, para, frente, t) {
+      if (!frente) return;
+      var q = t % CICLO, medio = W / 2, x = mezcla(-sep - 40, medio, sale(seg(q, .2, 5))) + (W * .5 + sep + 60) * Math.pow(seg(q, 10, 4.4), 1.6), anda = q < 4.4 || q > 10 ? 1 : 0, paso = anda ? t * 7 : 0;
+      var ex = mezcla(20, W * .72, sale(seg(t, 0, 6))) + Math.sin(t * .5) * 5, ey = -86; // la estrella que los guía
+      for (var i = 0; i < 7; i++) { c.globalAlpha = .5 - i * .06; linea(c, [ex - 5 - i * 5, ey + i * .8, ex - 10 - i * 5, ey + .8 + i * .8], '#FFE9A8', 2.2 - i * .28); } c.globalAlpha = 1; halo(c, ex, ey, 22, '255,226,140', .8 + .15 * Math.sin(t * 6));
+      en(c, ex, ey, t * .3, 1, 1, function () { c.fillStyle = '#FFF3C4'; c.beginPath(); for (var k = 0; k < 10; k++) { var r = k % 2 ? 2.4 : 6; c.lineTo(Math.cos(k * PI / 5) * r, Math.sin(k * PI / 5) * r); } c.fill(); });
+      REYES.forEach(function (r, k) {
+        var saluda = anda ? 0 : Math.max(0, Math.sin(PI * seg(q, 5 + k * .7, 2.6)));
+        en(c, x + (1 - k) * sep, -Math.abs(Math.sin(paso + k)) * 1.1, 0, s, s, function () {
+          burro(c, paso + k * 2, anda);
+          caja(c, -18, -27, 14, 3, 1, '#7A4A2C'); en(c, -11, -26 - golpe(q - 5 - k * .7, 3), Math.sin(paso + k) * .03, .56, .56, CARGAS[k]);
+          c.fillStyle = r[0]; c.beginPath(); c.moveTo(.5, -45); c.quadraticCurveTo(-7, -34, -5.5, -20); c.lineTo(8, -20); c.quadraticCurveTo(8, -36, 4.5, -45); c.fill(); linea(c, [4, -22, 7.5, -13], r[0], 4.4); caja(c, 6, -13, 5.4, 2.4, 1, '#3A2418'); linea(c, [-5.5, -20.4, 8, -20.4], '#FFF6E4', 1.6);
+          linea(c, [3, -40, 10, mezcla(-33, -44, saluda), mezcla(13, 12, saluda), mezcla(-31, -54, saluda) + Math.sin(t * 10) * saluda], r[1], 3.4); bola(c, mezcla(13, 12, saluda), mezcla(-31, -54, saluda) + Math.sin(t * 10) * saluda, 1.7, PIELES[r[2]]);
+          bola(c, 3, -49, 4.4, PIELES[r[2]]); if (r[3]) { c.fillStyle = r[3]; c.beginPath(); c.moveTo(-1, -48.6); c.quadraticCurveTo(2, -40, 5.5, -42.5); c.quadraticCurveTo(8.4, -45, 7, -48); c.quadraticCurveTo(4, -46, -1, -48.6); c.fill(); } bola(c, 5.4, -50, .6, '#1D1712');
+          forma(c, [-1.8, -52, -2.6, -59, .4, -55.4, 3, -60.5, 5.4, -55.4, 8.4, -59, 7.6, -52], '#FFCB3D'); caja(c, -1.9, -53, 9.6, 1.8, .5, '#D9940F'); bola(c, 3, -60.6, 1, '#FF5A5A');
+        });
+      });
+    }, true);
+  }
+
+  /* ---------- Piezas que comparten las fiestas ---------- */
+  function banderines(c, W, y, t, cols) { var n = Math.round(W / 9), i; linea(c, [0, y, W, y], 'rgba(255,255,255,.35)', .7); for (i = 0; i < n; i++) { var x = (i + .5) * W / n; forma(c, [x - 3.4, y, x + 3.4, y, x + Math.sin(t * 4 + i * .8) * 1.1, y + 7], cols[i % cols.length]); } }
+  function papelillo(c, W, t, n, cols) { for (var i = 0; i < n; i++) { var e = (t * (.16 + azar(i) * .1) + azar(i + 50)) % 1, x = azar(i + 9) * W + Math.sin(t * 1.6 + i) * 6; en(c, x, -96 + e * 96, t * 3 + i, 1, Math.cos(t * 6 + i), function () { caja(c, -1.5, -1, 3, 2, .3, cols[i % cols.length]); }); } }
+  var TRICOLOR = ['#FFD21F', '#2B6BE0', '#E4131F'];
+  function dulce(c, x, y, s, g, col) { en(c, x, y, g, s, s, function () { forma(c, [-3, 0, -7, -2.8, -7, 2.8], col); forma(c, [3, 0, 7, -2.8, 7, 2.8], col); bola(c, 0, 0, 3.8, col); linea(c, [-1.8, 2.6, 1.8, -2.6], 'rgba(255,255,255,.75)', 1.2); }); }
+
+  /* ---------- DÍA DE LA MADRE: serenata con acordeón, caja y guacharaca en la puerta de la casa; mamá sale a oírla entre cayenas ---------- */
+  function conjunto(c, x, sep, t, s) {   // vallenato: guacharaca, caja y acordeón
+    var g = Math.sin(t * 9), f = (Math.sin(t * 3.2) + 1) / 2, base = { pant: '#F4F5FA', camisa: '#F4F5FA', panuelo: '#E4131F' };
+    function uno(k, o, extra) { en(c, x + k * sep, 0, Math.sin(t * 3.2 + k) * .035, s, s, function () { persona(c, { pant: base.pant, camisa: base.camisa, panuelo: base.panuelo, piel: PIELES[k], m1: o[0], m2: o[1], sentado: false, paso: .35 + Math.sin(t * 3.2 + k) * .2 }); extra(); }); }
+    uno(0, [[11, 3], [6, 9 + g * 1.4]], function () { en(c, 11, -24, .7, 1, 1, function () { caja(c, -1.7, -9, 3.4, 18, 1.7, '#C98B4B'); for (var i = 0; i < 7; i++) linea(c, [-1.7, -7 + i * 2.2, 1.7, -7 + i * 2.2], '#7A4A2C', .6); }); linea(c, [6, -19 + g * 1.4, 13.5, -21 + g * 1.4], '#C9D1DB', 1.2); });
+    uno(1, [[8, 8 + Math.max(0, g) * 2.4], [3, 8 + Math.max(0, -g) * 2.4]], function () { forma(c, [.5, -18.5, 12, -18.5, 9.4, -4, 3, -4], '#B5472F'); ovalo(c, 6.2, -18.5, 5.8, 2, '#FFF6E4'); linea(c, [2, -14, 10.6, -14], '#FFD21F', 1); });
+    uno(2, [[12 + f * 5, 3], [2, 4]], function () { var a = 7 + f * 6; caja(c, 0, -31, 4.6, 14, 1, '#C4122A'); for (var i = 0; i < 6; i++) caja(c, 4.6 + i * a / 6, -30.4 + (i % 2) * .8, a / 6 + .3, 12.6 - (i % 2) * 1.6, 0, i % 2 ? '#FFF6E4' : '#2B3F73'); caja(c, 4.6 + a, -31, 5, 14, 1, '#C4122A'); for (i = 0; i < 4; i++) bola(c, 7.2 + a, -28.6 + i * 3.2, .8, '#fff'); });
+  }
+  function madreSerenata(W) {
+    var chico = W < 300, hx = W * (chico ? .71 : .74), sep = chico ? 25 : 32, mx = hx - (chico ? 50 : 62) - sep * 2, xs = [], x;
+    for (x = 15; x < mx - 24; x += 46) xs.push(x); xs.push(hx + (chico ? 41 : 47)); for (x = hx + 96; x < W - 8; x += 48) xs.push(x);
+    var flores = madre(W, xs);
+    return function (c, t, toques) {
+      // casa de colores con terraza
+      var w = 58, i; caja(c, hx - w / 2, -56, w, 56, 0, '#F2B134'); caja(c, hx - w / 2, -11, w, 11, 0, '#1E8F86'); forma(c, [hx - w / 2 - 6, -54, hx, -80, hx + w / 2 + 6, -54], '#B5472F'); linea(c, [hx - w / 2 - 6, -54, hx + w / 2 + 6, -54], '#8A3220', 2);
+      var ab = vaiven(seg(t, 1.4, .8)); caja(c, hx - 25.5, -44, 21, 44, 1, '#FFF6E4'); caja(c, hx - 24, -42.5, 18, 42.5, 0, ab > .1 ? '#FFDC8C' : '#6B3318'); if (ab > .1) halo(c, hx - 15, -22, 34, '255,214,130', .5 * ab); caja(c, hx - 24, -42.5, 18 * (1 - ab * .82), 42.5, 0, '#8A4A22'); bola(c, hx - 24 + 15.5 * (1 - ab * .82), -20, .9, '#FFD21F');
+      caja(c, hx + 4, -41, 19, 18, 1, '#FFF6E4'); caja(c, hx + 5.5, -39.5, 16, 15, 0, '#8FD6F0'); for (i = 0; i < 4; i++) linea(c, [hx + 8 + i * 3.8, -39.5, hx + 8 + i * 3.8, -24.5], '#FFF6E4', 1); linea(c, [hx + 5.5, -32, hx + 21.5, -32], '#FFF6E4', 1); caja(c, hx + 3, -23.5, 21, 3, .8, '#8A3220'); for (i = 0; i < 4; i++) cayena(c, hx + 6 + i * 5, -25, 2.5, Math.sin(t + i) * .2, 1);
+      flores(c, t, toques);
+      var sale1 = sale(seg(t, 1.9, 1.3)); if (sale1 > .02) en(c, hx - 15 - sale1 * 4, 0, 0, -.94, .94, function () { c.globalAlpha = lim(sale1 * 3); fandanguera(c, t * .55, 1, '#E23B6E', true); c.globalAlpha = 1; });
+      conjunto(c, mx, sep, t, .96); notas(c, t, mx + sep * 2 + 10, -42, 4, ['#FFD21F', '#FFB3D1', '#FFFFFF']);
+      for (i = 0; i < 3; i++) { var e = (t * .3 + i / 3) % 1; if (t > 3) { c.globalAlpha = Math.sin(PI * e); corazon(c, hx - 24 + Math.sin(e * 6 + i * 2) * 5, -46 - e * 30, 2.4, '#FF6F91'); c.globalAlpha = 1; } }
+    };
+  }
+
+  /* ---------- BLACK DAYS: el picó costeño, con su pintura de neón ---------- */
+  function pico(c, t, on, tubo) {
+    var AM = '255,210,31', CY = '70,220,255', RO = '255,70,110', VE = '90,255,160', NA = '255,140,40', b = Math.pow(Math.max(0, Math.sin(t * 6.4)), 3), i;
+    caja(c, -47, -72, 94, 69, 3, '#0B0C24'); caja(c, -40, -3, 7, 3, 0, '#2A2D55'); caja(c, 33, -3, 7, 3, 0, '#2A2D55');
+    [-25, 25].forEach(function (x) { bola(c, x, -24, 17.6, '#1A1D44'); bola(c, x, -24, 14.6 + b * .9, '#07081A'); bola(c, x, -24, 5.4 + b * 1.3, '#23275C'); tubo(c, [[x, -24, 17]], x < 0 ? RO : CY, on); tubo(c, [[x, -24, 9.5 + b * 2.4]], x < 0 ? AM : VE, on * (.35 + b * .65), 1.2); });
+    tubo(c, [[-45, -5, -45, -70, 45, -70, 45, -5, -45, -5]], VE, on, 1.5);
+    // rayos pintados entre los bafles y ecualizador
+    for (i = 0; i < 5; i++) { var h = 4 + 15 * Math.abs(Math.sin(t * (5 + i) + i * 1.7)); tubo(c, [[-6 + i * 3, -8, -6 + i * 3, -8 - h]], [RO, NA, AM, VE, CY][i], on * .9, 1.5); }
+    c.save(); c.font = '800 13px "Bricolage Grotesque",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    [['rgba(' + RO + ',' + .22 * on + ')', 6], ['rgba(' + RO + ',' + (.25 + .75 * on) + ')', 2.6]].forEach(function (p) { c.strokeStyle = p[0]; c.lineWidth = p[1]; c.strokeText('EL METÁLICO', 0, -56); }); c.fillStyle = on > .5 ? '#FFF3B8' : '#5B5F88'; c.fillText('EL METÁLICO', 0, -56); c.restore();
+    for (i = 0; i < 13; i++) { var p = (Math.floor(t * 5) + i) % 3 === 0; bola(c, -42 + i * 7, -76, 1.5, p && on > .5 ? '#FFD21F' : '#4A4F86'); if (p) halo(c, -42 + i * 7, -76, 6, AM, on * .8); }
+  }
+
+  /* ---------- CARNAVAL: marimondas, cumbiambera y congo desfilan entre papelillo; la lavadora va de reina en la carroza ---------- */
+  function marimonda(c, t, k, ca, cp, cc) {
+    var g = Math.sin(t * 6.2 + k), b = Math.abs(g) * 3;
+    en(c, 0, -b, g * .1, 1, 1, function () {
+      linea(c, [-1, -17, -5 - g * 3, -8, -3 - g * 5, b - .8], cp, 5); linea(c, [1, -17, 6 - g * 3, -9, 6 - g * 5, b - .8 - Math.max(0, g) * 4], cp, 5);
+      linea(c, [-2, -28, -10, -27 - g * 5, -13, -35 - g * 6], ca, 4.4); linea(c, [2, -28, 10, -27 + g * 5, 14, -34 + g * 6], ca, 4.4); bola(c, -13, -36 - g * 6, 2.2, '#FFFFFF'); bola(c, 14, -35 + g * 6, 2.2, '#FFFFFF');
+      linea(c, [0, -19, 0, -27], ca, 10.5); [[-3, -20], [3, -24], [-2, -28]].forEach(function (p) { bola(c, p[0], p[1], 1.1, cc); }); forma(c, [-1.6, -30, 1.6, -30, 3.4 + g * 3, -15, .4 + g * 3, -12, -2.4 + g * 3, -15], cc);
+      // capucha: orejas grandes, ojos de aro y la trompa larga que se mece
+      ovalo(c, -9, -40, 5.4, 6.6, cc, -.2); ovalo(c, 9, -40, 5.4, 6.6, cc, .2); ovalo(c, -9, -40, 3.3, 4.4, '#FFFFFF', -.2); ovalo(c, 9, -40, 3.3, 4.4, '#FFFFFF', .2); ovalo(c, 0, -40, 7, 8, ca);
+      [-3, 3].forEach(function (x) { bola(c, x, -42, 3, '#FFFFFF'); bola(c, x, -42, 1.7, '#1D1712'); }); c.strokeStyle = '#FFFFFF'; c.lineWidth = 1.5; c.beginPath(); c.ellipse(0, -34.8, 3, 1.4, 0, 0, DPI); c.stroke();
+      c.strokeStyle = cc; c.lineWidth = 4; c.beginPath(); c.moveTo(0, -39); c.quadraticCurveTo(1 + g * 4, -31, g * 9, -26); c.stroke(); bola(c, g * 9, -25.6, 2.3, cc);
+    });
+  }
+  function congo(c, t, k) {
+    var g = Math.sin(t * 6.2 + k), i; en(c, 0, -Math.abs(g) * 1.8, g * .05, 1, 1, function () {
+      forma(c, [-3, -31, -14 - g * 2, -5, 5, -5, 4, -31], '#1FA57A'); linea(c, [-13.4 - g * 2, -5.6, 5, -5.6], '#FFD21F', 1.8); for (i = 0; i < 4; i++) cayena(c, -6 + (i % 2) * 5 - (i > 1 ? 3 : 0), -24 + i * 5, 2.2, i, 1);
+      persona(c, { pant: '#E4131F', camisa: '#FFD21F', piel: '#F2D7C0', sinSombrero: true, paso: t * 6.2 + k, m1: [12, -4 - g * 3], m2: [-7, 3] }); linea(c, [12, -40 - g * 3, 13, -20 - g * 3], '#C98B4B', 2.6); forma(c, [-2, -29, 5, -29, 1.4, -18], '#2B6BE0');
+      caja(c, -1.2, -37.6, 7.6, 2.8, 1.2, '#14163A'); caja(c, -4.4, -52, 11, 13.4, 3, '#E4131F'); [[-3, -42], [2, -43], [6, -42], [-3, -47], [2, -48], [6, -47], [-1, -53], [4, -53]].forEach(function (p, j) { bola(c, p[0], p[1], 2.6, ['#FFD21F', '#FF8AC4', '#FFFFFF', '#36C6C0'][j % 4]); bola(c, p[0], p[1], 1, '#E4131F'); });
+      for (i = 0; i < 4; i++) linea(c, [-3, -44, -10 - i, -34 + i * 6 + g, -11 - i * 1.4 - g * 2, -16], TRICOLOR[i % 3], 1.5);
+    });
+  }
+  function carnaval(W) {
+    var F = [['m', 34], ['f', 38], ['g', 38], ['r', 66], ['m2', 46], ['f2', 38], ['m3', 36]], L = 0, pos = F.map(function (f) { var x = L + f[1] / 2; L += f[1]; return x; }), copias = Math.ceil((W + 80) / L) + 1, MUROS = ['#7E2F63', '#8A4A1F', '#1F6A70', '#5E4A9A', '#94702A'], casas = [], x = -6, i = 0;
+    while (x < W) { var w = 36 + azar(i + 21) * 16; casas.push([x, w, 48 + azar(i + 5) * 16, MUROS[i % 5]]); x += w; i++; }
+    return function (c, t, toques) {
+      casas.forEach(function (h, i) { caja(c, h[0], -h[2], h[1], h[2], 0, h[3]); caja(c, h[0], -h[2], h[1], 3, 0, 'rgba(255,255,255,.22)'); caja(c, h[0], -26, h[1], 1.6, 0, 'rgba(0,0,0,.28)'); [.28, .72].forEach(function (p) { var vx = h[0] + h[1] * p; caja(c, vx - 5, -h[2] + 9, 10, 13, 5, '#FFD98A'); caja(c, vx - 6.5, -h[2] + 21, 13, 3, 0, 'rgba(20,0,30,.55)'); if ((i + (p > .5)) % 2) { var s = Math.abs(Math.sin(t * 5 + i)) * 1.6; caja(c, vx - 2.8, -h[2] + 15.4 - s, 5.6, 6, 2, CAMISAS[(i * 2 + 1) % 7]); bola(c, vx, -h[2] + 13 - s, 2.3, PIELES[i % 4]); } }); });
+      banderines(c, W, -82, t, ['#FFD21F', '#FF4F9A', '#36C6C0', '#FF8A3D', '#B9F04A']); caja(c, 0, -3, W, 3, 0, '#2A0A2E');
+      for (var v = -1; v < copias; v++) F.forEach(function (f, j) {
+        var x = v * L + pos[j] + (t * 13) % L; if (x < -45 || x > W + 45) return; var k = j * 1.3;
+        en(c, x, -1.5, 0, 1.06, 1.06, function () {
+          if (f[0] === 'm') marimonda(c, t, k, '#FF4F9A', '#36C6C0', '#FFD21F'); if (f[0] === 'm2') marimonda(c, t, k, '#36C6C0', '#FF8A3D', '#E4131F'); if (f[0] === 'm3') marimonda(c, t, k, '#B9F04A', '#8B4DE8', '#FF4F9A');
+          if (f[0] === 'f') fandanguera(c, t, k, '#E4131F'); if (f[0] === 'f2') fandanguera(c, t, k, '#8B4DE8'); if (f[0] === 'g') congo(c, t, k);
+          if (f[0] === 'r') { caja(c, -29, -16, 58, 12, 2, '#FFD21F'); for (var i = 0; i < 6; i++) { c.fillStyle = i % 2 ? '#FF4F9A' : '#8B4DE8'; c.beginPath(); c.arc(-24 + i * 9.6, -15, 4.8, 0, PI); c.fill(); } bola(c, -18, -4, 4, '#14163A'); bola(c, 18, -4, 4, '#14163A'); bola(c, -18, -4, 1.6, '#C9D1DB'); bola(c, 18, -4, 1.6, '#C9D1DB');
+            for (i = -4; i <= 4; i++) { var a = i * .33; ovalo(c, Math.sin(a) * 23, -32 - Math.cos(a) * 21, 4, 11, ['#FF4F9A', '#36C6C0', '#FFD21F'][(i + 6) % 3], a); }
+            en(c, 0, -16 - Math.abs(Math.sin(t * 6.2)) * 1.5, Math.sin(t * 3.1) * .05, 1.12, 1.12, function () { lavadora(c, t * 4); forma(c, [-8, -25, -9, -33, -4, -28.6, 0, -35, 4, -28.6, 9, -33, 8, -25], '#FFCB3D'); bola(c, 0, -35, 1.3, '#E4131F'); caja(c, -11, -17.6, 22, 1.8, 0, '#E4131F'); }); }
+        });
+      });
+      papelillo(c, W, t, Math.round(W / 6), ['#FFD21F', '#FF4F9A', '#36C6C0', '#FFFFFF', '#FF8A3D']);
+      toques.forEach(function (k) { var e = t - k.t; for (var i = 0; i < 16; i++) { c.globalAlpha = lim(1.5 - e); en(c, k.x + (azar(i) - .5) * 90 * e, k.y - (50 + azar(i + 8) * 40) * e + 75 * e * e, e * 8 + i, 1, Math.cos(e * 9 + i), function () { caja(c, -1.8, -1.2, 3.6, 2.4, .3, ['#FFD21F', '#FF4F9A', '#36C6C0', '#FFFFFF'][i % 4]); }); } c.globalAlpha = 1; });
+    };
+  }
+
+  /* ---------- FIESTAS PATRIAS (20 de julio): la chiva, cargada de trasteo y con la bandera al viento ---------- */
+  function patria(W) {
+    var s = W < 300 ? 1.06 : 1, cx = W * .5;
+    function chiva(c, t) {
+      var b = Math.sin(t * 13) * .5, i; ovalo(c, 0, -.6, 70, 2, 'rgba(0,0,0,.35)');
+      en(c, 0, b, 0, 1, 1, function () {
+        // carga en el capacete
+        en(c, -44, -55, Math.sin(t * 6) * .02, .74, .74, function () { nevera(c); caja(c, -9.4, -22, 18.8, 1.6, 0, '#C98B4B'); }); en(c, -24, -55, 0, .74, .74, function () { lavadora(c, t * 3); }); en(c, 0, -55, 0, .7, .7, function () { tele(c); }); en(c, 20, -55, 0, .62, .62, function () { ventilador(c, t * 13, .8); });
+        for (i = 0; i < 6; i++) ovalo(c, 32 + i * 2.6, -58.5 - (i % 3) * 2, 1.7, 5, i % 2 ? '#8CC63F' : '#6FA82E', -.5 + i * .16); linea(c, [42, -55, 42, -84], '#C9D1DB', 1.2); bandera(c, 42.6, -84, 24, 15, -t, 2);
+        caja(c, -58, -56, 108, 3.4, 1.4, '#E4131F'); linea(c, [-56, -60.5, 29, -60.5], '#FFD21F', 1); for (i = 0; i < 6; i++) linea(c, [-56 + i * 17, -60.5, -56 + i * 17, -56], '#FFD21F', 1);
+        // carrocería de madera pintada, sin ventanas: se ven los pasajeros
+        caja(c, -58, -53, 104, 34, 0, '#3A1D10'); for (i = 0; i < 5; i++) { var x = -48 + i * 19, sa = Math.abs(Math.sin(t * 6.5 + i)) * 1.2; caja(c, x - 4, -35 - sa, 8, 12, 2.6, CAMISAS[(i * 3 + 1) % 7]); bola(c, x, -39 - sa, 3.5, PIELES[i % 4]); if (i % 2 === 0) vueltiao(c, x, -41.4 - sa, .52, 0); else { c.fillStyle = '#1D1210'; c.beginPath(); c.arc(x - .3, -39.6 - sa, 3.7, PI, DPI); c.fill(); } }
+        for (i = 0; i < 7; i++) caja(c, -59 + i * 18.6, -53, 2.6, 30, 0, TRICOLOR[i % 3]);
+        caja(c, -60, -27, 110, 19, 2, '#E4131F'); caja(c, -60, -27, 110, 3, 1, '#FFD21F'); caja(c, -60, -11.4, 110, 3, 1, '#2B6BE0');
+        for (i = 0; i < 5; i++) { var rx = -49 + i * 19.5; en(c, rx, -17.8, PI / 4, 1, 1, function () { caja(c, -4.2, -4.2, 8.4, 8.4, .6, ['#FFD21F', '#1FA57A', '#FFFFFF', '#2B6BE0', '#FF8A3D'][i]); caja(c, -2.2, -2.2, 4.4, 4.4, .4, ['#2B6BE0', '#FFD21F', '#E4131F', '#FFFFFF', '#1FA57A'][i]); }); if (i < 4) bola(c, rx + 9.7, -17.8, 1.5, '#FFD21F'); }
+        // trompa y parabrisas
+        forma(c, [46, -53, 53, -53, 57, -29, 46, -29], '#BFE3FF'); linea(c, [46, -53, 53, -53, 57, -29], '#E4131F', 2); c.fillStyle = '#FFD21F'; c.beginPath(); c.moveTo(50, -29); c.lineTo(68, -28); c.quadraticCurveTo(74, -26, 74, -18); c.lineTo(74, -8); c.lineTo(50, -8); c.fill(); for (i = 0; i < 4; i++) linea(c, [72.4, -23 + i * 3.6, 66, -23 + i * 3.6], '#B8860B', 1); caja(c, 50, -11.4, 25, 3, 1, '#2B6BE0'); bola(c, 73, -21, 2.6, '#FFF6D0'); halo(c, 77, -21, 13, '255,236,160', .6); caja(c, 71, -9, 7, 3, 1, '#C9D1DB');
+        bandera(c, 58, -31, 11, 7, -t, 1); linea(c, [58, -24, 58, -32], '#C9D1DB', .8);
+      });
+      [-38, 58].forEach(function (x) { bola(c, x, -7.4, 8.8, '#5A0E12'); bola(c, x, -7, 7, '#10131C'); bola(c, x, -7, 3.6, '#FFD21F'); en(c, x, -7, t * 9, 1, 1, function () { linea(c, [-3.2, 0, 3.2, 0], '#E4131F', 1); linea(c, [0, -3.2, 0, 3.2], '#E4131F', 1); }); });
+    }
+    return function (c, t, toques) {
+      var v = 26, i; // montes, palmas y casas pasan a distinta velocidad
+      function capa(sep, vel, f) { var o = (t * vel) % sep, n0 = Math.floor(t * vel / sep); for (var i = -1; i < W / sep + 2; i++) f(i * sep - o, i + n0); }
+      capa(70, v * .18, function (x, k) { c.fillStyle = k % 2 ? '#14497A' : '#103D69'; c.beginPath(); c.moveTo(x - 50, 0); c.quadraticCurveTo(x, -66 - azar(k) * 26, x + 60, 0); c.fill(); });
+      capa(58, v * .5, function (x, k) { if (((k % 3) + 3) % 3 === 0) { caja(c, x - 14, -21, 28, 21, 0, ['#C08A35', '#A8433F', '#2F7D78'][((k % 5) + 5) % 3]); forma(c, [x - 18, -20, x, -34, x + 18, -20], '#8A6A3A'); caja(c, x - 4, -14, 8, 14, 0, '#2A1712'); return; } var h = 42 + azar(k + 4) * 14, b = Math.sin(t * 1.3 + k) * .06; c.strokeStyle = '#6B4A2E'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(x, 0); c.quadraticCurveTo(x + 5, -h * .6, x + 2, -h); c.stroke(); for (var j = 0; j < 7; j++) en(c, x + 2, -h, -2.9 + j * .45 + b, 1, 1, function () { c.fillStyle = j % 2 ? '#2E9B57' : '#227A45'; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(9, -6, 19, 3); c.quadraticCurveTo(9, -1, 0, 0); c.fill(); }); });
+      caja(c, 0, -4, W, 4, 0, '#3B4152'); capa(26, v * 2.4, function (x) { caja(c, x, -2.4, 12, .9, 0, '#FFD21F'); });
+      banderines(c, W, W > 330 ? -90 : -97, t, TRICOLOR);
+      var ent = sale(seg(t, 0, 1.8)); for (i = 0; i < 5; i++) { var e = (t * 1.3 + i / 5) % 1; c.globalAlpha = .34 * (1 - e); ovalo(c, cx - 66 * s - e * 26, -5 - e * 8, 3 + e * 6, 2 + e * 4, '#C9D1DB'); c.globalAlpha = 1; }
+      var br = 0; toques.forEach(function (k) { br += 7 * Math.sin(PI * seg(t - k.t, 0, .4)); });
+      en(c, mezcla(-90, cx - 4 * s, ent) + Math.sin(t * .7) * 3, -1 - br, 0, s, s, function () { chiva(c, t); });
+      toques.forEach(function (k) { notas(c, t, k.x, k.y, 3, TRICOLOR); });
+    };
+  }
+
   // Diciembre junta dos campañas: con la prima de diciembre la cuadra navideña lleva además la alcancía
-  var ESCENAS = { navidad: navidad, 'navidad-prima': navidadPrima, prima: prima, black: black, madre: madre, padre: padre, amistad: amistad, corraleja: corraleja };
+  var ESCENAS = { navidad: navidadNovena, velitas: velitas, 'fin-de-ano': finDeAno, reyes: reyes, 'navidad-prima': navidadPrima, prima: prima, black: black, madre: madreSerenata, padre: padre, amistad: amistad, corraleja: corraleja, carnaval: carnaval, patria: patria };
   // Instante que se ve quieto con «reducir movimiento» o en pausa
-  var POSE = { navidad: 5.6, 'navidad-prima': 5.6, prima: 4.2, black: 4.4, madre: 8, padre: 6.1, amistad: 3, corraleja: 3.8 };
-  function escenaDe(tema, campana) { return tema === 'navidad' && campana === 'prima-diciembre' ? 'navidad-prima' : ESCENAS[tema] ? tema : ''; }
+  var POSE = { navidad: 5.6, velitas: 7.4, 'fin-de-ano': 4.3, reyes: 7, 'navidad-prima': 5.6, prima: 4.2, black: 4.4, madre: 8, padre: 6.1, amistad: 3, corraleja: 3.8, carnaval: 6, patria: 4 };
+  // La Navidad cambia de historia según la fecha: misma cuadra y mismos colores, otra tradición
+  var DE_NAVIDAD = { velitas: 'velitas', 'prima-diciembre': 'navidad-prima', 'fin-de-ano': 'fin-de-ano', reyes: 'reyes' };
+  function escenaDe(tema, campana) { return tema === 'navidad' && Object.prototype.hasOwnProperty.call(DE_NAVIDAD, campana) ? DE_NAVIDAD[campana] : ESCENAS[tema] ? tema : ''; }
 
   /* ---------- Motor ---------- */
   var esc = null;
