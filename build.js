@@ -221,8 +221,8 @@ function riel(items, id) {
 const FAQ = [
   ['¿Cómo saco un producto a crédito?', `Escoge el producto y escríbenos por WhatsApp o visita la tienda en ${T.direccion.calle}. Un asesor revisa tu solicitud, te indica los documentos que necesitas y te propone un plan de cuotas.`],
   ['¿Las cuotas que aparecen en la página son definitivas?', 'Son una referencia. La cuota final depende del estudio de crédito y del plazo que elijas; un asesor te la confirma antes de cerrar la compra.'],
-  ['¿Hacen entregas a domicilio? ¿A qué municipios llegan?', `Sí. Entregamos en ${T.direccion.ciudad} y en gran parte de los municipios de Sucre y Córdoba. La entrega está sujeta a cobertura: escríbenos por WhatsApp con tu municipio y te confirmamos si llegamos, el día y las condiciones.`],
-  ['¿Dónde pago las cuotas de mi crédito?', 'Puedes pagar en la tienda o consultar tu saldo y cuotas pendientes por la línea de WhatsApp de pagos y cartera.'],
+  ['¿Hacen entregas a domicilio? ¿A qué municipios llegan?', `Sí. Entregamos en ${T.direccion.ciudad} y en gran parte de los municipios de Sucre y Córdoba. El domicilio es gratis en las zonas con cobertura: escríbenos por WhatsApp con tu municipio y te confirmamos si llegamos y qué día.`],
+  ['¿Dónde pago las cuotas de mi crédito?', 'Puedes pagar en la tienda o por transferencia bancaria. Pide los datos de la transferencia, tu saldo y tus cuotas pendientes por la línea de WhatsApp de pagos y cartera.'],
   ['¿Qué hago si un producto que compré presenta una falla?', 'Escríbenos a la línea de servicio técnico con tu número de contrato y una descripción de la falla para gestionar la revisión.'],
   ['¿Puedo ver los productos en persona?', `Claro. Estamos en ${T.direccion.calle}, ${T.direccion.ciudad}. ${T.horarioTexto ? 'Horario: ' + T.horarioTexto.replace(/\.$/, '') + '.' : ''}`.trim()]
 ];
@@ -271,11 +271,12 @@ function headExtra() {
   return h;
 }
 function datosPolitica() {
-  const d = T.datosPersonales || {}, wa = T.whatsapp || {};
+  const d = T.datosPersonales || {}, wa = T.whatsapp || {}, c = T.condiciones || {};
   const bonito = n => String(n || '').replace(/^57/, '').replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3');
   return {
     RAZON_SOCIAL: esc(d.razonSocial || T.nombre), CORREO_DATOS: esc(d.correo || T.correo || ''), TEL_DATOS: esc(d.telefono || T.telefono),
     AREA_DATOS: esc(d.area || 'Administración'), POLITICA_VERSION: esc(d.version || '1'), POLITICA_FECHA: esc(d.vigenteDesde || ''),
+    CONDICIONES_VERSION: esc(c.version || '1'), CONDICIONES_FECHA: esc(c.vigenteDesde || ''),
     WA_VENTAS_TXT: bonito(wa.ventas), WA_CARTERA_TXT: bonito(wa.cartera), WA_SOPORTE_TXT: bonito(wa.soporte)
   };
 }
@@ -708,9 +709,9 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
     }));
   }
 
-  /* --- Política de privacidad --- */
-  {
-    const f = path.join(DIST, 'politica-de-privacidad/index.html');
+  /* --- Política de privacidad y términos y condiciones --- */
+  for (const carpeta of ['politica-de-privacidad', 'terminos-y-condiciones']) {
+    const f = path.join(DIST, carpeta, 'index.html');
     if (fs.existsSync(f)) fs.writeFileSync(f, fichas(fs.readFileSync(f, 'utf8').replace('<!--INCLUIR_CABECERA-->', CABECERA).replace('<!--INCLUIR_PIE-->', PIE)));
   }
 
@@ -728,10 +729,11 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
   // Los televisores («SMART TV» en el panel) salían en «Más para tu hogar» hasta el 22/12/2026
   if (nuevas.has('/categoria/televisores-y-audio/televisores/')) redir.set('/categoria/mas-para-tu-hogar/smart-tv/', '/categoria/televisores-y-audio/televisores/');
   redir.set('/datos', '/politica-de-privacidad/');   // enlace corto para WhatsApp y recibos
+  redir.set('/terminos', '/terminos-y-condiciones/');
   escribir('_redirects', [...redir].map(([a, b]) => `${a} ${b} 301`).join('\n') + '\n');
 
   /* --- Sitemap y robots --- */
-  const urls = [['/', '1.0', null, ultimoCambio(productos)], ...urlsListado, ...productos.map(p => [p.url, '0.7', p.imgs.map(abs), ultimoCambio([p])]), ['/politica-de-privacidad/', '0.2']];
+  const urls = [['/', '1.0', null, ultimoCambio(productos)], ...urlsListado, ...productos.map(p => [p.url, '0.7', p.imgs.map(abs), ultimoCambio([p])]), ['/politica-de-privacidad/', '0.2'], ['/terminos-y-condiciones/', '0.2']];
   escribir('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urls.map(([u, pr, imgs, mod]) => `<url><loc>${DOM}${u}</loc>${mod ? `<lastmod>${mod}</lastmod>` : ''}<priority>${pr}</priority>${(imgs || []).map(im => `<image:image><image:loc>${esc(im)}</image:loc></image:image>`).join('')}</url>`).join('\n')}
