@@ -72,6 +72,10 @@ window.TIENDA = {
     vigenteDesde: '11 de noviembre de 2026'
   },
 
+  // Términos y condiciones de compra (/terminos-y-condiciones/, enlace corto /terminos).
+  // Si cambias el texto, sube la versión y la fecha.
+  condiciones: { version: '1', vigenteDesde: '23 de diciembre de 2026' },
+
   /* ---------------------------------------------------------------
      DEPARTAMENTOS — agrupan las categorías que escribes en el panel.
      'categorias' usa el nombre de la categoría tal como está en el panel,

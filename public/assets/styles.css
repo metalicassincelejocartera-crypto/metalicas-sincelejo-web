@@ -321,7 +321,7 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
 .texto-legal h1{font-family:var(--f-disp);letter-spacing:-.03em}
 .texto-legal h2{font-size:20px;margin-top:28px}
 .texto-legal p{margin-bottom:12px}
-.texto-legal ul{margin:0 0 14px;padding-left:20px;line-height:1.65}
+.texto-legal ul,.texto-legal ol{margin:0 0 14px;padding-left:20px;line-height:1.65}
 .texto-legal li{margin-bottom:6px}
 .texto-legal a{color:var(--azul);text-decoration:underline;text-underline-offset:2px}
 .texto-legal h2{scroll-margin-top:90px}

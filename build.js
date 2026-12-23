@@ -269,11 +269,12 @@ function headExtra() {
   return h;
 }
 function datosPolitica() {
-  const d = T.datosPersonales || {}, wa = T.whatsapp || {};
+  const d = T.datosPersonales || {}, wa = T.whatsapp || {}, c = T.condiciones || {};
   const bonito = n => String(n || '').replace(/^57/, '').replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3');
   return {
     RAZON_SOCIAL: esc(d.razonSocial || T.nombre), CORREO_DATOS: esc(d.correo || T.correo || ''), TEL_DATOS: esc(d.telefono || T.telefono),
     AREA_DATOS: esc(d.area || 'Administración'), POLITICA_VERSION: esc(d.version || '1'), POLITICA_FECHA: esc(d.vigenteDesde || ''),
+    CONDICIONES_VERSION: esc(c.version || '1'), CONDICIONES_FECHA: esc(c.vigenteDesde || ''),
     WA_VENTAS_TXT: bonito(wa.ventas), WA_CARTERA_TXT: bonito(wa.cartera), WA_SOPORTE_TXT: bonito(wa.soporte)
   };
 }
@@ -701,9 +702,9 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
     }));
   }
 
-  /* --- Política de privacidad --- */
-  {
-    const f = path.join(DIST, 'politica-de-privacidad/index.html');
+  /* --- Política de privacidad y términos y condiciones --- */
+  for (const carpeta of ['politica-de-privacidad', 'terminos-y-condiciones']) {
+    const f = path.join(DIST, carpeta, 'index.html');
     if (fs.existsSync(f)) fs.writeFileSync(f, fichas(fs.readFileSync(f, 'utf8').replace('<!--INCLUIR_CABECERA-->', CABECERA).replace('<!--INCLUIR_PIE-->', PIE)));
   }
 
@@ -721,11 +722,12 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
   // Los televisores («SMART TV» en el panel) salían en «Más para tu hogar» hasta el 22/12/2026
   if (nuevas.has('/categoria/televisores-y-audio/televisores/')) redir.set('/categoria/mas-para-tu-hogar/smart-tv/', '/categoria/televisores-y-audio/televisores/');
   redir.set('/datos', '/politica-de-privacidad/');   // enlace corto para WhatsApp y recibos
+  redir.set('/terminos', '/terminos-y-condiciones/');
   escribir('_redirects', [...redir].map(([a, b]) => `${a} ${b} 301`).join('\n') + '\n');
 
   /* --- Sitemap y robots --- */
   const hoy = new Date().toISOString().slice(0, 10);
-  const urls = [['/', '1.0'], ...urlsListado, ...productos.map(p => [p.url, '0.7', p.imgs.map(abs)]), ['/politica-de-privacidad/', '0.2']];
+  const urls = [['/', '1.0'], ...urlsListado, ...productos.map(p => [p.url, '0.7', p.imgs.map(abs)]), ['/politica-de-privacidad/', '0.2'], ['/terminos-y-condiciones/', '0.2']];
   escribir('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urls.map(([u, pr, imgs]) => `<url><loc>${DOM}${u}</loc><lastmod>${hoy}</lastmod><priority>${pr}</priority>${(imgs || []).map(im => `<image:image><image:loc>${esc(im)}</image:loc></image:image>`).join('')}</url>`).join('\n')}
