@@ -219,8 +219,8 @@ function riel(items, id) {
 const FAQ = [
   ['¿Cómo saco un producto a crédito?', `Escoge el producto y escríbenos por WhatsApp o visita la tienda en ${T.direccion.calle}. Un asesor revisa tu solicitud, te indica los documentos que necesitas y te propone un plan de cuotas.`],
   ['¿Las cuotas que aparecen en la página son definitivas?', 'Son una referencia. La cuota final depende del estudio de crédito y del plazo que elijas; un asesor te la confirma antes de cerrar la compra.'],
-  ['¿Hacen entregas a domicilio? ¿A qué municipios llegan?', `Sí. Entregamos en ${T.direccion.ciudad} y en gran parte de los municipios de Sucre y Córdoba. La entrega está sujeta a cobertura: escríbenos por WhatsApp con tu municipio y te confirmamos si llegamos, el día y las condiciones.`],
-  ['¿Dónde pago las cuotas de mi crédito?', 'Puedes pagar en la tienda o consultar tu saldo y cuotas pendientes por la línea de WhatsApp de pagos y cartera.'],
+  ['¿Hacen entregas a domicilio? ¿A qué municipios llegan?', `Sí. Entregamos en ${T.direccion.ciudad} y en gran parte de los municipios de Sucre y Córdoba. El domicilio es gratis en las zonas con cobertura: escríbenos por WhatsApp con tu municipio y te confirmamos si llegamos y qué día.`],
+  ['¿Dónde pago las cuotas de mi crédito?', 'Puedes pagar en la tienda o por transferencia bancaria. Pide los datos de la transferencia, tu saldo y tus cuotas pendientes por la línea de WhatsApp de pagos y cartera.'],
   ['¿Qué hago si un producto que compré presenta una falla?', 'Escríbenos a la línea de servicio técnico con tu número de contrato y una descripción de la falla para gestionar la revisión.'],
   ['¿Puedo ver los productos en persona?', `Claro. Estamos en ${T.direccion.calle}, ${T.direccion.ciudad}. ${T.horarioTexto ? 'Horario: ' + T.horarioTexto.replace(/\.$/, '') + '.' : ''}`.trim()]
 ];
