@@ -292,7 +292,7 @@ test('(3) las áreas de toque ampliadas no mueven el aspecto del pie ni dejan hu
 });
 
 /* Hallazgo de esta revisión: una línea suelta en styles.css (resto de la regla del sello viejo) hacía que el navegador descartara la regla de la cinta de entregas: texto lila claro sobre fondo blanco */
-test('la cinta «Entregado hace poco en» tiene su fondo azul oscuro y su texto se lee (≥ 4.5:1); styles.css sin declaraciones sueltas', async (t) => {
+test('la cinta de entregas tiene su fondo azul oscuro y su texto se lee (≥ 4.5:1); styles.css sin declaraciones sueltas', async (t) => {
   const c = leer('public/assets/styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
   let n = 0, linea = 1; for (const ch of c) { if (ch === '{') n++; if (ch === '}') { n--; assert.ok(n >= 0, 'llave de cierre de más cerca de la línea ' + linea); } if (ch === '\n') linea++; }
   assert.equal(n, 0, 'llaves balanceadas');
