@@ -57,7 +57,7 @@ window.TIENDA = {
 
   // Asesor que guía al comprador después de pulsar «¡Lo quiero!». Sin foto se dibuja un asesor; para poner una persona real:
   // foto: '/img/asesor.jpg' (cuadrada, se muestra en un círculo) y nombre: 'Laura, tu asesora de ventas'
-  asesor: { nombre: 'Tu asesor de Almacén Metálicas Sincelejo', foto: '' },
+  asesor: { nombre: 'Tu asesor virtual' },
 
   nit: '901.159.954-3',
 

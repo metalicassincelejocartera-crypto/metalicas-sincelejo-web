@@ -70,6 +70,28 @@ window.PORTADA = (function () {
       (ADORNOS[t] ? '<g transform="translate(775 24)"><g class="lv-adorno">' + ADORNOS[t] + '</g></g>' : '') + '</svg>';
   }
 
+  /* Asesor virtual: un personaje con la forma del letrero del almacén por cabeza. No es una persona ni lleva nombre, para que se entienda que es virtual.
+     Saluda, parpadea, mira hacia donde va el visitante y habla cuando sale su mensaje; en campaña lleva el adorno de la temporada.
+     El movimiento está en styles.css › «Asesor virtual» y la mirada en app.js › seguirMirada. */
+  function asesorHtml(tema) {
+    var t = Object.prototype.hasOwnProperty.call(ADORNOS, tema) ? tema : 'normal';
+    return '<svg class="asesor as-' + t + '" viewBox="0 0 160 150" aria-hidden="true" focusable="false">' +
+      '<ellipse class="as-sombra" cx="78" cy="144" rx="38" ry="4.5"/>' +
+      '<g class="as-cuerpo">' +
+        '<g class="as-brazo"><path d="M112 112Q130 106 132 86" fill="none" stroke="#2E3095" stroke-width="13" stroke-linecap="round"/><circle cx="132" cy="80" r="9.5" fill="#fff" stroke="#2E3095" stroke-width="4"/><path d="M127 73 124 65M133 71V62M139 74 143 66" stroke="#2E3095" stroke-width="4.5" stroke-linecap="round"/></g>' +
+        '<path d="M42 138Q40 98 78 98 116 98 114 138 114 141 110 141H46Q42 141 42 138Z" fill="#2E3095"/>' +
+        '<path d="M43 122Q34 128 36 138" fill="none" stroke="#24267A" stroke-width="12" stroke-linecap="round"/>' +
+        '<path d="M64 99 78 115 92 99Z" fill="#fff"/><path d="M88 122H106L103 131H85Z" fill="#fff" stroke="#E4131F" stroke-width="2.5" stroke-linejoin="round"/>' +
+        '<g class="as-cabeza">' +
+          '<path d="M46 24H128Q141 24 137 37L123 84Q119 96 107 96H25Q12 96 16 83L30 36Q34 24 46 24Z" fill="#fff" stroke="#E4131F" stroke-width="5.5"/>' +
+          '<path d="M24 50Q36 12 82 12 122 12 133 42" fill="none" stroke="#2E3095" stroke-width="5" stroke-linecap="round"/><rect x="12" y="46" width="13" height="26" rx="6.5" fill="#2E3095" transform="rotate(12 18 59)"/><rect x="128" y="42" width="13" height="26" rx="6.5" fill="#2E3095" transform="rotate(12 134 55)"/>' +
+          '<g class="as-mirada" data-as-mirada><g class="as-ojos"><rect x="55" y="42" width="12" height="20" rx="6" fill="#2E3095"/><rect x="91" y="42" width="12" height="20" rx="6" fill="#2E3095"/><circle cx="63.5" cy="47.5" r="2.6" fill="#fff"/><circle cx="99.5" cy="47.5" r="2.6" fill="#fff"/></g>' +
+          '<path class="as-sonrisa" d="M64 73Q76 85 90 73" fill="none" stroke="#E4131F" stroke-width="5" stroke-linecap="round"/><ellipse class="as-boca" cx="77" cy="77" rx="9" ry="7" fill="#E4131F"/></g>' +
+          (ADORNOS[t] ? '<g transform="translate(' + (t === 'padre' ? '84 14) scale(.62)' : '126 22) scale(.34)') + '"><g class="lv-adorno">' + ADORNOS[t] + '</g></g>' : '') +
+        '</g>' +
+      '</g></svg>';
+  }
+
   function campanaVigente(ahora, lista) {
     var t = ahora.getTime(); lista = lista || [];
     var anio = new Date(t - 5 * 3600000).getUTCFullYear();
@@ -240,5 +262,5 @@ window.PORTADA = (function () {
   }
 
   return { UMBRAL_OFERTA: UMBRAL_OFERTA, docsDeFirestore: docsDeFirestore, desdeFirestore: desdeFirestore, cintaHtml: cintaHtml, TEMAS: TEMAS, campanasPorDefecto: campanasPorDefecto, campanaVigente: campanaVigente,
-    MOSAICO: MOSAICO, calidadFoto: calidadFoto, seleccionarMosaico: seleccionarMosaico, grupoMosaico: grupoMosaico, mosaicoHtml: mosaicoHtml, cuentaRegresiva: cuentaRegresiva, titularHtml: titularHtml, subtituloPortada: subtituloPortada, logoVivoHtml: logoVivoHtml };
+    MOSAICO: MOSAICO, calidadFoto: calidadFoto, seleccionarMosaico: seleccionarMosaico, grupoMosaico: grupoMosaico, mosaicoHtml: mosaicoHtml, cuentaRegresiva: cuentaRegresiva, titularHtml: titularHtml, subtituloPortada: subtituloPortada, logoVivoHtml: logoVivoHtml, asesorHtml: asesorHtml };
 })();

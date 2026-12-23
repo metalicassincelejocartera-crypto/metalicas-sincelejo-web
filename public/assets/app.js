@@ -68,7 +68,7 @@
     });
     var bf = $('[data-flotante]'), menu = $('[data-menu-canales]');
     if (bf && menu) {
-      bf.addEventListener('click', function () { var ab = menu.classList.toggle('abierto'); bf.setAttribute('aria-expanded', ab ? 'true' : 'false'); });
+      bf.addEventListener('click', function () { var ab = menu.classList.toggle('abierto'), as = $('[data-asesor]', menu); if (ab && as) { as.innerHTML = dibujarAsesor(); seguirMirada(menu); } bf.setAttribute('aria-expanded', ab ? 'true' : 'false'); });
       document.addEventListener('click', function (e) { if (!menu.contains(e.target) && !bf.contains(e.target)) { menu.classList.remove('abierto'); bf.setAttribute('aria-expanded', 'false'); } });
     }
     $$('[data-evento]').forEach(function (a) { a.addEventListener('click', function () { medir(a.getAttribute('data-evento')); }); });
@@ -493,8 +493,20 @@
   }
 
   /* ---------- Arranque ---------- */
-  /* ---------- El asesor que guía al comprador: aparece al pulsar «¡Lo quiero!» (WhatsApp ya se abrió en otra pestaña) ---------- */
-  var AVATAR = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#2E3095"/><path d="M10 64c2-13 10-19 22-19s20 6 22 19z" fill="#fff"/><circle cx="32" cy="28" r="11" fill="#F3C9A5"/><path d="M20 27c0-9 5-15 12-15s12 6 12 15c-3-5-7-7-12-7s-9 2-12 7z" fill="#3B2A20"/><path d="M19 29v-3a13 13 0 0 1 26 0v3" fill="none" stroke="#E4131F" stroke-width="3" stroke-linecap="round"/><rect x="15" y="27" width="5" height="9" rx="2.5" fill="#E4131F"/><rect x="44" y="27" width="5" height="9" rx="2.5" fill="#E4131F"/><path d="M45 35c0 6-5 8-10 8" fill="none" stroke="#E4131F" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="43" r="2" fill="#E4131F"/><circle cx="28" cy="28" r="1.4" fill="#3B2A20"/><circle cx="36" cy="28" r="1.4" fill="#3B2A20"/><path d="M28 33c2 2 6 2 8 0" fill="none" stroke="#B5533C" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  /* ---------- El asesor virtual que guía al comprador: aparece al pulsar «¡Lo quiero!» (WhatsApp ya se abrió en otra pestaña) ---------- */
+  // La mirada del asesor sigue el puntero o el dedo (solo mientras el elemento está abierto)
+  function seguirMirada(raiz) {
+    var ojos = $('[data-as-mirada]', raiz); if (!ojos || reducirMovimiento) return;
+    var pend = false, x = 0, y = 0;
+    raiz.addEventListener('pointermove', function (e) {
+      x = e.clientX; y = e.clientY; if (pend) return; pend = true;
+      requestAnimationFrame(function () {
+        pend = false; var r = ojos.getBoundingClientRect(), dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2), d = Math.max(Math.sqrt(dx * dx + dy * dy), 60);
+        ojos.style.transform = 'translate(' + (dx / d * 6).toFixed(1) + 'px,' + (dy / d * 5).toFixed(1) + 'px)';
+      });
+    });
+  }
+  function dibujarAsesor() { return window.PORTADA ? window.PORTADA.asesorHtml(document.body.getAttribute('data-tema') || 'normal') : ''; }
   var guiaFoco = null, guiaTecla = null;
   function cerrarGuia(rapido) {
     var v = $('[data-guia-velo]'); if (!v) return;
@@ -510,8 +522,8 @@
     else if (ped && ped.length) { var n = ped.reduce(function (t, x) { return t + x.cant; }, 0); fila = '<div class="guia-prod"><div><b>Tu pedido: ' + n + (n === 1 ? ' producto' : ' productos') + '</b><span>Total de contado ' + pesos(info.total) + '</span></div></div>'; }
     var v = document.createElement('div'); v.className = 'guia-velo'; v.setAttribute('data-guia-velo', '');
     v.innerHTML = '<div class="guia" data-guia role="dialog" aria-modal="true" aria-labelledby="guia-t"><button class="guia-x" type="button" data-guia-cerrar aria-label="Cerrar">×</button>' +
-      '<div class="guia-cab"><span class="guia-avatar">' + (A.foto ? '<img src="' + esc(A.foto) + '" alt="" width="64" height="64">' : AVATAR) + '<i class="guia-online"></i></span><div><strong id="guia-t">¡Excelente elección!</strong><span>' + esc(A.nombre || 'Tu asesor') + '</span></div></div>' +
-      '<div class="guia-burbuja"><span class="guia-escribe" aria-hidden="true"><i></i><i></i><i></i></span><p>Ya abrimos WhatsApp con tu mensaje listo. Solo envíalo y yo te atiendo.</p></div>' + fila +
+      '<div class="guia-cab"><span class="guia-avatar">' + dibujarAsesor() + '</span><div><strong id="guia-t">¡Excelente elección!</strong><span>' + esc(A.nombre || 'Tu asesor virtual') + '</span></div></div>' +
+      '<div class="guia-burbuja"><span class="guia-escribe" aria-hidden="true"><i></i><i></i><i></i></span><p>Ya abrimos WhatsApp con tu mensaje listo. Solo envíalo y seguimos por allá.</p></div>' + fila +
       '<ol class="guia-pasos"><li><b>1</b>Envía en WhatsApp el mensaje que ya escribimos por ti</li><li><b>2</b>Un asesor confirma que está disponible</li><li><b>3</b>Te explica tu cuota y cómo funciona tu crédito</li><li><b>4</b>Coordinan la entrega en tu casa</li></ol>' +
       '<div class="guia-acc"><a class="btn btn-wa" data-guia-wa target="_blank" rel="noopener" href="' + esc(info.url || '#') + '"><svg class="ico"><use href="#i-wa"/></svg>Abrir WhatsApp otra vez</a><button class="btn btn-borde" type="button" data-guia-cerrar>Seguir viendo productos</button></div></div>';
     document.body.appendChild(v);
@@ -524,7 +536,7 @@
       e.preventDefault(); f[sig].focus();
     };
     document.addEventListener('keydown', guiaTecla);
-    $('[data-guia-cerrar]', v).focus();
+    seguirMirada(v); $('[data-guia-cerrar]', v).focus();
     medir('lo_quiero', { origen: info.origen, item_id: p ? p.slug : undefined, campana: document.body.getAttribute('data-campana') || 'normal' });
   }
   function iniciarGuia() {
