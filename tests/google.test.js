@@ -39,3 +39,12 @@ test('el sitemap no inventa la fecha: sin fecha del panel no escribe lastmod', (
   assert.match(s, /<loc>https:\/\/metalicassincelejo\.com\/producto\/aire-1\/<\/loc>/);
   assert.ok(!s.includes('<lastmod>'));
 });
+
+test('el horario que se ve y el que lee Google dicen lo mismo (Julio, 23/12/2026): cierra al mediodía entre semana y el sábado a la 1', () => {
+  const h = leer('index.html');
+  assert.match(h, /<dt>Horario<\/dt><dd>Lunes a viernes, 8:00 a\. m\. a 12:00 m\. y 2:00 a 5:15 p\. m\. Sábados, 8:00 a\. m\. a 1:00 p\. m\.<\/dd>/);
+  const g = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(h)[1])['@graph'];
+  const horas = g.find(x => x.openingHoursSpecification).openingHoursSpecification.map(x => [x.dayOfWeek.length, x.opens, x.closes]);
+  assert.deepEqual(horas, [[5, '08:00', '12:00'], [5, '14:00', '17:15'], [1, '08:00', '13:00']]);
+  assert.ok(!h.includes('6:00 p. m.'));
+});

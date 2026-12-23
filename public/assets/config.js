@@ -30,10 +30,14 @@ window.TIENDA = {
   // Coordenadas exactas del local: las del pin del Perfil de Empresa en Google (23/12/2026). Deben coincidir con él.
   geo: { lat: 9.3010951, lng: -75.387947 },
 
-  // Horario. Formato 24h. Déjalo vacío si aún no lo confirmas.
+  // Horario. Formato 24h; si se cierra al mediodía va una línea por jornada. Debe coincidir con el Perfil de Empresa en Google.
   // Ej: { dias: ['Mo','Tu','We','Th','Fr'], abre: '08:00', cierra: '18:00' }
-  horario: [{ dias: ['Mo','Tu','We','Th','Fr','Sa'], abre: '08:00', cierra: '18:00' }],
-  horarioTexto: 'Lunes a sábado, 8:00 a. m. a 6:00 p. m.',
+  horario: [
+    { dias: ['Mo','Tu','We','Th','Fr'], abre: '08:00', cierra: '12:00' },
+    { dias: ['Mo','Tu','We','Th','Fr'], abre: '14:00', cierra: '17:15' },
+    { dias: ['Sa'], abre: '08:00', cierra: '13:00' }
+  ],   // confirmado por Julio el 23/12/2026
+  horarioTexto: 'Lunes a viernes, 8:00 a. m. a 12:00 m. y 2:00 a 5:15 p. m. Sábados, 8:00 a. m. a 1:00 p. m.',
 
   redes: {
     facebook: '',              // URL completa
