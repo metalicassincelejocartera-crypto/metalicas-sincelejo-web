@@ -80,8 +80,9 @@ test('(5) el título de departamentos y categorías termina en «Almacén Metál
 test('(1) la portada dice qué se vende, fuera del titular de la campaña', () => {
   const h = salida('index.html');
   const hero = h.slice(h.indexOf('class="hero envoltura"'));
-  assert.match(hero, /<p class="hero-vende"[^>]*>Electrodomésticos y muebles a crédito directo en Sincelejo<\/p>/);
-  assert.ok(!/<h1[^>]*>[^<]*Electrodomésticos y muebles/.test(h), 'el H1 es de la campaña');
+  assert.match(hero, /<h1 class="hero-vende"[^>]*>Electrodomésticos y muebles a crédito directo en Sincelejo<\/h1>/);
+  assert.equal((h.match(/<h1[ >]/g) || []).length, 1, 'un solo H1, y es lo que vende la tienda');
+  assert.match(hero, /<div class="hero-titular" data-entrar="0">/, 'el titular de campaña va aparte');
 });
 
 test('(4) «¡Lo quiero!» es la acción principal igual en la barra fija y en el botón grande; «Agregar a mi pedido» es secundaria', () => {
@@ -123,7 +124,7 @@ test('texto mínimo 14 px en lo importante y objetivos de 44 px en lo nuevo', ()
 /* ---- Correcciones de auditoría (30/11/2026): aviso de cookies compacto, toast y medición ---- */
 test('cookies en celular: franja compacta, «Solo necesarias» de 44 px sin márgenes negativos y con foco visible', () => {
   const c = leer('public/assets/styles.css');
-  const movil = c.slice(c.indexOf('@media (max-width:760px){\n  .hero-txt>p.hero-vende'));
+  const movil = c.slice(c.indexOf('@media (max-width:760px){\n  .hero-txt>.hero-vende'));
   assert.ok(movil.length > 100);
   assert.ok(!/\.consent[^{}]*\{[^}]*margin:[^;}]*-\d/.test(c), 'ninguna regla de .consent usa márgenes negativos');
   assert.ok(!/\.consent \.enlace-sec\{[^}]*margin:/.test(c), 'el enlace no se corre con márgenes');

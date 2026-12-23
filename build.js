@@ -66,6 +66,7 @@ function decodificar(v) {
   if ('mapValue' in v) { const o = {}; for (const [k, x] of Object.entries(v.mapValue.fields || {})) o[k] = decodificar(x); return o; }
   return null;
 }
+const MODIFICADO = new Map();   // id del producto → fecha (AAAA-MM-DD) de su último cambio en el panel; la usa el sitemap
 async function leerFirestore() {
   const base = `https://firestore.googleapis.com/v1/projects/${T.firebase.projectId}/databases/(default)/documents/catalogo`;
   const out = []; let token = '';
@@ -76,6 +77,7 @@ async function leerFirestore() {
     for (const d of j.documents || []) {
       const f = {}; for (const [k, v] of Object.entries(d.fields || {})) f[k] = decodificar(v);
       out.push({ id: d.name.split('/').pop(), ...f });
+      if (d.updateTime) MODIFICADO.set(out[out.length - 1].id, d.updateTime.slice(0, 10));
     }
     token = j.nextPageToken || '';
   } while (token);
@@ -550,10 +552,11 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
   // Campaña vigente al compilar (lo que ve Google y quien no tiene JavaScript); el navegador la recalcula al cargar (app.js › iniciarCampana)
   const CAMP = PORTADA.campanaVigente(new Date(), PORTADA.desdeFirestore(docsCampanas, new Date(Date.now() - 5 * 3600000).getUTCFullYear()));
   const CINTA_CAMPANA = `<div class="camp-cinta" data-camp-cinta>${PORTADA.cintaHtml(CAMP)}</div>`;
+  // El H1 es lo que vende la tienda (fijo, lo lee Google); el titular de campaña, que cambia con la temporada, va grande pero no es el H1
   const SLIDER = `<div class="hero envoltura">
-    <div class="hero-txt"><h1 data-entrar="0">${PORTADA.titularHtml(CAMP)}</h1>
+    <div class="hero-txt"><div class="hero-titular" data-entrar="0">${PORTADA.titularHtml(CAMP)}</div>
     <p data-entrar="1" data-camp-sub${PORTADA.subtituloPortada(CAMP) ? '' : ' hidden'}>${esc(PORTADA.subtituloPortada(CAMP))}</p>
-    <p class="hero-vende" data-entrar="1">Electrodomésticos y muebles a crédito directo en Sincelejo</p>
+    <h1 class="hero-vende" data-entrar="1">Electrodomésticos y muebles a crédito directo en Sincelejo</h1>
     <div class="ctas" data-entrar="1"><a class="btn btn-rojo" href="#departamentos">Ver productos</a><a class="btn btn-borde-claro" href="https://wa.me/{{WA_VENTAS}}?text=Hola%2C%20quiero%20saber%20c%C3%B3mo%20sacar%20un%20cr%C3%A9dito" target="_blank" rel="noopener" data-wa="ventas" data-origen="portada" data-wa-portada><span class="lq">¡Lo quiero!</span><small>Habla con un asesor por WhatsApp</small></a></div></div>
     ${heroMosaico}</div>`;
 
@@ -633,6 +636,8 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
 
   /* --- Departamentos y categorías (con paginación) --- */
   const urlsListado = [];
+  // Fecha real del último cambio, para el sitemap. Google deja de confiar en <lastmod> si siempre dice «hoy»; sin fecha conocida no se escribe.
+  const ultimoCambio = items => items.map(p => MODIFICADO.get(p.id)).filter(Boolean).sort().pop() || '';
   function generarListado({ base, titulo, descripcion, h1, intro, chips, items, alcance, migasItems, extraSchema }) {
     const n = Math.max(1, Math.ceil(items.length / POR_PAGINA));
     for (let k = 1; k <= n; k++) {
@@ -641,12 +646,12 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
       const ini = (k - 1) * POR_PAGINA;
       escribir(url.slice(1) + 'index.html', pagina({
         titulo: k === 1 ? titulo : `${titulo.replace(/ \|.*$/, '')} – página ${k} | ${T.nombre}`,
-        descripcion, url, imagen: (items.find(p => p.imgs.length) || {}).imgs ? abs(items.find(p => p.imgs.length).imgs[0]) : null,
+        descripcion: k === 1 ? descripcion : `${descripcion} Página ${k}.`, url, imagen: (items.find(p => p.imgs.length) || {}).imgs ? abs(items.find(p => p.imgs.length).imgs[0]) : null,
         schema: [negocio(), { '@type': 'CollectionPage', name: h1, url: DOM + url, mainEntity: { '@type': 'ItemList', itemListElement: items.slice(ini, ini + POR_PAGINA).map((p, x) => ({ '@type': 'ListItem', position: ini + x + 1, url: DOM + p.url, name: p.nombre })) } }, m.schema, ...(extraSchema || [])],
         cuerpo: `<div class="envoltura">${m.html}</div>` + htmlListado({ h1: k === 1 ? h1 : `${h1} – página ${k}`, intro: k === 1 ? intro : '', chips, items, actual: k, base, alcance }),
         bodyAttrs: 'data-pagina="listado"'
       }));
-      urlsListado.push([url, k === 1 ? '0.8' : '0.4']);
+      urlsListado.push([url, k === 1 ? '0.8' : '0.4', null, ultimoCambio(items)]);
     }
   }
   for (const d of arbol) {
@@ -654,10 +659,12 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
     const cuotaD = cuotaDesdeSegura(d.items);
     const chip = (s, activo) => `<a class="subcat${activo ? ' activa' : ''}" href="${urlSub(d, s)}"${activo ? ' aria-current="page"' : ''}>${esc(s.nombre)} <small>${s.items.length}</small></a>`;
     const chipsDept = conSubs(d) ? `<a class="subcat activa" href="${d.url}" aria-current="page">Todo <small>${d.items.length}</small></a>` + d.subs.map(s => chip(s, false)).join('') : '';
+    // Si una categoría se llama igual que el departamento («Aires acondicionados»), el título del departamento nombra también las otras: dos páginas no deben competir con el mismo título
+    const nombreD = conSubs(d) && d.subs.some(s => s.slug === d.slug) ? [d.nombre, ...d.subs.filter(s => s.slug !== d.slug).map(s => s.nombre.toLowerCase())].join(', ').replace(/, ([^,]*)$/, ' y $1') : d.nombre;
     generarListado({
-      base: d.url, titulo: `${d.nombre} a crédito en Sincelejo | ${T.nombre}`,
-      descripcion: `${d.nombre} en ${T.direccion.ciudad} con crédito directo y entrega a domicilio. ${d.items.length} opciones${marcas.length ? ': ' + marcas.join(', ') : ''}.`,
-      h1: `${d.nombre} en Sincelejo`,
+      base: d.url, titulo: `${nombreD} a crédito en Sincelejo | ${T.nombre}`,
+      descripcion: `${nombreD} en ${T.direccion.ciudad} con crédito directo y entrega a domicilio. ${d.items.length} opciones${marcas.length ? ': ' + marcas.join(', ') : ''}.`,
+      h1: `${nombreD} en Sincelejo`,
       intro: `${d.descripcion ? esc(d.descripcion) + ' ' : ''}${d.items.length} ${d.items.length === 1 ? 'producto' : 'productos'}${cuotaD ? `, cuotas confirmadas desde ${pesos(cuotaD)} al mes` : ''}. Crédito directo y domicilio en Sucre y Córdoba (sujeto a cobertura).`,
       chips: chipsDept, items: d.items, alcance: { dept: d.slug }, migasItems: [['Inicio', '/'], [d.nombre, d.url]]
     });
@@ -724,11 +731,10 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
   escribir('_redirects', [...redir].map(([a, b]) => `${a} ${b} 301`).join('\n') + '\n');
 
   /* --- Sitemap y robots --- */
-  const hoy = new Date().toISOString().slice(0, 10);
-  const urls = [['/', '1.0'], ...urlsListado, ...productos.map(p => [p.url, '0.7', p.imgs.map(abs)]), ['/politica-de-privacidad/', '0.2']];
+  const urls = [['/', '1.0', null, ultimoCambio(productos)], ...urlsListado, ...productos.map(p => [p.url, '0.7', p.imgs.map(abs), ultimoCambio([p])]), ['/politica-de-privacidad/', '0.2']];
   escribir('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-${urls.map(([u, pr, imgs]) => `<url><loc>${DOM}${u}</loc><lastmod>${hoy}</lastmod><priority>${pr}</priority>${(imgs || []).map(im => `<image:image><image:loc>${esc(im)}</image:loc></image:image>`).join('')}</url>`).join('\n')}
+${urls.map(([u, pr, imgs, mod]) => `<url><loc>${DOM}${u}</loc>${mod ? `<lastmod>${mod}</lastmod>` : ''}<priority>${pr}</priority>${(imgs || []).map(im => `<image:image><image:loc>${esc(im)}</image:loc></image:image>`).join('')}</url>`).join('\n')}
 </urlset>`);
   escribir('robots.txt', `User-agent: *\nAllow: /\nDisallow: /buscar/\nDisallow: /*?*orden=\nDisallow: /*?*marca=\n\nSitemap: ${DOM}/sitemap.xml\n`);
 

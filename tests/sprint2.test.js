@@ -33,8 +33,8 @@ test('el build de prueba termina bien', () => { assert.equal(r.status, 0, r.stde
 /* ---- HTML prerenderizado (lo que lee Google) ---- */
 test('siguen en la portada: titular de campaña, línea «qué vendemos», botones y franja de cuotas', () => {
   const h = salida('index.html');
-  assert.match(h, /<h1 data-entrar="0">/);
-  assert.match(h, /<p class="hero-vende"[^>]*>Electrodomésticos y muebles a crédito directo en Sincelejo<\/p>/);
+  assert.match(h, /<div class="hero-titular" data-entrar="0">/);
+  assert.match(h, /<h1 class="hero-vende"[^>]*>Electrodomésticos y muebles a crédito directo en Sincelejo<\/h1>/);
   assert.match(h, /Ver productos<\/a>/);
   assert.match(h, /data-wa-portada/);
   assert.match(h, /<p class="franja-cuotas">/);

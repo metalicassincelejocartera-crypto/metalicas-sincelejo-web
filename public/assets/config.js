@@ -27,8 +27,8 @@ window.TIENDA = {
     codigoPostal: '700001',
     pais: 'CO'
   },
-  // Coordenadas exactas del local (cópialas de Google Maps: clic derecho sobre el pin).
-  geo: { lat: 9.304722, lng: -75.397778 },
+  // Coordenadas exactas del local: las del pin del Perfil de Empresa en Google (23/12/2026). Deben coincidir con él.
+  geo: { lat: 9.3010951, lng: -75.387947 },
 
   // Horario. Formato 24h. Déjalo vacío si aún no lo confirmas.
   // Ej: { dias: ['Mo','Tu','We','Th','Fr'], abre: '08:00', cierra: '18:00' }
@@ -37,7 +37,7 @@ window.TIENDA = {
 
   redes: {
     facebook: '',              // URL completa
-    instagram: 'https://www.instagram.com/metalicassincelejo',
+    instagram: 'https://www.instagram.com/almacenmetalicassincelejo/',
     tiktok: '',
     youtube: ''
   },
