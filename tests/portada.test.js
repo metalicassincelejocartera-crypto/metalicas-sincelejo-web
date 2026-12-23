@@ -52,6 +52,16 @@ test('campanaVigente: instante en UTC se interpreta en hora de Bogotá', () => {
   assert.equal(id('2026-12-25T04:00:00Z'), 'prima-diciembre'); // 24 dic 23:00 en Bogotá
 });
 
+test('la Navidad sigue hasta el 6 de enero, Día de Reyes, sin hablar de la prima ni de una Navidad por venir', () => {
+  const navApagada = P.desdeFirestore([{ id: 'navidad', modo: 'apagar' }], 2026);
+  assert.equal(id('2026-12-24T23:59:59-05:00'), 'prima-diciembre');
+  for (const [dia, esperada] of [['2026-12-25T00:00:00', 'fin-de-ano'], ['2026-12-31T23:59:59', 'fin-de-ano'], ['2027-01-01T00:00:00', 'reyes'], ['2027-01-06T23:59:59', 'reyes']]) for (const lista of [[], navApagada]) {
+    const c = P.campanaVigente(f(dia + '-05:00'), lista);
+    assert.equal(c.id, esperada, dia); assert.equal(c.tema, 'navidad'); assert.doesNotMatch(c.nombre + c.titular + c.textoCinta, /prima|navidad/i);
+  }
+  assert.notEqual(P.campanaVigente(f('2027-01-07T00:00:00-05:00')).tema, 'navidad', 'el 7 de enero ya no es Navidad');
+});
+
 test('campanaVigente con lista del panel', () => {
   const base = { nombre: 'X', tema: 'black', titular: 't', subtitulo: 's', textoCinta: 'c', hastaPct: 30, contador: true, departamento: null, modo: 'auto', prioridad: 1 };
   const panel = { ...base, id: 'panel', inicio: f('2026-11-01T00:00:00-05:00'), fin: f('2026-11-29T23:59:59-05:00') };
@@ -165,7 +175,7 @@ test('campanaVigente con campañas del panel: apagar una por defecto la quita; p
   assert.equal(nav.id, 'navidad'); assert.equal(nav.hastaPct, 20); assert.equal(nav.contador, true);
   assert.equal(idDe('2026-08-10T12:00:00-05:00', [{ id: 'navidad', hastaPct: 20 }]), 'normal', 'personalizada pero fuera de fechas: no se ve');
   assert.equal(idDe('2026-12-28T12:00:00-05:00', [{ id: 'fin-de-ano', nombre: 'Fin de año', tema: 'navidad', inicio: '2026-12-26', fin: '2026-12-31' }]), 'fin-de-ano');
-  assert.equal(idDe('2027-01-02T12:00:00-05:00', [{ id: 'fin-de-ano', nombre: 'Fin de año', tema: 'navidad', inicio: '2026-12-26', fin: '2026-12-31' }]), 'normal', 'terminó');
+  assert.equal(idDe('2027-01-02T12:00:00-05:00', [{ id: 'fin-de-ano', nombre: 'Fin de año', tema: 'navidad', inicio: '2026-12-26', fin: '2026-12-31' }]), 'reyes', 'terminó: sigue el calendario');
   assert.equal(idDe('2026-08-10T12:00:00-05:00', [{ id: 'urgente', nombre: 'Urgente', tema: 'black', inicio: '2020-01-01', modo: 'forzar' }]), 'urgente', 'forzar se ve ya');
 });
 

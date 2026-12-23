@@ -40,7 +40,11 @@ window.PORTADA = (function () {
       camp('black', 'Black Days', 'black', 4, ini(anio, 10, bf - 7), fin(anio, 10, bf + 3), 'Black Days en Almacén Metálicas Sincelejo', 'Llévalo hoy y págalo en cuotas'),
       camp('navidad', 'Navidad', 'navidad', 2, ini(anio, 11, 1), fin(anio, 11, 24), 'Estrena en Navidad, paga en cuotas', 'Llévalo hoy y págalo en cuotas'),
       // Navidad y prima caen en la misma época: del 15 al 24 van juntas en una sola portada (Julio, 22/12/2026). Colores de Navidad; la escena suma la alcancía (temporada.js)
-      camp('prima-diciembre', 'Navidad y prima', 'navidad', 3, ini(anio, 11, 15), fin(anio, 11, 24), 'Esta Navidad tu prima rinde más', 'Llévalo hoy y págalo en cuotas')
+      camp('prima-diciembre', 'Navidad y prima', 'navidad', 3, ini(anio, 11, 15), fin(anio, 11, 24), 'Esta Navidad tu prima rinde más', 'Llévalo hoy y págalo en cuotas'),
+      // La Navidad va hasta el 6 de enero, Día de Reyes (Julio, 22/12/2026). Desde el 25 la escena sigue, pero los textos ya no hablan de la prima ni de una Navidad por venir.
+      // Son dos campañas, una por año, para que ninguna cruce el 31 de diciembre: campanaVigente arma el calendario del año en curso
+      camp('fin-de-ano', 'Fin de año', 'navidad', 3, ini(anio, 11, 25), fin(anio, 11, 31), 'Cierra el año estrenando', 'Llévalo hoy y págalo en cuotas'),
+      camp('reyes', 'Año Nuevo y Reyes', 'navidad', 3, ini(anio, 0, 1), fin(anio, 0, 6), 'Empieza el año estrenando', 'Llévalo hoy y págalo en cuotas')
     ];
   }
 
