@@ -50,6 +50,19 @@ test('MS.mensajeProducto existe y el bot lo reconoce como «producto» con códi
   assert.match(r.nombre, /Lavadora Mabe 11 Kilos semiautomática \(Mabe\)/);
 });
 
+test('cuota estimada: el mensaje dice «(aproximada)» y el bot sigue leyendo cuota y meses; confirmada: no lo dice', () => {
+  const t = MS.mensajeProducto({ ...p, estimado: true }, 'https://metalicassincelejo.com');
+  assert.match(t, /Cuota: \$ 97\.333 x 15 meses \(aproximada\)\n/);
+  const r = leerProductoBot(t); assert.deepEqual([r.cuota, r.meses, r.codigo], [97333, 15, 'lavadora-mabe-11-kilos']);
+  assert.doesNotMatch(MS.mensajeProducto(p, 'https://x.co'), /aproximada/);
+  const c = MS.mensajeCotizacion([{ cant: 1, nombre: 'Nevera', precio: 189000, cuota: 21000, meses: 10, slug: 'n-1', aprox: true }], 189000);
+  assert.match(c, /x 10 meses \(aproximada\) · cód\. n-1/);
+  const l = c.split('\n').map(leerLineaCotizacionBot).filter(Boolean)[0]; assert.deepEqual([l.precio, l.cuota, l.meses, l.codigo], [189000, 21000, 10, 'n-1']);
+});
+test('tarjeta: «(aproximada)» solo si la cuota es estimada', () => {
+  assert.match(MS.etiqueta({ ...p, estimado: true }), />\(aproximada\)</); assert.doesNotMatch(MS.etiqueta(p), /aproximada/);
+});
+
 test('MS.mensajeProducto sin cuota (sin crédito) sigue siendo reconocido', () => {
   const t = MS.mensajeProducto({ ...p, credito: null, meses: null }, 'https://metalicassincelejo.com');
   assert.match(norm(t), /me interesa este producto/);

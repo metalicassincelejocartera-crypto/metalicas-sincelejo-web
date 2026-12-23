@@ -464,3 +464,20 @@ test('(7) letra de lectura de 14 px o más (migas, marca, «-27%», nota de prec
     }
   });
 });
+
+/* Compra desde el celular (22/12/2026) */
+test('celular: «Mi pedido» cabe completo (total y botón de enviar) y nada tapa el botón; el toque dado antes de llegar el catálogo no se pierde', async (t) => {
+  await conNavegador(t, async (b, base) => {
+    await Promise.all([[360, 740], [390, 844]].map(async ([w, h]) => {
+      const { pg, ctx } = await abrir(b, base, '/producto/nevera-prueba/', w, h);
+      await pg.route('**/catalogo.json', async rt => { await new Promise(ok => setTimeout(ok, 1200)); await rt.continue(); });
+      await pg.goto(base + '/categoria/neveras-y-congeladores/', { waitUntil: 'domcontentloaded' });
+      await pg.locator('.rejilla [data-agregar]').first().click();
+      await pg.waitForFunction(() => document.querySelector('[data-contador]').textContent === '1', null, { timeout: 5000 });
+      await pg.click('[data-abrir-cotizacion]'); await pg.waitForTimeout(600);
+      const m = await pg.evaluate(() => { const R = s => document.querySelector(s).getBoundingClientRect(), r = R('[data-enviar-cotizacion]'); return { btn: r.right, suma: R('[data-suma]').right, toca: !!document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2).closest('[data-enviar-cotizacion]'), toast: getComputedStyle(document.querySelector('[data-toast]')).display }; });
+      assert.ok(m.btn <= w && m.suma <= w, `${w}: se sale de la pantalla ${JSON.stringify(m)}`); assert.ok(m.toca); assert.equal(m.toast, 'none');
+      await ctx.close();
+    }));
+  });
+});
