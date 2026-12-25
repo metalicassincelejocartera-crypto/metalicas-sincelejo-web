@@ -180,3 +180,9 @@ Pedido de Julio: mostrar la web completa mientras sube las fotos reales. Los pro
 - No entra en `p.imgs`: por eso no llega a Google Shopping, Instagram, datos estructurados, mapa del sitio, vista al compartir ni mosaico de la portada.
 - Al subir una foto real en el panel (Página web › Catálogo), la muestra y el letrero desaparecen en la siguiente publicación. No hay que tocar el código.
 - No usar fotos de otras tiendas ni de marcas sin permiso.
+
+## Remates de la ficha (24/12/2026)
+
+- El recuadro de un departamento que solo tiene foto de muestra también lleva el letrero «Foto de referencia».
+- La ficha dice «Domicilio gratis en Sucre y Córdoba (en zonas con cobertura)» y enlaza la garantía y las devoluciones de los términos. El domicilio gratis y los medios de pago los confirmó Julio el 23/12/2026.
+- Preguntas frecuentes: nueva pregunta sobre medios de pago.
