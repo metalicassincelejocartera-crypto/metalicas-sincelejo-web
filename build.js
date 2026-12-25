@@ -67,6 +67,7 @@ function decodificar(v) {
   if ('mapValue' in v) { const o = {}; for (const [k, x] of Object.entries(v.mapValue.fields || {})) o[k] = decodificar(x); return o; }
   return null;
 }
+const INICIO = new Date().toISOString();   // antes de leer el panel: un cambio hecho durante la construcción cuenta como nuevo (worker/index.js)
 const MODIFICADO = new Map();   // id del producto → fecha (AAAA-MM-DD) de su último cambio en el panel; la usa el sitemap
 async function leerFirestore() {
   const base = `https://firestore.googleapis.com/v1/projects/${T.firebase.projectId}/databases/(default)/documents/catalogo`;
@@ -531,7 +532,8 @@ function htmlListado({ h1, intro, chips, items, actual, base, alcance }) {
   COMUNES = { NAV_DEPTOS, MEGA, PIE_CATS };
 
   /* --- catalogo.json (lo usa el navegador) --- */
-  escribir('catalogo.json', JSON.stringify({ generado: new Date().toISOString(), porPagina: POR_PAGINA, productos }));
+  escribir('version.json', JSON.stringify({ generado: INICIO }));
+  escribir('catalogo.json', JSON.stringify({ generado: INICIO, porPagina: POR_PAGINA, productos }));
 
   /* --- Inicio --- */
   const conFoto = productos.filter(p => p.imgs.length);
@@ -769,7 +771,7 @@ ${conFoto.map(gItem).join('\n')}
   escribir('feeds/meta.csv', '﻿' + filas.map(f => f.map(csv).join(',')).join('\n'));
 
   /* --- Caché --- */
-  escribir('_headers', `/assets/*\n  Cache-Control: public, max-age=3600\n/img/*\n  Cache-Control: public, max-age=604800\n/catalogo.json\n  Cache-Control: public, max-age=300\n/feeds/*\n  Cache-Control: public, max-age=3600\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n`);
+  escribir('_headers', `/assets/*\n  Cache-Control: public, max-age=3600\n/img/*\n  Cache-Control: public, max-age=604800\n/catalogo.json\n  Cache-Control: public, max-age=300\n/version.json\n  Cache-Control: no-cache\n/feeds/*\n  Cache-Control: public, max-age=3600\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n`);
 
   // Versión de los archivos propios: cada página pide /assets/app.js?v=<huella>, así nunca se mezcla página nueva con estilos o funciones viejos guardados en el navegador
   const VER_ASSETS = huellaAssets(path.join(DIST, 'assets'));

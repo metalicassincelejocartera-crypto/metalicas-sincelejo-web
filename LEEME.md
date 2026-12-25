@@ -118,9 +118,9 @@ npx serve dist                    # abrir http://localhost:3000
 
 ## Publicación automática del catálogo
 
-No tienes que hacer nada: cada 10 minutos GitHub revisa el catálogo de Firestore
-(`.github/workflows/publicar-catalogo.yml`). Si agregaste, editaste o desactivaste un
-producto en el panel, hace un commit pequeño (`.catalogo-version`) y Cloudflare vuelve
-a construir la web. Los cambios aparecen en la web en unos 10 a 15 minutos.
+No tienes que hacer nada. Hay dos revisiones:
+
+- **Cloudflare, cada 5 minutos** (`worker/publicar.js`): si guardaste un producto o una entrega, vuelve a construir la web. El cambio sale en unos minutos. Necesita el secreto `GANCHO_PUBLICAR` del Worker: la dirección de un «Deploy Hook» de la rama `main` (Workers & Pages → metalicas-sincelejo-web → Settings → Builds → Deploy Hooks). Sin él no hace nada.
+- **GitHub, de respaldo** (`.github/workflows/publicar-catalogo.yml`): recoge lo demás, como borrar un producto, ocultar una entrega o el cambio de campaña. Está puesta cada 10 minutos, pero GitHub la corre cada 3 a 7 horas.
 
 ¿Lo necesitas ya? GitHub → pestaña **Actions** → **Publicar catálogo** → **Run workflow**.
