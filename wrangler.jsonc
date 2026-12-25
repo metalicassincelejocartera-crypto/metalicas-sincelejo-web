@@ -6,6 +6,8 @@
   "build": { "command": "node build.js" },
   // worker/index.js: redirige http y www a https://metalicassincelejo.com y atiende la verificación de Google
   "main": "worker/index.js",
+  // Cada 5 minutos el Worker mira si cambió algo en el panel y manda a publicar (worker/publicar.js)
+  "triggers": { "crons": ["*/5 * * * *"] },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
