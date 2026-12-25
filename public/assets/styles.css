@@ -298,10 +298,11 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
 .detalle .botones .btn{min-height:52px;font-size:16px}
 .ficha-tecnica{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;font-size:14.5px}
 .ficha-tecnica dt{color:var(--ink-3);font-weight:600}
-.ficha-tecnica dd{margin:0;font-weight:600}
+.ficha-tecnica dd{margin:0;font-weight:600}.ficha-tecnica dd::first-letter{text-transform:uppercase}
 .garantias{list-style:none;margin:0;padding:14px 0 0;border-top:1px solid var(--linea);display:grid;gap:8px;font-size:14.5px;color:var(--ink-2)}
 .garantias li{display:flex;gap:10px;align-items:center}
 .garantias .ico{color:var(--azul)}
+.garantias a{color:var(--azul);font-weight:600;padding:12px 0;margin:-12px 0}
 .pagina-producto{display:grid;grid-template-columns:1.05fr .95fr;border:1px solid var(--linea);border-radius:var(--r-l);overflow:hidden;background:#fff;margin-bottom:12px}
 
 /* ---------- Consentimiento + aviso ---------- */

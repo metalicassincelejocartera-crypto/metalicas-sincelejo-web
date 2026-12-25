@@ -37,6 +37,11 @@ test('build: la muestra sale en ficha y catálogo, pero no en Google, redes, map
   const todos = d => fs.readdirSync(d, { recursive: true }).map(String).filter(f => /\.(html|xml|json|csv|txt)$/.test(f));
   const con = armar({}), ficha = fs.readFileSync(path.join(con, 'producto/locker-metalico-6-puertas-deco/index.html'), 'utf8');
   assert.match(ficha, /class="es-muestra" src="\/img\/muestras\/locker\.jpg"/);
+  const portada = fs.readFileSync(path.join(con, 'index.html'), 'utf8');
+  assert.match(portada, /<span class="depto-foto"><img src="\/img\/muestras\/locker\.jpg"[^>]*><span class="letrero-muestra">Foto de referencia<\/span>/, 'el recuadro del departamento también avisa');
+  assert.match(ficha, /Domicilio gratis en Sucre y Córdoba \(en zonas con cobertura\)/);
+  assert.match(ficha, /href="\/terminos-y-condiciones\/#garantia"/);
+  assert.ok(portada.includes('¿Qué medios de pago reciben?'));
   assert.match(ficha, /letrero-muestra/); assert.match(ficha, /nota-muestra/);
   for (const m of ficha.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>|<meta[^>]*image[^>]*>/g)) assert.ok(!m[0].includes('/img/muestras/'), m[0].slice(0, 120));
   for (const f of todos(con).filter(f => /\.(xml|csv|txt)$/.test(f))) assert.ok(!fs.readFileSync(path.join(con, f), 'utf8').includes('/img/muestras/'), f);
