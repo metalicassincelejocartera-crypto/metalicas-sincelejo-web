@@ -524,6 +524,7 @@ a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-
 .visita .datos dt{font-size:13px;color:#C6C8EE;font-weight:600}
 .visita .datos dd{margin:0;font-size:16.5px;font-weight:600}
 .visita .datos dd a{color:#fff}
+.correo{overflow-wrap:anywhere;min-width:0}
 .visita .datos .btns{display:flex;gap:10px;flex-wrap:wrap}
 .visita .datos .btn-borde{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
 .mapa{border-radius:var(--r-l);overflow:hidden;min-height:240px;border:1px solid var(--linea);background:var(--azul-50)}

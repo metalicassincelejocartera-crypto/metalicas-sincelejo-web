@@ -288,7 +288,7 @@ function datosPolitica() {
 function fichas(html, extra) {
   const mapaQ = encodeURIComponent(`${T.nombre}, ${T.direccion.calle}, ${T.direccion.ciudad}, ${T.direccion.departamento}`);
   const t = Object.assign({
-    NOMBRE: esc(T.nombre), LEMA: esc(T.lema), ANIOS: T.anios, TEL: esc(T.telefono), TEL_LINK: T.telefono.replace(/[^\d+]/g, ''),
+    NOMBRE: esc(T.nombre), CORREO: esc(T.correo || ''), LEMA: esc(T.lema), ANIOS: T.anios, TEL: esc(T.telefono), TEL_LINK: T.telefono.replace(/[^\d+]/g, ''),
     DIR: esc(T.direccion.calle), CIUDAD: esc(T.direccion.ciudad), DEPTO: esc(T.direccion.departamento), DOMINIO: DOM,
     WA_VENTAS: (T.whatsapp || {}).ventas || '', HORARIO: esc(T.horarioTexto || ''), NIT: esc(T.nit || ''), ANIO: new Date().getFullYear(),
     GOOGLE_PERFIL: esc(T.googlePerfil || ''), MAPA_Q: mapaQ, ...datosPolitica(), HEAD_EXTRA: headExtra(), MARCA: marcaHTML(), REDES: redesHTML()
