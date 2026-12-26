@@ -18,7 +18,7 @@ window.TIENDA = {
     soporte: '573215383876'
   },
   telefono: '+57 316 332 7031',
-  correo: '',
+  correo: 'ventasmetalicassincelejo@gmail.com',   // correo de Ventas: sección de la tienda, pie de página y datos para Google. El de Cartera va en datosPersonales
 
   direccion: {
     calle: 'Cra. 25 #25-82, Avenida Okola',
