@@ -70,7 +70,7 @@ window.TIENDA = {
   // Si cambias el texto de la política, sube la versión y la fecha.
   datosPersonales: {
     razonSocial: 'Almacén Metálicas Sincelejo S.A.S.',
-    correo: 'carterametalicassincelejo@gmail.com',
+    correo: 'metalicassincelejocartera@gmail.com',
     telefono: '305 239 9487 (WhatsApp de Cartera)',
     area: 'Departamento de Cartera, en la tienda de la Avenida Okola',
     version: '2',
